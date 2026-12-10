@@ -233,6 +233,8 @@
             <select id="curFilterTerm" class="form-control" style="width:auto; min-width:170px;" onchange="renderCurriculumTracker()"></select>
             <select id="curFilterStatus" class="form-control" style="width:auto;" onchange="renderCurriculumTracker()">
               <option value="all">ทุกสถานะ</option>
+              <option value="has_files">มีไฟล์ชีทอัปโหลดแล้ว</option>
+              <option value="shared_tutor">เปิดสิทธิ์ส่งให้ติวเตอร์แล้ว</option>
               <option value="done_all">เสร็จครบทั้ง 5 ช่อง</option>
               <option value="has_wip">กำลังจัดทำ (WIP)</option>
               <option value="not_done">ยังไม่ครบทุกช่อง</option>
@@ -240,7 +242,7 @@
             <input id="curFilterSearch" class="form-control" style="flex:1; min-width:180px;" placeholder="ค้นหาชื่อบทเรียน / ผู้สอน / หมายเหตุ..." oninput="renderCurriculumTracker()" />
           </div>
           <div class="table-scroll" style="max-height:560px; overflow:auto;">
-            <table class="rate-table" style="min-width:1120px;">
+            <table class="rate-table" style="min-width:1360px;">
               <thead>
                 <tr>
                   <th style="width:42px; text-align:center;">#</th>
@@ -253,6 +255,7 @@
                   <th style="text-align:center;">Post-test</th>
                   <th style="text-align:center;">สอบเก็บคะแนน</th>
                   <th style="text-align:center;">ชีทการบ้าน</th>
+                  <th>ไฟล์ส่วนกลาง &amp; ส่งให้ติวเตอร์</th>
                   <th>ผู้สอน</th>
                   <th>หมายเหตุ</th>
                   <th>จัดการ</th>

@@ -404,6 +404,7 @@ function renderTutorPortal() {
     if (document.getElementById('revStuPhotoImg')) revStuPhotoImg.src = cur.photo || makeStudentAvatar(cur.nick, '#e0e7ff', '#c7d2fe', '#39345c', false);
   }
   tutorSentLineLog.innerHTML = tutorSentLineReviews.map(r => `<div style="border:1px solid #e6e7ef; border-radius:10px; padding:10px; background:#fff;"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;"><strong>${escHtml(r.stuNick)} • ${escHtml(r.roomLabel)}</strong><span class="badge b-green">${escHtml(r.lineStatus)}</span></div><div style="font-size:0.78rem; color:var(--gray-mid);">ดาว: ${'★'.repeat(r.stars)} • ${escHtml(r.understanding)} ${r.behaviorFlag ? '• <strong style="color:var(--red);">แจ้งเตือนพฤติกรรม</strong>' : ''}</div><div style="font-size:0.8rem; margin-top:4px;">"${escHtml(r.comment)}"</div><div style="font-size:0.72rem; color:var(--gray-muted); margin-top:4px;">ผู้รับ: ${escHtml(r.parentContact)} • เวลา ${r.time}</div></div>`).join('');
+  if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
   refreshIcons();
 }
 function setReviewStars(n) { reviewStars = n; document.querySelectorAll('#starRatingBar .star-btn').forEach((b, i) => b.classList.toggle('lit', i < n)); }

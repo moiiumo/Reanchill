@@ -10,6 +10,7 @@
     </div>
     <div class="sb-nav">
       <button class="sb-item active" onclick="switchTutorTab('dash', this)"><i data-lucide="school"></i> แดชบอร์ดห้องเรียน</button>
+      <button class="sb-item" onclick="switchTutorTab('sheets', this)"><i data-lucide="folder-open"></i> คลังชีทสอน (จากผู้บริหาร)</button>
       <button class="sb-item" onclick="switchTutorTab('omr', this)"><i data-lucide="scan-line"></i> สแกนตรวจกระดาษฝน (OMR)</button>
       <button class="sb-item" onclick="switchTutorTab('calendar', this)"><i data-lucide="calendar-days"></i> ปฏิทินสอน</button>
       <button class="sb-item" onclick="switchTutorTab('review', this)"><i data-lucide="star"></i> รีวิวนักเรียนแยกตามชั้น</button>
@@ -220,6 +221,25 @@
           </div></div>
         </div>
       </div>
+    </div>
+
+    <!-- CENTRAL TEACHING SHEETS SENT BY EXECUTIVE (TUTOR ONLY SEES APPROVED FILES!) -->
+    <div id="tutor_sheets" class="tutor-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:14px; border:1.5px solid #c7d2fe; background:linear-gradient(135deg,#eef2ff,#ffffff);"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <span class="badge b-blue"><i data-lucide="shield-check"></i> คลังไฟล์ชีทสอนส่วนกลาง (มาตรฐานผู้บริหาร)</span>
+            <h3 style="color:var(--blue-deep); margin-top:4px;">ไฟล์ชีทสอนที่ผู้บริหารอนุมัติและส่งให้ใช้งาน</h3>
+            <p style="font-size:0.79rem; color:var(--gray-muted);">ติวเตอร์สามารถดาวน์โหลดและใช้สอนได้เฉพาะไฟล์ชีทที่ผู้บริหารกดเปิดสิทธิ์ส่งให้จากตารางเตรียมชีทส่วนกลางเท่านั้น</p>
+          </div>
+          <span class="badge b-green" id="tutorSharedSheetsCount">0 บทเรียน</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="tutSheetSubjFilter" class="form-control" style="width:auto; min-width:170px;" onchange="renderTutorSharedSheets()"></select>
+          <input id="tutSheetSearch" class="form-control" style="flex:1; min-width:200px;" placeholder="ค้นหาชื่อบทเรียน / ระดับชั้น..." oninput="renderTutorSharedSheets()" />
+        </div>
+      </div></div>
+      <div id="tutorSharedSheetsList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </main>
 </div>

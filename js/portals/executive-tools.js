@@ -41,8 +41,31 @@ const CUR_STATUS_META = {
   done: { label: 'เสร็จแล้ว', icon: '✅', cls: 'b-green', next: 'todo' },
 };
 
+// Ensure every curriculum row has central-files & tutor-sharing metadata (seed 2 demo shared files on first load)
+function ensureCurriculumFileFields() {
+  if (typeof curriculumSheets === 'undefined') return;
+  curriculumSheets.forEach((r, idx) => {
+    if (!Array.isArray(r.files)) {
+      if (idx === 0) {
+        r.files = [{ id: 'CF_DEMO_1', name: 'ชีทหลัก_หรม_ครน_ป6_เข้าม1.pdf', sizeLabel: '1.4 MB', url: '', isDemo: true, uploadedAt: '10 ธ.ค. 2026' }];
+        r.sharedWithTutors = true;
+        r.sharedTo = 'all';
+      } else if (idx === 1) {
+        r.files = [{ id: 'CF_DEMO_2', name: 'ชีทหลัก_เศษส่วน_ร้อยละ_ป6.pdf', sizeLabel: '1.8 MB', url: '', isDemo: true, uploadedAt: '10 ธ.ค. 2026' }];
+        r.sharedWithTutors = true;
+        r.sharedTo = 'ครูพี่บอส';
+      } else {
+        r.files = [];
+      }
+    }
+    if (typeof r.sharedWithTutors !== 'boolean') r.sharedWithTutors = false;
+    if (!r.sharedTo) r.sharedTo = 'all';
+  });
+}
+
 function renderCurriculumTracker() {
   if (!document.getElementById('curTrackerTbody') || typeof curriculumSheets === 'undefined') return;
+  ensureCurriculumFileFields();
 
   const lvSel = document.getElementById('curFilterLevel');
   const sjSel = document.getElementById('curFilterSubject');
@@ -89,6 +112,8 @@ function renderCurriculumTracker() {
     if (curLv !== 'all' && r.level !== curLv) return false;
     if (curSj !== 'all' && r.subject !== curSj) return false;
     if (curTm !== 'all' && r.term !== curTm) return false;
+    if (curSt === 'has_files' && !(r.files && r.files.length)) return false;
+    if (curSt === 'shared_tutor' && !r.sharedWithTutors) return false;
     if (curSt === 'done_all' && !(r.mainSheet === 'done' && r.pretest === 'done' && r.posttest === 'done' && r.quiz === 'done' && r.homework === 'done')) return false;
     if (curSt === 'has_wip' && ![r.mainSheet, r.pretest, r.posttest, r.quiz, r.homework].includes('wip')) return false;
     if (curSt === 'not_done' && r.mainSheet === 'done' && r.pretest === 'done' && r.posttest === 'done' && r.quiz === 'done' && r.homework === 'done') return false;
@@ -116,26 +141,219 @@ function renderCurriculumTracker() {
 
   const tbody = document.getElementById('curTrackerTbody');
   tbody.innerHTML = filtered.length
-    ? filtered.map((r, i) => `
+    ? filtered.map((r, i) => {
+      const files = r.files || [];
+      const tutorOpts = ['all', ...(typeof tutors !== 'undefined' ? tutors.map((t) => t.nick) : ['ครูพี่บอส', 'ครูพี่มิ้นท์'])];
+      return `
       <tr>
         <td style="font-size:0.74rem; color:var(--gray-muted); text-align:center;">${i + 1}</td>
-        <td style="min-width:220px;"><strong style="color:var(--blue-deep); font-size:0.82rem;">${escHtml(r.topic)}</strong></td>
+        <td style="min-width:210px;"><strong style="color:var(--blue-deep); font-size:0.82rem;">${escHtml(r.topic)}</strong></td>
         <td><span class="badge b-blue" style="font-size:0.69rem;">${escHtml(r.level)}</span></td>
         <td><span class="badge b-orange" style="font-size:0.69rem;">${escHtml(r.subject)}</span></td>
-        <td style="font-size:0.75rem; color:var(--gray-mid); min-width:130px;">${escHtml(r.term)}</td>
+        <td style="font-size:0.75rem; color:var(--gray-mid); min-width:125px;">${escHtml(r.term)}</td>
         <td style="text-align:center;">${renderBtn(r.id, 'mainSheet', r.mainSheet)}</td>
         <td style="text-align:center;">${renderBtn(r.id, 'pretest', r.pretest)}</td>
         <td style="text-align:center;">${renderBtn(r.id, 'posttest', r.posttest)}</td>
         <td style="text-align:center;">${renderBtn(r.id, 'quiz', r.quiz)}</td>
         <td style="text-align:center;">${renderBtn(r.id, 'homework', r.homework)}</td>
-        <td style="min-width:110px;"><input class="form-control" style="padding:4px 7px; font-size:0.75rem;" value="${escHtml(r.teacher || '')}" placeholder="ระบุผู้สอน" onchange="updateCurriculumInlineField('${r.id}','teacher',this.value)" /></td>
-        <td style="min-width:130px;"><input class="form-control" style="padding:4px 7px; font-size:0.75rem;" value="${escHtml(r.note || '')}" placeholder="หมายเหตุ..." onchange="updateCurriculumInlineField('${r.id}','note',this.value)" /></td>
+        <td style="min-width:230px;">
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            ${files.length ? files.map((f) => `<div style="display:flex; align-items:center; justify-content:space-between; gap:4px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:3px 6px; font-size:0.72rem;">
+              <button type="button" style="border:none; background:none; color:var(--blue); font-weight:600; cursor:pointer; text-align:left; padding:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:145px;" onclick="openCurriculumFile('${r.id}','${f.id}')" title="${escHtml(f.name)}">📄 ${escHtml(f.name)}</button>
+              <button type="button" style="border:none; background:none; color:var(--red); cursor:pointer; font-size:0.7rem;" onclick="deleteCurriculumFile('${r.id}','${f.id}')" title="ลบไฟล์นี้">✕</button>
+            </div>`).join('') : '<div style="font-size:0.71rem; color:var(--gray-muted);">ยังไม่มีไฟล์แนบ</div>'}
+            <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+              <label class="btn btn-sm btn-outline" style="padding:2px 7px; font-size:0.7rem; cursor:pointer; margin:0;">
+                📎 อัปโหลดไฟล์
+                <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp" style="display:none;" onchange="uploadCurriculumFile('${r.id}', this)" />
+              </label>
+              <button type="button" class="btn btn-sm btn-outline" style="padding:2px 7px; font-size:0.7rem;" onclick="addCurriculumFileLink('${r.id}')" title="แนบลิงก์ Google Drive / PDF">🔗 ลิงก์</button>
+            </div>
+            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; padding-top:3px; border-top:1px dashed #e5e7eb;">
+              <button type="button" class="badge ${r.sharedWithTutors ? 'b-green' : 'b-gray'}" style="border:none; cursor:pointer; font-size:0.68rem; padding:3px 7px;" onclick="toggleCurriculumTutorShare('${r.id}')" title="กดเพื่อเปิด/ปิดสิทธิ์ให้ติวเตอร์เห็นและดึงไฟล์ไปสอน">
+                ${r.sharedWithTutors ? '📤 ส่งให้ติวเตอร์แล้ว' : '🔒 เฉพาะผู้บริหาร'}
+              </button>
+              <select class="form-control" style="padding:2px 5px; font-size:0.69rem; width:auto;" onchange="setCurriculumTutorTarget('${r.id}', this.value)" title="เลือกติวเตอร์ที่จะให้เห็นไฟล์นี้">
+                ${tutorOpts.map((t) => `<option value="${escHtml(t)}" ${(r.sharedTo || 'all') === t ? 'selected' : ''}>${t === 'all' ? 'ติวเตอร์ทุกคน' : escHtml(t)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </td>
+        <td style="min-width:105px;"><input class="form-control" style="padding:4px 7px; font-size:0.75rem;" value="${escHtml(r.teacher || '')}" placeholder="ระบุผู้สอน" onchange="updateCurriculumInlineField('${r.id}','teacher',this.value)" /></td>
+        <td style="min-width:125px;"><input class="form-control" style="padding:4px 7px; font-size:0.75rem;" value="${escHtml(r.note || '')}" placeholder="หมายเหตุ..." onchange="updateCurriculumInlineField('${r.id}','note',this.value)" /></td>
         <td style="white-space:nowrap;">
           <button type="button" class="btn btn-sm btn-yellow" style="padding:3px 7px;" onclick="editCurriculumRow('${r.id}')">แก้</button>
           <button type="button" class="btn btn-sm btn-outline" style="padding:3px 7px; color:var(--red);" onclick="deleteCurriculumRow('${r.id}')">ลบ</button>
         </td>
-      </tr>`).join('')
-    : '<tr><td colspan="13" style="text-align:center; padding:20px; color:var(--gray-muted);">ไม่พบรายการบทเรียนตามตัวกรองที่เลือก</td></tr>';
+      </tr>`;
+    }).join('')
+    : '<tr><td colspan="14" style="text-align:center; padding:20px; color:var(--gray-muted);">ไม่พบรายการบทเรียนตามตัวกรองที่เลือก</td></tr>';
+}
+
+function uploadCurriculumFile(rowId, fileInput) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const row = curriculumSheets.find((r) => r.id === rowId);
+  if (!row) return;
+  ensureCurriculumFileFields();
+  const sizeKb = Math.max(1, Math.round(file.size / 1024));
+  const sizeLabel = sizeKb >= 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb + ' KB';
+
+  const saveMeta = (dataUrl) => {
+    const fileObj = { id: 'CF_' + Date.now(), name: file.name, sizeLabel, dataUrl: dataUrl || '', url: '', uploadedAt: nowStamp().slice(0, 10) };
+    row.files.push(fileObj);
+    if (row.mainSheet === 'todo') row.mainSheet = 'done';
+    try { saveCurriculumSheets(); } catch (_) {
+      // If DataURL exceeds localStorage quota, keep object URL for current session and strip heavy dataUrl before persisting
+      const objUrl = URL.createObjectURL(file);
+      fileObj.dataUrl = '';
+      fileObj.url = objUrl;
+      saveCurriculumSheets();
+    }
+    logAudit('ผู้บริหาร', 'หนังสือ/ออเดอร์', `อัปโหลดไฟล์ชีทส่วนกลาง (${row.topic.slice(0, 32)})`, '-', `${file.name} (${sizeLabel})`);
+    fileInput.value = '';
+    renderCurriculumTracker();
+    if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
+    showToast(`อัปโหลดไฟล์ "${file.name}" ลงคลังส่วนกลางแล้ว! (กดปุ่ม "🔒 เฉพาะผู้บริหาร" เพื่อเปิดส่งให้ติวเตอร์)`);
+  };
+
+  if (file.size <= 1.5 * 1024 * 1024) {
+    const reader = new FileReader();
+    reader.onload = (e) => saveMeta(e.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    const objUrl = URL.createObjectURL(file);
+    row.files.push({ id: 'CF_' + Date.now(), name: file.name, sizeLabel, dataUrl: '', url: objUrl, uploadedAt: nowStamp().slice(0, 10) });
+    if (row.mainSheet === 'todo') row.mainSheet = 'done';
+    saveCurriculumSheets();
+    logAudit('ผู้บริหาร', 'หนังสือ/ออเดอร์', `อัปโหลดไฟล์ชีทส่วนกลาง (${row.topic.slice(0, 32)})`, '-', `${file.name} (${sizeLabel})`);
+    fileInput.value = '';
+    renderCurriculumTracker();
+    if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
+    showToast(`อัปโหลดไฟล์ "${file.name}" (${sizeLabel}) เรียบร้อยแล้ว!`);
+  }
+}
+
+function addCurriculumFileLink(rowId) {
+  const row = curriculumSheets.find((r) => r.id === rowId);
+  if (!row) return;
+  const url = prompt('วางลิงก์ไฟล์ชีทส่วนกลาง (Google Drive / PDF URL):', 'https://drive.google.com/...');
+  if (!url || !url.trim()) return;
+  const name = prompt('ตั้งชื่อไฟล์ที่จะแสดงให้ติวเตอร์เห็น:', `ชีท_${row.subject}_${row.topic.slice(0, 20)}.pdf`) || 'ลิงก์ไฟล์ชีทสอน';
+  ensureCurriculumFileFields();
+  row.files.push({ id: 'CF_' + Date.now(), name: name.trim(), sizeLabel: 'ลิงก์ออนไลน์', dataUrl: '', url: url.trim(), uploadedAt: nowStamp().slice(0, 10) });
+  if (row.mainSheet === 'todo') row.mainSheet = 'done';
+  saveCurriculumSheets();
+  logAudit('ผู้บริหาร', 'หนังสือ/ออเดอร์', `แนบลิงก์ชีทส่วนกลาง (${row.topic.slice(0, 32)})`, '-', name.trim());
+  renderCurriculumTracker();
+  if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
+  showToast(`แนบลิงก์ไฟล์ "${name.trim()}" เรียบร้อยแล้ว!`);
+}
+
+function openCurriculumFile(rowId, fileId) {
+  const row = curriculumSheets.find((r) => r.id === rowId);
+  const f = row && (row.files || []).find((x) => x.id === fileId);
+  if (!f) return;
+  if (f.dataUrl) {
+    const a = document.createElement('a');
+    a.href = f.dataUrl;
+    a.download = f.name;
+    a.click();
+    showToast(`กำลังดาวน์โหลดไฟล์ "${f.name}"`);
+  } else if (f.url) {
+    window.open(f.url, '_blank');
+  } else {
+    showToast(`ไฟล์ตัวอย่าง "${f.name}" — อัปโหลดไฟล์ PDF/Word จริงหรือแนบลิงก์ Google Drive เพื่อดาวน์โหลดจริงได้เลยครับ`);
+  }
+}
+
+function deleteCurriculumFile(rowId, fileId) {
+  const row = curriculumSheets.find((r) => r.id === rowId);
+  if (!row || !Array.isArray(row.files)) return;
+  row.files = row.files.filter((x) => x.id !== fileId);
+  saveCurriculumSheets();
+  renderCurriculumTracker();
+  if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
+  showToast('ลบไฟล์ออกจากบทเรียนนี้แล้ว');
+}
+
+function toggleCurriculumTutorShare(rowId) {
+  const row = curriculumSheets.find((r) => r.id === rowId);
+  if (!row) return;
+  ensureCurriculumFileFields();
+  if (!row.sharedWithTutors && !(row.files && row.files.length)) {
+    showToast('แนะนำให้อัปโหลดไฟล์ชีทก่อนส่งให้ติวเตอร์ (เปิดสิทธิ์ไว้ให้แล้ว สามารถอัปโหลดไฟล์เพิ่มได้ทันที)');
+  }
+  row.sharedWithTutors = !row.sharedWithTutors;
+  saveCurriculumSheets();
+  const targetLbl = row.sharedTo === 'all' ? 'ติวเตอร์ทุกคน' : row.sharedTo;
+  logAudit('ผู้บริหาร', 'หนังสือ/ออเดอร์', `${row.sharedWithTutors ? 'เปิดสิทธิ์ส่งชีทให้ติวเตอร์' : 'ปิดสิทธิ์ชีทติวเตอร์'}: ${row.topic.slice(0, 32)}`, '-', row.sharedWithTutors ? `ส่งให้ ${targetLbl}` : 'เฉพาะผู้บริหาร');
+  renderCurriculumTracker();
+  if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
+  showToast(row.sharedWithTutors ? `เปิดสิทธิ์ส่งชีท "${row.topic.slice(0, 26)}..." ให้ ${targetLbl} แล้ว!` : 'ปิดสิทธิ์การมองเห็นจากติวเตอร์แล้ว (เฉพาะผู้บริหาร)');
+}
+
+function setCurriculumTutorTarget(rowId, targetVal) {
+  const row = curriculumSheets.find((r) => r.id === rowId);
+  if (!row) return;
+  row.sharedTo = targetVal || 'all';
+  saveCurriculumSheets();
+  if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
+}
+
+// -------------------- 1B. TUTOR PORTAL APPROVED CENTRAL SHEETS VIEW --------------------
+function renderTutorSharedSheets() {
+  const box = document.getElementById('tutorSharedSheetsList');
+  if (!box || typeof curriculumSheets === 'undefined') return;
+  ensureCurriculumFileFields();
+  const activeTutorName = 'ครูพี่บอส';
+  const sjSel = document.getElementById('tutSheetSubjFilter');
+  const qInp = document.getElementById('tutSheetSearch');
+
+  const allowed = curriculumSheets.filter(
+    (r) => r.sharedWithTutors && (r.sharedTo === 'all' || r.sharedTo === activeTutorName)
+  );
+  const subjects = [...new Set(allowed.map((r) => r.subject).filter(Boolean))];
+  if (sjSel) {
+    const prev = sjSel.value || 'all';
+    sjSel.innerHTML = '<option value="all">ทุกวิชาที่ได้รับสิทธิ์</option>' + subjects.map((s) => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    sjSel.value = subjects.includes(prev) ? prev : 'all';
+  }
+  const fSubj = sjSel ? sjSel.value : 'all';
+  const q = (qInp ? qInp.value : '').trim().toLowerCase();
+  const list = allowed.filter((r) => (fSubj === 'all' || r.subject === fSubj) && (!q || `${r.topic} ${r.level} ${r.subject} ${r.term}`.toLowerCase().includes(q)));
+
+  const cntEl = document.getElementById('tutorSharedSheetsCount');
+  if (cntEl) cntEl.textContent = `ได้รับสิทธิ์จากผู้บริหาร ${allowed.length} บทเรียน`;
+
+  if (!list.length) {
+    box.innerHTML = '<div style="text-align:center; padding:26px; color:var(--gray-muted); background:#fff; border-radius:14px; border:1px dashed #cbd5e1;">ยังไม่มีไฟล์ชีทที่ผู้บริหารเปิดสิทธิ์ส่งให้ในหมวดนี้ (ติวเตอร์จะเห็นเฉพาะไฟล์ที่ผู้บริหารกดเปิดส่งให้เท่านั้น)</div>';
+    return;
+  }
+  box.innerHTML = list.map((r) => `
+    <div style="border:1.5px solid #c7d2fe; background:#fff; border-radius:14px; padding:14px 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="badge b-blue">${escHtml(r.level)}</span>
+            <span class="badge b-orange">${escHtml(r.subject)}</span>
+            <span class="badge b-gray">${escHtml(r.term)}</span>
+            <span class="badge b-green">อนุมัติโดยผู้บริหาร (${r.sharedTo === 'all' ? 'ติวเตอร์ทุกคน' : escHtml(r.sharedTo)})</span>
+          </div>
+          <strong style="color:var(--blue-deep); font-size:0.95rem;">${escHtml(r.topic)}</strong>
+          ${r.note ? `<div style="font-size:0.78rem; color:var(--gray-mid); margin-top:3px;">หมายเหตุผู้บริหาร: ${escHtml(r.note)}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+        ${(r.files || []).length
+          ? r.files.map((f) => `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
+              <div><strong style="font-size:0.83rem; color:var(--blue-deep);">📄 ${escHtml(f.name)}</strong> <span style="font-size:0.73rem; color:var(--gray-muted);">• ${escHtml(f.sizeLabel || '')} • อัปโหลด ${escHtml(f.uploadedAt || '')}</span></div>
+              <button type="button" class="btn btn-sm btn-blue" onclick="openCurriculumFile('${r.id}','${f.id}')"><i data-lucide="download"></i> เปิดดู / ดาวน์โหลดไปสอน</button>
+            </div>`).join('')
+          : '<div style="font-size:0.78rem; color:var(--gray-muted);">ผู้บริหารเปิดสิทธิ์บทเรียนนี้แล้ว (รออัปโหลดไฟล์แนบ)</div>'}
+      </div>
+    </div>`).join('');
+  refreshIcons();
 }
 
 function cycleCurriculumStatus(id, field) {
