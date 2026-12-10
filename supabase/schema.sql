@@ -390,17 +390,28 @@ CREATE TABLE IF NOT EXISTS public.line_contacts (
   line_user_id TEXT PRIMARY KEY,
   display_name TEXT,
   picture_url TEXT,
-  contact_type TEXT NOT NULL DEFAULT 'parent' CHECK (contact_type IN ('parent', 'student', 'guest')),
+  contact_type TEXT NOT NULL DEFAULT 'unknown' CHECK (contact_type IN ('unknown', 'parent', 'student', 'guest')),
   linked_student_id TEXT,
   linked_student_name TEXT,
   group_tag TEXT NOT NULL DEFAULT 'general' CHECK (group_tag IN ('general', 'onsite', 'online', 'ocsc', 'engineering')),
+  pending_action TEXT,
+  last_message TEXT,
+  admin_note TEXT,
   is_following BOOLEAN NOT NULL DEFAULT TRUE,
   last_active_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Idempotent column upgrades if table was created by an earlier schema version
+ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS pending_action TEXT;
+ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS last_message TEXT;
+ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS admin_note TEXT;
+ALTER TABLE public.line_contacts DROP CONSTRAINT IF EXISTS line_contacts_contact_type_check;
+ALTER TABLE public.line_contacts ADD CONSTRAINT line_contacts_contact_type_check CHECK (contact_type IN ('unknown', 'parent', 'student', 'guest'));
+
 CREATE INDEX IF NOT EXISTS idx_line_contacts_group ON public.line_contacts(group_tag, is_following);
 CREATE INDEX IF NOT EXISTS idx_line_contacts_student ON public.line_contacts(linked_student_id);
+CREATE INDEX IF NOT EXISTS idx_line_contacts_type_active ON public.line_contacts(contact_type, last_active_at DESC);
 
 CREATE TABLE IF NOT EXISTS public.line_chatbot_rules (
   id TEXT PRIMARY KEY,

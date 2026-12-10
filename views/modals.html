@@ -481,4 +481,24 @@
   </div>
 </div>
 
+<!-- Post-Registration 1-Click LINE OA Parent/Student Auto-Link Modal -->
+<div id="lineLinkSuccessModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:480px; text-align:center;">
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('lineLinkSuccessModal')"><i data-lucide="x"></i></button>
+    </div>
+    <div style="width:56px; height:56px; border-radius:50%; background:#dcfce7; color:#059669; display:flex; align-items:center; justify-content:center; margin:0 auto 10px;">
+      <i data-lucide="check-circle-2" style="width:30px; height:30px;"></i>
+    </div>
+    <h3 style="color:var(--blue-deep); margin-bottom:6px;">ส่งใบสมัครเรียบร้อยแล้ว!</h3>
+    <p id="lineLinkSuccessDesc" style="font-size:0.84rem; color:var(--gray-mid); line-height:1.55; margin-bottom:14px;">
+      กดปุ่มสีเขียวด้านล่างเพื่อเชื่อม LINE OA รับรายงานพัฒนาการเรียนและแจ้งเตือนตารางเรียนอัตโนมัติ (ไม่ต้องกรอก ID LINE)
+    </p>
+    <a id="lineLinkSuccessBtn" href="https://lin.ee/ntKWxmm" target="_blank" rel="noopener" class="btn btn-line" style="width:100%; justify-content:center; padding:12px 16px; font-size:0.92rem; margin-bottom:8px;">
+      <i data-lucide="message-circle"></i> กดเชื่อม LINE OA รับรายงานการเรียนทันที
+    </a>
+    <button type="button" class="btn btn-sm btn-outline" style="width:100%; justify-content:center;" onclick="closeModal('lineLinkSuccessModal')">ปิดหน้าต่างนี้</button>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>

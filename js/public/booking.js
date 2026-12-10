@@ -257,6 +257,7 @@ function submitRegistration() {
     pushAdminNotification('course', `สมัครคอร์สใหม่: ${nick}`, `${item} (${fmtBaht(parsedAmt)})${autoExamCode ? ' • รหัสสอบ OMR: ' + autoExamCode : ''}`, 'dash');
     closeModal('registerModal');
     showToast(isExisting ? `สั่งซื้อคอร์ส "${item}" เข้าบัญชีเดิม (${uname}) สำเร็จ! ส่งแจ้งเตือนดังถึงแอดมินแล้ว` : (isOnsite ? `สมัคร "${item}" สำเร็จ! ระบบเจนรหัสสอบ OMR 4 หลัก: ${autoExamCode} ให้อัตโนมัติแล้ว` : `สมัคร "${item}" และสร้างบัญชี "${uname}" เรียบร้อย! ส่งแจ้งเตือนถึงแอดมินทันทีแล้ว`));
+    if (typeof openPostRegLineLinkModal === 'function') openPostRegLineLinkModal(nick, item);
     if (isOnsite) previewCurrentRegOnsitePDF(stuPhoto, autoExamCode);
   };
 

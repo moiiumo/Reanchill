@@ -19,14 +19,31 @@ export async function onRequestPost(context) {
   const flexMessage = buildTutorReviewFlex(payload);
   let targetUserId = (payload.lineUserId || '').trim();
 
-  // หากไม่ได้ระบุ lineUserId มาตรงๆ ให้ลองค้นหาจากตาราง line_contacts ตามชื่อเล่นนักเรียน
-  if (!targetUserId && payload.studentName) {
-    const cleanNick = String(payload.studentName).replace(/^น้อง/, '').trim();
-    const lookup = await supabaseServerRequest(env, 'GET', 'line_contacts', {
-      query: `select=line_user_id&linked_student_name=ilike.*${encodeURIComponent(cleanNick)}*&limit=1`,
-    });
-    if (lookup.ok && Array.isArray(lookup.data) && lookup.data[0]?.line_user_id) {
-      targetUserId = lookup.data[0].line_user_id;
+  // หากไม่ได้ระบุ lineUserId มาตรงๆ ให้ค้นหาจากตาราง line_contacts (เน้นผู้ปกครองที่จับคู่กับน้องคนนี้ไว้แล้ว)
+  if (!targetUserId && (payload.stuId || payload.studentName)) {
+    if (payload.stuId) {
+      const byId = await supabaseServerRequest(env, 'GET', 'line_contacts', {
+        query: `select=line_user_id&contact_type=eq.parent&linked_student_id=eq.${encodeURIComponent(payload.stuId)}&limit=1`,
+      });
+      if (byId.ok && Array.isArray(byId.data) && byId.data[0]?.line_user_id) {
+        targetUserId = byId.data[0].line_user_id;
+      }
+    }
+    if (!targetUserId && payload.studentName) {
+      const cleanNick = String(payload.studentName).replace(/^น้อง/, '').trim();
+      const lookupParent = await supabaseServerRequest(env, 'GET', 'line_contacts', {
+        query: `select=line_user_id&contact_type=eq.parent&linked_student_name=ilike.*${encodeURIComponent(cleanNick)}*&limit=1`,
+      });
+      if (lookupParent.ok && Array.isArray(lookupParent.data) && lookupParent.data[0]?.line_user_id) {
+        targetUserId = lookupParent.data[0].line_user_id;
+      } else {
+        const lookupAny = await supabaseServerRequest(env, 'GET', 'line_contacts', {
+          query: `select=line_user_id&linked_student_name=ilike.*${encodeURIComponent(cleanNick)}*&limit=1`,
+        });
+        if (lookupAny.ok && Array.isArray(lookupAny.data) && lookupAny.data[0]?.line_user_id) {
+          targetUserId = lookupAny.data[0].line_user_id;
+        }
+      }
     }
   }
 

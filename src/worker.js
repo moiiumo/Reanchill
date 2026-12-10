@@ -12,6 +12,11 @@ import {
 } from '../functions/api/line/webhook.js';
 import { onRequestPost as handleLineSendReview } from '../functions/api/line/send-review.js';
 import { onRequestPost as handleLineBroadcast } from '../functions/api/line/broadcast.js';
+import {
+  onRequestGet as handleLineContactsGet,
+  onRequestPatch as handleLineContactsPatch,
+  onRequestPost as handleLineContactsPost,
+} from '../functions/api/line/contacts.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -43,6 +48,11 @@ export default {
     }
     if (path === '/api/line/send-review' && method === 'POST') return handleLineSendReview(context);
     if (path === '/api/line/broadcast' && method === 'POST') return handleLineBroadcast(context);
+    if (path === '/api/line/contacts') {
+      if (method === 'GET') return handleLineContactsGet(context);
+      if (method === 'PATCH') return handleLineContactsPatch(context);
+      if (method === 'POST') return handleLineContactsPost(context);
+    }
 
     if (path.startsWith('/api/')) {
       return new Response(JSON.stringify({ ok: false, error: 'API route not found', path, method }), {

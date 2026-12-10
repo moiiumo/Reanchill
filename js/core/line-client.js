@@ -47,6 +47,46 @@ let lineLinkedParents = [
   { stuId: 'S3', stuNick: 'น้องภูมิ', parentName: 'คุณแม่น้องภูมิ', groupTag: 'online', lineUserId: '', linkedAt: '-' },
 ];
 
+let lineContactsMeta = { loaded: false, supabaseConfigured: false, error: '' };
+let lineContactsList = [
+  {
+    line_user_id: 'Udemo_parent_tonkla_001',
+    display_name: 'คุณแม่ต้นกล้า (ตัวอย่าง)',
+    picture_url: '',
+    contact_type: 'parent',
+    linked_student_id: 'S1',
+    linked_student_name: 'น้องต้นกล้า',
+    group_tag: 'onsite',
+    last_message: 'ผูกบัญชี น้องต้นกล้า',
+    last_active_at: '2026-12-10T10:15:00Z',
+    is_demo: true,
+  },
+  {
+    line_user_id: 'Udemo_parent_namwan_002',
+    display_name: 'คุณพ่อน้องน้ำหวาน (ตัวอย่าง)',
+    picture_url: '',
+    contact_type: 'parent',
+    linked_student_id: 'S2',
+    linked_student_name: 'น้องน้ำหวาน',
+    group_tag: 'onsite',
+    last_message: 'กดยืนยันตัวตน: ผู้ปกครอง',
+    last_active_at: '2026-12-10T11:30:00Z',
+    is_demo: true,
+  },
+  {
+    line_user_id: 'Udemo_unknown_003',
+    display_name: 'Somchai K. (ตัวอย่างรอจัดกลุ่ม)',
+    picture_url: '',
+    contact_type: 'unknown',
+    linked_student_id: '',
+    linked_student_name: '',
+    group_tag: 'general',
+    last_message: 'สวัสดีครับ สอบถามตารางเรียนวันเสาร์ครับ',
+    last_active_at: '2026-12-10T15:40:00Z',
+    is_demo: true,
+  },
+];
+
 let lineBroadcastHistory = [
   {
     id: 'BC101',
@@ -78,8 +118,29 @@ const LineOAClient = {
     return `${origin}/api/line/webhook`;
   },
 
-  getLinkedParentByStuId(stuId) {
-    return lineLinkedParents.find((p) => p.stuId === stuId) || null;
+  getLinkedParentByStuId(stuId, studentName = '') {
+    const cleanNick = String(studentName || '').replace(/^น้อง/, '').trim();
+    const fromContacts = lineContactsList.find(
+      (c) =>
+        !c.is_demo &&
+        c.contact_type === 'parent' &&
+        c.line_user_id &&
+        ((stuId && c.linked_student_id === stuId) || (cleanNick && c.linked_student_name && c.linked_student_name.includes(cleanNick)))
+    );
+    if (fromContacts) {
+      return {
+        stuId: fromContacts.linked_student_id || stuId,
+        stuNick: fromContacts.linked_student_name || studentName,
+        parentName: fromContacts.display_name || 'ผู้ปกครอง',
+        groupTag: fromContacts.group_tag || 'onsite',
+        lineUserId: fromContacts.line_user_id,
+      };
+    }
+    return (
+      lineLinkedParents.find(
+        (p) => (stuId && p.stuId === stuId) || (cleanNick && p.stuNick && p.stuNick.includes(cleanNick))
+      ) || null
+    );
   },
 
   async checkStatus() {
@@ -104,8 +165,10 @@ const LineOAClient = {
   },
 
   async sendTutorReview(payload) {
-    const linked = this.getLinkedParentByStuId(payload.stuId);
-    const body = { ...payload, lineUserId: payload.lineUserId || linked?.lineUserId || '' };
+    const linked = this.getLinkedParentByStuId(payload.stuId, payload.studentName);
+    const candidateUid = payload.lineUserId || linked?.lineUserId || '';
+    const realUid = candidateUid.startsWith('Udemo_') ? '' : candidateUid;
+    const body = { ...payload, lineUserId: realUid };
     try {
       const res = await fetch('/api/line/send-review', {
         method: 'POST',
@@ -143,6 +206,61 @@ const LineOAClient = {
       mode: 'demo',
       reason: 'โหมดทดสอบบนเครื่อง (Deploy ขึ้น Cloudflare + ใส่ LINE Token เพื่อยิง Broadcast จริง)',
     };
+  },
+
+  buildDeepLink(stuNick) {
+    const basicId = (lineConnectionCache?.bot?.basicId || '@382fdhff').replace(/^@?/, '@');
+    const clean = String(stuNick || '').trim();
+    const msg = clean ? `ผูกบัญชี ${clean}` : 'ยืนยันตัวตน';
+    return `https://line.me/R/oaMessage/${encodeURIComponent(basicId)}/?${encodeURIComponent(msg)}`;
+  },
+
+  async fetchContacts() {
+    try {
+      const res = await fetch('/api/line/contacts', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) return await res.json();
+    } catch (_) {}
+    return { ok: false, supabaseConfigured: false, contacts: [], localStatic: true };
+  },
+
+  async updateContactMatch(payload) {
+    try {
+      const res = await fetch('/api/line/contacts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) return await res.json();
+    } catch (_) {}
+    return { ok: true, persisted: false, supabaseConfigured: false };
+  },
+
+  async broadcastRegisterCard() {
+    try {
+      const res = await fetch('/api/line/contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ action: 'broadcast_register_card', sentBy: 'แอดมิน' }),
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) return await res.json();
+    } catch (_) {}
+    return { ok: true, delivered: false, mode: 'demo', reason: 'โหมดทดสอบบนเครื่อง' };
+  },
+
+  async syncFollowers() {
+    try {
+      const res = await fetch('/api/line/contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ action: 'sync_followers' }),
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) return await res.json();
+    } catch (_) {}
+    return { ok: false, error: 'ไม่สามารถเชื่อมต่อ API ได้' };
   },
 
   simulateChatbot(rawText, senderName = 'คุณแม่ (ทดสอบผ่าน LINE OA)') {
@@ -227,6 +345,7 @@ function switchLineOaSubTab(sub, btn) {
   if (target) target.style.display = 'block';
   document.querySelectorAll('#admin_lineoa .subtab-btn').forEach((b) => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (sub === 'parents' && !lineContactsMeta.loaded) loadLiveLineContacts(false);
   renderAdminLineOaHub();
 }
 
@@ -320,9 +439,15 @@ async function submitAdminLineBroadcast() {
   const userIds =
     audience === 'all'
       ? []
-      : lineLinkedParents
-          .filter((p) => p.lineUserId && (audience === 'linked' || p.groupTag === audience))
-          .map((p) => p.lineUserId);
+      : lineContactsList
+          .filter(
+            (c) =>
+              !c.is_demo &&
+              c.line_user_id &&
+              !c.line_user_id.startsWith('Udemo_') &&
+              (audience === 'linked' ? Boolean(c.linked_student_name) : c.group_tag === audience)
+          )
+          .map((c) => c.line_user_id);
 
   const res = await LineOAClient.sendBroadcast({
     audience,
@@ -424,31 +549,309 @@ function sendLineBotSimMsg(presetText) {
   if (box) box.scrollTop = box.scrollHeight;
 }
 
-function saveParentLineLink(stuId) {
-  const inp = document.getElementById('lineUidInp_' + stuId);
-  const grp = document.getElementById('lineGrpSel_' + stuId);
-  if (!inp) return;
-  const uid = inp.value.trim();
-  const groupTag = grp ? grp.value : 'onsite';
-  const stu = (typeof students !== 'undefined' ? students : []).find((s) => s.id === stuId);
-  let row = lineLinkedParents.find((p) => p.stuId === stuId);
-  if (row) {
-    row.lineUserId = uid;
-    row.groupTag = groupTag;
-    row.linkedAt = uid ? nowStamp() : '-';
-  } else if (stu) {
-    lineLinkedParents.push({
-      stuId: stu.id,
-      stuNick: stu.nick,
-      parentName: stu.parent || '-',
-      groupTag,
-      lineUserId: uid,
-      linkedAt: uid ? nowStamp() : '-',
-    });
+function syncLinkedParentsFromContacts() {
+  const realParents = lineContactsList.filter((c) => c.contact_type === 'parent' && c.line_user_id && c.linked_student_name);
+  if (!realParents.length) return;
+  realParents.forEach((c) => {
+    const matchedStu =
+      (typeof students !== 'undefined' ? students : []).find(
+        (s) =>
+          (c.linked_student_id && s.id === c.linked_student_id) ||
+          (c.linked_student_name && c.linked_student_name.includes(s.nick.replace(/^น้อง/, '')))
+      ) || null;
+    const targetStuId = matchedStu ? matchedStu.id : c.linked_student_id || '';
+    if (!targetStuId) return;
+    const existing = lineLinkedParents.find((p) => p.stuId === targetStuId);
+    if (existing) {
+      existing.lineUserId = c.line_user_id;
+      existing.parentName = c.display_name || existing.parentName;
+      existing.groupTag = c.group_tag || existing.groupTag;
+      existing.linkedAt = c.last_active_at ? String(c.last_active_at).slice(0, 16).replace('T', ' ') : nowStamp();
+    } else {
+      lineLinkedParents.push({
+        stuId: targetStuId,
+        stuNick: matchedStu ? matchedStu.nick : c.linked_student_name,
+        parentName: c.display_name || 'ผู้ปกครอง LINE OA',
+        groupTag: c.group_tag || 'onsite',
+        lineUserId: c.line_user_id,
+        linkedAt: c.last_active_at ? String(c.last_active_at).slice(0, 16).replace('T', ' ') : nowStamp(),
+      });
+    }
+  });
+}
+
+async function loadLiveLineContacts(showFeedback = false) {
+  const res = await LineOAClient.fetchContacts();
+  lineContactsMeta = {
+    loaded: true,
+    supabaseConfigured: Boolean(res.supabaseConfigured),
+    error: res.ok ? '' : (res.error && typeof res.error === 'string' ? res.error : ''),
+  };
+  if (res.ok && res.supabaseConfigured && Array.isArray(res.contacts)) {
+    lineContactsList = res.contacts;
+    syncLinkedParentsFromContacts();
+    if (showFeedback) {
+      showToast(
+        res.contacts.length
+          ? `โหลดรายชื่อผู้ติดต่อ LINE OA จริงแล้ว ${res.contacts.length} บัญชี!`
+          : 'เชื่อมฐานข้อมูลแล้ว (ยังไม่มีคนทักเข้ามา — กดปุ่มสีเขียวส่งการ์ดยืนยันตัวตน 3 ปุ่มได้เลยครับ)'
+      );
+    }
+  } else if (showFeedback) {
+    showToast(res.message || 'กำลังแสดงรายชื่อตัวอย่าง — ใส่ SUPABASE_SERVICE_ROLE_KEY บน Cloudflare เพื่อเก็บรายชื่อจริงถาวรครับ');
   }
-  logAudit('แอดมินเมย์', 'นักเรียน/ชดเชย', `อัปเดต LINE User ID ผู้ปกครอง (${stu ? stu.nick : stuId})`, '-', uid || 'ยกเลิกการผูก');
-  renderAdminLineOaHub();
-  showToast('บันทึกการผูกบัญชี LINE ผู้ปกครองแล้ว!');
+  renderLineContactsMatcher();
+}
+
+async function broadcastIdentityRegisterCard() {
+  const ok = confirm(
+    'ยืนยันส่ง "การ์ดยืนยันตัวตน 3 ปุ่ม (ผู้ปกครอง / นักเรียน / สนใจทั่วไป)" แบบ Broadcast ไปหาผู้ติดตามทุกคนใน LINE OA (@382fdhff) ตอนนี้เลยหรือไม่?\n\nเมื่อผู้ปกครองกดปุ่มและพิมพ์ชื่อเล่นน้อง ระบบจะเก็บชื่อ รูปโปรไฟล์ และจับคู่ให้อัตโนมัติครับ'
+  );
+  if (!ok) return;
+  showToast('กำลังส่งการ์ดยืนยันตัวตน 3 ปุ่มเข้า LINE OA...');
+  const res = await LineOAClient.broadcastRegisterCard();
+  if (res.delivered) {
+    lineBroadcastHistory.unshift({
+      id: 'BC' + Date.now().toString().slice(-4),
+      time: nowStamp(),
+      badge: 'ยืนยันตัวตนอัตโนมัติ',
+      title: 'ส่งการ์ดยืนยันตัวตน 3 ปุ่ม (ผู้ปกครอง / นักเรียน / ทั่วไป)',
+      message: 'ให้ผู้ปกครองเดิม 30+ คนกดเลือกสถานะและพิมพ์ชื่อเล่นน้องเพื่อจับคู่รับรายงานอัตโนมัติ',
+      audience: 'all',
+      audienceLabel: 'ผู้ติดตามทุกคนใน LINE OA',
+      mode: 'broadcast',
+      status: 'ส่งการ์ดยืนยันตัวตนจริงแล้ว',
+      sentBy: 'แอดมิน',
+    });
+    logAudit('แอดมิน', 'หน้าเว็บ/ข่าวสาร', 'ส่ง Broadcast การ์ดยืนยันตัวตน 3 ปุ่มใน LINE OA', '-', 'ส่งถึงผู้ติดตามทุกคนแล้ว');
+    showToast('ส่งการ์ดยืนยันตัวตน 3 ปุ่มเข้า LINE ทุกคนแล้ว! เมื่อมีคนกดปุ่ม ให้กด "โหลดรายชื่อล่าสุด" ได้เลยครับ');
+    renderAdminLineOaHub();
+  } else {
+    showToast(`ส่งไม่สำเร็จ: ${res.reason || res.error || 'กรุณาตรวจสอบ LINE Token'}`);
+  }
+}
+
+async function syncLineFollowersFromApi() {
+  showToast('กำลังตรวจสอบสิทธิ์ดึงรายชื่อเพื่อนเดิมจาก LINE API...');
+  const res = await LineOAClient.syncFollowers();
+  if (res.ok) {
+    if (Array.isArray(res.contacts) && res.contacts.length && !lineContactsMeta.supabaseConfigured) {
+      lineContactsList = res.contacts.map((c) => ({ ...c, contact_type: 'unknown', group_tag: 'general', last_message: '[ดึงจากรายชื่อเพื่อนเดิม]' }));
+    } else {
+      await loadLiveLineContacts(false);
+    }
+    showToast(`ดึงรายชื่อเพื่อนเดิมจาก LINE สำเร็จ ${res.totalFound || 0} บัญชี!`);
+    renderLineContactsMatcher();
+  } else {
+    alert(res.error || 'ไม่สามารถดึงรายชื่อเพื่อนเดิมจาก LINE API ได้');
+  }
+}
+
+function onPickStudentForLineContact(uid, stuId) {
+  if (!stuId) return;
+  const stu = (typeof students !== 'undefined' ? students : []).find((s) => s.id === stuId);
+  const inp = document.getElementById('lcStuName_' + uid);
+  const roleSel = document.getElementById('lcRole_' + uid);
+  if (stu && inp) {
+    const cur = inp.value.trim();
+    if (!cur) {
+      inp.value = stu.nick;
+    } else if (!cur.includes(stu.nick.replace(/^น้อง/, ''))) {
+      inp.value = `${cur}, ${stu.nick}`;
+    }
+  }
+  if (roleSel && roleSel.value === 'unknown') roleSel.value = 'parent';
+}
+
+async function saveLineContactMatch(uid) {
+  const roleEl = document.getElementById('lcRole_' + uid);
+  const stuPickEl = document.getElementById('lcStuPick_' + uid);
+  const stuNameEl = document.getElementById('lcStuName_' + uid);
+  const grpEl = document.getElementById('lcGrp_' + uid);
+  const contact = lineContactsList.find((c) => c.line_user_id === uid);
+  if (!contact) return;
+
+  const contact_type = roleEl ? roleEl.value : 'parent';
+  const linked_student_name = stuNameEl ? stuNameEl.value.trim() : '';
+  const pickedId = stuPickEl ? stuPickEl.value : '';
+  const matchedStu =
+    (typeof students !== 'undefined' ? students : []).find(
+      (s) => (pickedId && s.id === pickedId) || (linked_student_name && linked_student_name.includes(s.nick.replace(/^น้อง/, '')))
+    ) || null;
+  const linked_student_id = matchedStu ? matchedStu.id : pickedId || '';
+  const group_tag = grpEl ? grpEl.value : 'onsite';
+
+  contact.contact_type = contact_type;
+  contact.linked_student_id = linked_student_id;
+  contact.linked_student_name = linked_student_name;
+  contact.group_tag = group_tag;
+  syncLinkedParentsFromContacts();
+
+  const res = await LineOAClient.updateContactMatch({
+    line_user_id: uid,
+    contact_type,
+    linked_student_id,
+    linked_student_name,
+    group_tag,
+  });
+
+  logAudit(
+    'แอดมิน',
+    'นักเรียน/ชดเชย',
+    `จัดกลุ่มบัญชี LINE: ${contact.display_name || uid}`,
+    '-',
+    `${contact_type} • ${linked_student_name || '-'} (${group_tag})`
+  );
+  renderLineContactsMatcher();
+  showToast(
+    res.persisted
+      ? `บันทึกการจับคู่ "${contact.display_name}" ลงฐานข้อมูลแล้ว!`
+      : `จับคู่ "${contact.display_name}" เรียบร้อยแล้ว! (ใส่ SUPABASE_SERVICE_ROLE_KEY บน Cloudflare เพื่อเก็บถาวร)`
+  );
+}
+
+function copySelectedStudentLineDeepLink() {
+  const sel = document.getElementById('lineDeepLinkStuSelect');
+  const nick = sel ? sel.value : '';
+  const url = LineOAClient.buildDeepLink(nick);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast(`คัดลอกลิงก์ผูก LINE ของ "${nick || 'ทั่วไป'}" แล้ว! ส่งให้ผู้ปกครองกดในแชตได้เลย`));
+  } else {
+    prompt('คัดลอกลิงก์ด้านล่างส่งให้ผู้ปกครอง:', url);
+  }
+}
+
+function openPostRegLineLinkModal(nick, courseName) {
+  const btn = document.getElementById('lineLinkSuccessBtn');
+  const desc = document.getElementById('lineLinkSuccessDesc');
+  if (!btn || !desc) return;
+  const deepUrl = LineOAClient.buildDeepLink(nick);
+  btn.href = deepUrl;
+  desc.innerHTML = `สมัครคอร์ส <strong>${escHtml(courseName || '')}</strong> ของ <strong>${escHtml(nick || 'นักเรียน')}</strong> เรียบร้อยแล้ว!<br><br>กดปุ่มสีเขียวด้านล่าง 1 ครั้ง แอป LINE จะเปิดพร้อมข้อความ <code>ผูกบัญชี ${escHtml(nick || '')}</code> — แค่กดส่งเพื่อรับรายงานพัฒนาการเรียนและแจ้งเตือนอัตโนมัติ (ไม่ต้องกรอก ID LINE ครับ)`;
+  openModal('lineLinkSuccessModal');
+  refreshIcons();
+}
+
+function renderLineContactsMatcher() {
+  const banner = document.getElementById('lineContactsStorageBanner');
+  if (banner) {
+    if (lineContactsMeta.supabaseConfigured) {
+      banner.style.background = '#ecfdf5';
+      banner.style.borderColor = '#6ee7b7';
+      banner.style.color = '#065f46';
+      banner.innerHTML = `<strong>✅ เชื่อมฐานข้อมูลรายชื่อ LINE ถาวร (Supabase) แล้ว</strong> — ทุกคนที่กดปุ่มในการ์ดหรือทักแชตเข้ามา จะถูกบันทึกชื่อ + รูปโปรไฟล์ลงตารางด้านล่างอัตโนมัติทันที`;
+    } else {
+      banner.style.background = '#fffbeb';
+      banner.style.borderColor = '#fde68a';
+      banner.style.color = '#92400e';
+      banner.innerHTML = `<strong>⚠️ ตอนนี้แสดงข้อมูลตัวอย่าง (ยังไม่ได้ใส่คีย์ Supabase บน Cloudflare)</strong> — การส่งการ์ด 3 ปุ่มและแชทบอทใช้งานจริงได้แล้ว แต่หากต้องการให้ระบบ <strong>จำรายชื่อทั้ง 30+ คน + รูปโปรไฟล์เก็บไว้ในตารางนี้ถาวร</strong> ให้เพิ่ม Secret ชื่อ <code>SUPABASE_SERVICE_ROLE_KEY</code> ใน Cloudflare Workers → Settings และรัน <code>supabase/schema.sql</code> ใน Supabase 1 ครั้งครับ`;
+    }
+  }
+
+  const deepSel = document.getElementById('lineDeepLinkStuSelect');
+  if (deepSel && typeof students !== 'undefined' && deepSel.options.length !== students.length + 1) {
+    const prev = deepSel.value;
+    deepSel.innerHTML =
+      students.map((s) => `<option value="${escHtml(s.nick)}">${escHtml(s.nick)} (${escHtml(s.grade || '')})</option>`).join('') +
+      `<option value="">ลิงก์ยืนยันตัวตนทั่วไป (เลือกสถานะเอง)</option>`;
+    if (prev) deepSel.value = prev;
+  }
+
+  const kpiStrip = document.getElementById('lineContactsKpiStrip');
+  const counts = {
+    all: lineContactsList.length,
+    unknown: lineContactsList.filter((c) => !c.contact_type || c.contact_type === 'unknown').length,
+    parent: lineContactsList.filter((c) => c.contact_type === 'parent').length,
+    student: lineContactsList.filter((c) => c.contact_type === 'student').length,
+    guest: lineContactsList.filter((c) => c.contact_type === 'guest').length,
+  };
+  if (kpiStrip) {
+    kpiStrip.innerHTML = `
+      <span class="badge b-blue">ทั้งหมด ${counts.all} บัญชี</span>
+      <span class="badge ${counts.unknown ? 'b-orange' : 'b-gray'}">❓ รอระบุ ${counts.unknown}</span>
+      <span class="badge b-green">👨‍👩‍👧 ผู้ปกครอง ${counts.parent}</span>
+      <span class="badge b-yellow">🎓 นักเรียน ${counts.student}</span>
+      <span class="badge b-gray">👀 ทั่วไป ${counts.guest}</span>`;
+  }
+
+  const tbody = document.getElementById('lineContactsMatcherTbody');
+  if (!tbody) return;
+  const roleFilter = document.getElementById('lineContactRoleFilter')?.value || 'all';
+  const q = (document.getElementById('lineContactSearch')?.value || '').trim().toLowerCase();
+
+  const filtered = lineContactsList.filter((c) => {
+    const ct = c.contact_type || 'unknown';
+    if (roleFilter !== 'all' && ct !== roleFilter) return false;
+    if (q) {
+      const hay = `${c.display_name || ''} ${c.linked_student_name || ''} ${c.last_message || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--gray-muted);">ยังไม่มีรายชื่อผู้ติดต่อในหมวดนี้ — กดปุ่มสีเขียว <strong>"ส่งการ์ดยืนยันตัวตน 3 ปุ่ม"</strong> ด้านบน แล้วรอผู้ปกครองกด 1 ปุ่ม หรือกด <strong>"โหลดรายชื่อล่าสุด"</strong> ครับ</td></tr>`;
+    return;
+  }
+
+  const stuOpts = (typeof students !== 'undefined' ? students : [])
+    .map((s) => `<option value="${escHtml(s.id)}">+ ${escHtml(s.nick)} (${escHtml(s.grade || '')})</option>`)
+    .join('');
+
+  tbody.innerHTML = filtered
+    .map((c) => {
+      const uid = c.line_user_id;
+      const role = c.contact_type || 'unknown';
+      const grp = c.group_tag || 'general';
+      const initials = (c.display_name || 'L').trim().slice(0, 2);
+      const avatarHtml = c.picture_url
+        ? `<img src="${escHtml(c.picture_url)}" alt="${escHtml(c.display_name || '')}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #bbf7d0; flex-shrink:0;" onerror="this.style.display='none'" />`
+        : `<div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#06c755,#059669); color:#fff; font-weight:700; font-size:0.85rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${escHtml(initials)}</div>`;
+      const activeStr = c.last_active_at ? String(c.last_active_at).slice(0, 16).replace('T', ' ') : '-';
+
+      return `<tr>
+        <td>
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${avatarHtml}
+            <div style="min-width:0;">
+              <div style="font-weight:700; color:var(--blue-deep); font-size:0.85rem;">${escHtml(c.display_name || 'ผู้ใช้ LINE')} ${c.is_demo ? '<span class="badge b-gray" style="font-size:0.65rem;">ตัวอย่าง</span>' : ''}</div>
+              <div style="font-size:0.74rem; color:var(--gray-mid); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px;" title="${escHtml(c.last_message || '')}">💬 ${escHtml(c.last_message || 'เคยติดต่อผ่าน LINE OA')}</div>
+              <div style="font-size:0.68rem; color:var(--gray-muted);">ล่าสุด: ${escHtml(activeStr)}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <select id="lcRole_${escHtml(uid)}" class="form-control" style="padding:6px 8px; font-size:0.78rem; font-weight:600;">
+            <option value="unknown" ${role === 'unknown' ? 'selected' : ''}>❓ รอระบุ</option>
+            <option value="parent" ${role === 'parent' ? 'selected' : ''}>👨‍👩‍👧 ผู้ปกครอง</option>
+            <option value="student" ${role === 'student' ? 'selected' : ''}>🎓 นักเรียน</option>
+            <option value="guest" ${role === 'guest' ? 'selected' : ''}>👀 บุคคลทั่วไป</option>
+          </select>
+        </td>
+        <td>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <select id="lcStuPick_${escHtml(uid)}" class="form-control" style="padding:5px 8px; font-size:0.76rem; background:#f8fafc;" onchange="onPickStudentForLineContact('${escHtml(uid)}', this.value)">
+              <option value="">-- เลือกเพิ่มชื่อนักเรียนจากระบบ --</option>
+              ${stuOpts}
+            </select>
+            <input id="lcStuName_${escHtml(uid)}" class="form-control" style="padding:5px 8px; font-size:0.78rem;" value="${escHtml(c.linked_student_name || '')}" placeholder="ชื่อเล่นน้อง (มีพี่น้องใส่คั่นด้วย ,)" />
+          </div>
+        </td>
+        <td>
+          <select id="lcGrp_${escHtml(uid)}" class="form-control" style="padding:6px 8px; font-size:0.78rem;">
+            <option value="onsite" ${grp === 'onsite' ? 'selected' : ''}>กลุ่ม On-site</option>
+            <option value="online" ${grp === 'online' ? 'selected' : ''}>กลุ่ม Online</option>
+            <option value="ocsc" ${grp === 'ocsc' ? 'selected' : ''}>สายสอบราชการ</option>
+            <option value="engineering" ${grp === 'engineering' ? 'selected' : ''}>สายสอบวิศวะ</option>
+            <option value="general" ${grp === 'general' ? 'selected' : ''}>ทั่วไป</option>
+          </select>
+        </td>
+        <td>
+          <button type="button" class="btn btn-sm btn-blue" style="width:100%;" onclick="saveLineContactMatch('${escHtml(uid)}')">บันทึก</button>
+        </td>
+      </tr>`;
+    })
+    .join('');
 }
 
 function renderAdminLineOaHub() {
@@ -498,26 +901,7 @@ function renderAdminLineOaHub() {
       </div>`).join('');
   }
 
-  const linkBody = document.getElementById('lineParentLinkTbody');
-  if (linkBody && typeof students !== 'undefined') {
-    linkBody.innerHTML = students.map((s) => {
-      const link = lineLinkedParents.find((p) => p.stuId === s.id) || { lineUserId: '', groupTag: 'onsite', linkedAt: '-' };
-      return `<tr>
-        <td><strong>${escHtml(s.nick)}</strong><div style="font-size:0.72rem; color:var(--gray-muted);">${escHtml(s.grade)} • ${escHtml(s.parent || '-')}</div></td>
-        <td>
-          <select id="lineGrpSel_${s.id}" class="form-control" style="padding:5px 8px; font-size:0.78rem;">
-            <option value="onsite" ${link.groupTag === 'onsite' ? 'selected' : ''}>ผู้ปกครอง On-site</option>
-            <option value="online" ${link.groupTag === 'online' ? 'selected' : ''}>นักเรียน/ผู้ปกครอง Online</option>
-            <option value="ocsc" ${link.groupTag === 'ocsc' ? 'selected' : ''}>สายสอบราชการ</option>
-            <option value="engineering" ${link.groupTag === 'engineering' ? 'selected' : ''}>สายสอบวิศวะ</option>
-          </select>
-        </td>
-        <td><input id="lineUidInp_${s.id}" class="form-control" style="padding:5px 8px; font-size:0.78rem;" value="${escHtml(link.lineUserId || '')}" placeholder="เช่น U1234abcd... (หรือให้ผู้ปกครองพิมพ์ ผูกบัญชี)" /></td>
-        <td><span class="badge ${link.lineUserId ? 'b-green' : 'b-orange'}">${link.lineUserId ? 'ผูกแล้ว' : 'ยังไม่ผูก'}</span></td>
-        <td><button class="btn btn-sm btn-blue" onclick="saveParentLineLink('${s.id}')">บันทึก</button></td>
-      </tr>`;
-    }).join('');
-  }
+  renderLineContactsMatcher();
 
   const fbBox = document.getElementById('adminLineFeedbackMirror');
   if (fbBox && typeof parentFeedbacks !== 'undefined') {

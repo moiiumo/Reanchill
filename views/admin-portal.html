@@ -848,7 +848,7 @@
         <button class="subtab-btn" onclick="switchLineOaSubTab('setup', this)"><i data-lucide="plug"></i> 1. ตั้งค่าเชื่อมต่อ &amp; คู่มือ</button>
         <button class="subtab-btn" onclick="switchLineOaSubTab('broadcast', this)"><i data-lucide="megaphone"></i> 2. แจ้งเตือนหลายคนพร้อมกัน (Broadcast)</button>
         <button class="subtab-btn" onclick="switchLineOaSubTab('chatbot', this)"><i data-lucide="bot"></i> 3. แชทบอทตอบอัตโนมัติ &amp; ทดสอบแชต</button>
-        <button class="subtab-btn" onclick="switchLineOaSubTab('parents', this)"><i data-lucide="link"></i> 4. ผูก LINE ผู้ปกครอง &amp; Feedback ลับ</button>
+        <button class="subtab-btn" onclick="switchLineOaSubTab('parents', this)"><i data-lucide="users"></i> 4. รายชื่อผู้ติดต่อ LINE &amp; จับคู่ผู้ปกครอง</button>
       </div>
 
       <!-- SUB-TAB 0: END-TO-END 3-WAY INTERACTIVE LINE OA TEST SIMULATOR -->
@@ -1085,16 +1085,78 @@
         </div>
       </div>
 
-      <!-- SUB-TAB 4: LINKED PARENTS + CONFIDENTIAL FEEDBACK -->
+      <!-- SUB-TAB 4: ZERO-FRICTION VISUAL LINE CONTACT MATCHER (NO LINE ID NEEDED!) + CONFIDENTIAL FEEDBACK -->
       <div id="lineSub_parents" class="lineoa-sub-view" style="display:none;">
-        <div class="card" style="margin-bottom:16px;"><div class="card-body">
-          <h4 style="color:var(--blue-deep); margin-bottom:6px;"><i data-lucide="users" style="vertical-align:-3px; color:#06c755;"></i> ตารางผูกบัญชี LINE OA ผู้ปกครองกับนักเรียน</h4>
-          <p style="font-size:0.79rem; color:var(--gray-muted); margin-bottom:10px;">เมื่อผู้ปกครองพิมพ์ <code>ผูกบัญชี ชื่อเล่นน้อง</code> ใน LINE OA ระบบจะผูกให้อัตโนมัติ หรือแอดมินสามารถกำหนด LINE User ID และกลุ่มรับประกาศเองได้ที่นี่</p>
+        <!-- Hero Action Bar for 30+ Existing Parents & Auto-Capture -->
+        <div class="card" style="margin-bottom:14px; border:1.5px solid #86efac; background:linear-gradient(135deg,#f0fdf4,#ffffff);"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+            <div style="flex:1; min-width:260px;">
+              <span class="badge b-green" style="margin-bottom:5px;"><i data-lucide="sparkles"></i> ไม่ต้องให้ผู้ปกครองรู้หรือกรอก ID LINE เลย!</span>
+              <h4 style="color:var(--blue-deep); margin-bottom:4px;">ดึงรายชื่อเพื่อนเดิม 30+ คน &amp; แยกประเภท ผู้ปกครอง / นักเรียน อัตโนมัติ</h4>
+              <p style="font-size:0.8rem; color:var(--gray-mid); line-height:1.55;">
+                กดปุ่มสีเขียว <strong>"ส่งการ์ดยืนยันตัวตน 3 ปุ่ม"</strong> 1 ครั้ง การ์ดจะเด้งไปหาทุกคนใน LINE OA ให้กดเลือกว่าเป็น <em>ผู้ปกครอง / นักเรียน / สนใจทั่วไป</em> แล้วพิมพ์ชื่อเล่นน้องได้เลย — หรือใครทักแชตมาก็จะขึ้น <strong>รูปโปรไฟล์ + ชื่อ LINE</strong> ในตารางด้านล่างให้แอดมินคลิกจับคู่กับน้องได้ทันทีครับ
+              </p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px; min-width:260px;">
+              <button type="button" class="btn btn-line" onclick="broadcastIdentityRegisterCard()"><i data-lucide="send"></i> ส่งการ์ดยืนยันตัวตน 3 ปุ่ม (Broadcast ทุกคน)</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="loadLiveLineContacts(true)"><i data-lucide="refresh-cw"></i> โหลดรายชื่อล่าสุด</button>
+                <button type="button" class="btn btn-sm btn-outline" style="flex:1;" onclick="syncLineFollowersFromApi()" title="ใช้ได้กับบัญชีรับรองโล่น้ำเงิน/เขียว"><i data-lucide="download"></i> ดึงเพื่อนเดิม (โล่น้ำเงิน)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="lineContactsStorageBanner" style="font-size:0.78rem; padding:9px 12px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; color:#92400e;">
+            กำลังตรวจสอบสถานะฐานข้อมูลเก็บรายชื่อ LINE...
+          </div>
+        </div></div>
+
+        <!-- Visual Profile-Photo Contact Matcher Table -->
+        <div class="card" style="margin-bottom:14px;"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h4 style="color:var(--blue-deep);"><i data-lucide="users" style="vertical-align:-3px; color:#06c755;"></i> รายชื่อผู้ติดต่อใน LINE OA (จับคู่จากรูปโปรไฟล์ &amp; ชื่อ LINE)</h4>
+              <div id="lineContactsKpiStrip" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="lineContactRoleFilter" class="form-control" style="width:auto; font-size:0.8rem;" onchange="renderLineContactsMatcher()">
+                <option value="all">ทุกประเภท</option>
+                <option value="unknown">❓ รอระบุประเภท</option>
+                <option value="parent">👨‍👩‍👧 ผู้ปกครอง</option>
+                <option value="student">🎓 นักเรียน</option>
+                <option value="guest">👀 บุคคลทั่วไป</option>
+              </select>
+              <input id="lineContactSearch" class="form-control" style="width:190px; font-size:0.8rem;" placeholder="ค้นหาชื่อ LINE / ชื่อน้อง..." oninput="renderLineContactsMatcher()" />
+            </div>
+          </div>
+
           <div class="table-wrap">
             <table class="rate-table">
-              <thead><tr><th>นักเรียน / ผู้ปกครอง</th><th>กลุ่มรับประกาศ</th><th>LINE User ID</th><th>สถานะ</th><th>บันทึก</th></tr></thead>
-              <tbody id="lineParentLinkTbody"></tbody>
+              <thead>
+                <tr>
+                  <th>บัญชี LINE (รูป &amp; ชื่อโปรไฟล์)</th>
+                  <th style="width:145px;">ประเภทบุคคล</th>
+                  <th style="min-width:220px;">จับคู่กับนักเรียน (เลือกหรือพิมพ์เพิ่มพี่น้อง)</th>
+                  <th style="width:155px;">กลุ่มรับประกาศ</th>
+                  <th style="width:90px;">บันทึก</th>
+                </tr>
+              </thead>
+              <tbody id="lineContactsMatcherTbody"></tbody>
             </table>
+          </div>
+        </div></div>
+
+        <!-- 1-Click Deep Link Helper for Individual Parents -->
+        <div class="card" style="margin-bottom:14px; border:1px solid #dbeafe; background:#f8fbff;"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h4 style="color:var(--blue-deep); font-size:0.92rem;"><i data-lucide="link-2" style="vertical-align:-3px; color:var(--blue);"></i> สร้างลิงก์ผูกบัญชี 1 คลิก ส่งให้ผู้ปกครองรายคนในแชต LINE</h4>
+              <p style="font-size:0.77rem; color:var(--gray-mid);">เลือกชื่อน้องแล้วกดคัดลอกลิงก์ไปวางในแชต LINE ให้ผู้ปกครองกด → แอปจะพิมพ์คำว่า <code>ผูกบัญชี ชื่อน้อง</code> ให้เอง กดส่งทีเดียวผูกทันที!</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="lineDeepLinkStuSelect" class="form-control" style="width:auto; min-width:190px; font-size:0.8rem;"></select>
+              <button type="button" class="btn btn-sm btn-line" onclick="copySelectedStudentLineDeepLink()"><i data-lucide="copy"></i> คัดลอกลิงก์ผูก LINE ให้น้องคนนี้</button>
+            </div>
           </div>
         </div></div>
 
