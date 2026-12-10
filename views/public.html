@@ -1,0 +1,318 @@
+<!-- ==================== PUBLIC WEBSITE ==================== -->
+<div id="publicSite">
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <img src="assets/images/logo.png" alt="เรียนชิว ติวเพลิน" />
+      </div>
+      <nav class="nav-links">
+        <a href="#courses" onclick="jumpToCourseTrack('online'); return false;">สายนักเรียน</a>
+        <a href="#courses" onclick="jumpToCourseTrack('ocsc'); return false;">สายสอบราชการ</a>
+        <a href="#courses" onclick="jumpToCourseTrack('special'); return false;">สายสอบวิศวะ</a>
+        <a href="#contact">ติดต่อเรา</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-orange btn-sm" onclick="openRegisterModal()"><i data-lucide="file-pen-line"></i> สมัครเรียน</button>
+        <button class="btn btn-blue btn-sm" onclick="openLoginModal('student')"><i data-lucide="graduation-cap"></i> เข้าสู่ระบบนักเรียน</button>
+        <button class="btn btn-outline btn-sm" onclick="openLoginModal('staff')"><i data-lucide="shield-check"></i> เจ้าหน้าที่</button>
+      </div>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="เปิดเมนู">
+        <i data-lucide="menu"></i> <span style="font-size:0.82rem; font-weight:600;">เมนู</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobileDrawer" class="mobile-drawer">
+    <a href="#courses" onclick="toggleMobileMenu(false); jumpToCourseTrack('online'); return false;"><i data-lucide="graduation-cap"></i> สายนักเรียน (ป.6–ม.6)</a>
+    <a href="#courses" onclick="toggleMobileMenu(false); jumpToCourseTrack('ocsc'); return false;"><i data-lucide="briefcase"></i> สายสอบราชการ</a>
+    <a href="#courses" onclick="toggleMobileMenu(false); jumpToCourseTrack('special'); return false;"><i data-lucide="cpu"></i> สายสอบวิศวะ (คอร์สพิเศษ)</a>
+    <a href="#contact" onclick="toggleMobileMenu(false)"><i data-lucide="phone"></i> ติดต่อเรา</a>
+    <div class="mobile-drawer-actions">
+      <button class="btn btn-orange" onclick="toggleMobileMenu(false); openRegisterModal()"><i data-lucide="file-pen-line"></i> สมัครเรียน</button>
+      <button class="btn btn-blue" onclick="toggleMobileMenu(false); openLoginModal('student')"><i data-lucide="graduation-cap"></i> เข้าสู่ระบบนักเรียน</button>
+      <button class="btn btn-outline" onclick="toggleMobileMenu(false); openLoginModal('staff')"><i data-lucide="shield-check"></i> เจ้าหน้าที่</button>
+    </div>
+  </div>
+
+  <!-- 1. HERO + BIG PROMINENT BROWSE COURSES BUTTON -->
+  <section id="intro" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge" id="cmsHeroBadge" style="background:rgba(251,191,36,0.22); color:#fde68a; border:1px solid rgba(251,191,36,0.45);"><i data-lucide="sparkles"></i> ใกล้ รร.สิรินธรราชวิทยาลัย • จ.นครปฐม</span>
+        <h1 id="cmsHeroTitle">เรียนชิว ติวเพลิน</h1>
+        <div class="hero-underline"></div>
+        <h2 id="cmsHeroSlogan" style="font-size:1.28rem; color:#fde68a; margin-bottom:8px;">ติวสนุก เข้าใจลึก สอบติดมั่นใจ!</h2>
+        <p id="cmsHeroDesc" style="color:#dbeafe; margin-bottom:8px; font-size:0.92rem;">ครบทุกสายการสอบ พร้อมหนังสือสรุปพิมพ์สี &amp; คลังข้อสอบออนไลน์</p>
+        <div class="hero-chip-row">
+          <span class="hero-chip"><i data-lucide="graduation-cap" style="width:15px; height:15px; color:#fed190;"></i> ป.6–ม.6 Online &amp; สด</span>
+          <span class="hero-chip"><i data-lucide="briefcase" style="width:15px; height:15px; color:#fca5a5;"></i> สายสอบราชการ</span>
+          <span class="hero-chip"><i data-lucide="cpu" style="width:15px; height:15px; color:#6ee7b7;"></i> สายสอบวิศวะ</span>
+        </div>
+
+        <!-- BIG PROMINENT COURSE BUTTON -->
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
+          <a href="#courses" class="btn-hero-big"><i data-lucide="book-open"></i> ดูคอร์สเรียนทั้งหมด</a>
+          <button class="btn btn-yellow" style="padding:15px 22px; font-size:0.98rem;" onclick="openRegisterModal()"><i data-lucide="file-pen-line"></i> สมัครเรียนเลย</button>
+        </div>
+
+        <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.8rem; color:#e0e7ff;">
+          <span style="display:inline-flex; align-items:center; gap:5px;"><i data-lucide="check-circle-2" style="color:var(--yellow-bright);"></i> <span id="cmsHeroBullet1">ชดเชยออนไลน์ฟรี 14 วัน</span></span>
+          <span style="display:inline-flex; align-items:center; gap:5px;"><i data-lucide="clock" style="color:var(--orange-soft);"></i> <span id="cmsHeroBullet2">เปิดระบบไวใน 1 วัน</span></span>
+        </div>
+      </div>
+
+      <div class="hero-video-box" style="position:relative;">
+        <div class="hero-video-stage" id="heroVideoStage" style="padding:20px 18px;">
+          <div style="display:flex; align-items:flex-end; justify-content:center; gap:14px; margin-bottom:10px;">
+            <img data-mascot="happy" alt="มาสคอตเรียนชิว" class="mascot-happy-anim" style="height:122px; width:auto; object-fit:contain;" />
+            <div class="play-ring" onclick="playIntroVideo()" style="margin-bottom:22px;" title="เล่นคลิปแนะนำสถาบัน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
+            <img data-mascot="sci" alt="มาสคอตสายวิทย์วิศวะ" class="mascot-sci-anim" style="height:122px; width:auto; object-fit:contain;" />
+          </div>
+          <h3 style="font-size:1.06rem;">วิดีโอแนะนำสถาบัน เรียนชิว ติวเพลิน</h3>
+          <span class="badge" style="margin-top:6px; background:rgba(255,255,255,0.16); color:#fed190; border:1px solid rgba(254,209,144,0.35);">คลิกเพื่อชมบรรยากาศห้องเรียน &amp; ระบบติวออนไลน์</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PR & NEWS — WHITE -->
+  <section id="news" class="pub-sec sec-white">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="badge b-red"><i data-lucide="megaphone"></i> ประชาสัมพันธ์ &amp; ข่าวสารล่าสุด</span>
+          <h2 class="sec-title" id="cmsNewsTitle" style="margin-top:6px;">ข่าวสารและกิจกรรมจากสถาบัน</h2>
+          <p class="sec-sub" id="cmsNewsSub">ประกาศรอบเปิดรับสมัคร โปรโมชัน และคลิปกิจกรรมล่าสุด</p>
+        </div>
+      </div>
+      <div id="publicNewsGrid" class="grid-3"></div>
+    </div>
+  </section>
+
+  <!-- 3. HALL OF FAME — CREAM DOODLE -->
+  <section id="halloffame" class="pub-sec sec-cream">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="badge b-yellow"><i data-lucide="trophy"></i> อวดลูกศิษย์ • ความภาคภูมิใจของเรา</span>
+          <h2 class="sec-title" id="cmsHofTitle" style="margin-top:6px;">ความสำเร็จของลูกศิษย์ เรียนชิว ติวเพลิน</h2>
+          <p class="sec-sub" id="cmsHofSub">ผลงานสอบติด เกรดดีขึ้นจริง และความสำเร็จของน้องๆ ที่เราภูมิใจ</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm btn-outline" onclick="stepHofSlide(-1)" aria-label="ก่อนหน้า"><i data-lucide="chevron-left"></i> ก่อนหน้า</button>
+          <button class="btn btn-sm btn-orange" onclick="stepHofSlide(1)" aria-label="ถัดไป">ถัดไป <i data-lucide="chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="hof-wrap">
+        <div id="publicHofGrid" class="grid-3 fade-in"></div>
+        <div id="publicHofDots" class="hof-dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. COURSES — WHITE (CLEAN CONTRAST AFTER CREAM HALL OF FAME!) -->
+  <section id="courses" class="pub-sec sec-white">
+    <div class="container">
+      <div class="sec-head-visual">
+        <div>
+          <span class="badge b-blue"><i data-lucide="book-open"></i> หลักสูตร &amp; อัตราค่าบริการ</span>
+          <h2 class="sec-title" id="cmsCoursesTitle" style="margin-top:6px;">เลือกสายที่ใช่ แล้วกดสมัครได้เลย</h2>
+          <p class="sec-sub" id="cmsCoursesSub">ครบทั้งสายนักเรียน ป.6–ม.6 • สายสอบราชการ • สายสอบวิศวะ</p>
+        </div>
+        <div class="sec-mascot-pill">
+          <div class="mascot-speech">วิทย์-คณิต-วิศวะ ครบทุกชั้น!</div>
+          <img data-mascot="sci" alt="มาสคอตสายวิทย์" class="mascot-sci-anim" style="height:88px; width:auto; object-fit:contain;" />
+        </div>
+      </div>
+
+      <!-- TRACK TABS: 1. สายนักเรียน (Online ป.6–ม.6) | 2. สายสอบราชการ | 3. สายสอบวิศวะ (คอร์สพิเศษ) | 4. เรียนสด On-site -->
+      <div class="tabs">
+        <button class="tab-btn active-blue" id="catTab_online" onclick="setCourseCat('online')"><i data-lucide="graduation-cap"></i> สายนักเรียน (Online ป.6–ม.6)</button>
+        <button class="tab-btn" id="catTab_ocsc" onclick="setCourseCat('ocsc')"><i data-lucide="briefcase"></i> สายสอบราชการ</button>
+        <button class="tab-btn" id="catTab_special" onclick="setCourseCat('special')"><i data-lucide="cpu"></i> สายสอบวิศวะ (คอร์สพิเศษ)</button>
+        <button class="tab-btn" id="catTab_onsite" onclick="setCourseCat('onsite')"><i data-lucide="school"></i> เรียนสด On-site (ป.6–ม.6)</button>
+      </div>
+      <div id="courseGradeFilterBar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+      <div id="courseCategoryNote" style="margin-bottom:16px;"></div>
+      <div id="publicCourseGrid" class="grid-3" style="margin-bottom:28px;"></div>
+
+      <!-- Editable On-site Rate Table -->
+      <div class="card">
+        <div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="font-size:1.02rem; display:flex; align-items:center; gap:7px; color:var(--blue-deep);"><i data-lucide="credit-card" style="color:var(--orange);"></i> ตารางอัตราค่าบริการเรียนสด (On-site) &amp; เงื่อนไขชดเชย</h3>
+            <span class="badge b-orange" id="publicMakeupPolicyBadge"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="rate-table" id="publicRateTable"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. NEW BOOK PROMO & HOW-TO-USE VIDEO BLOCK — CREAM DOODLE -->
+  <section id="book-video" class="pub-sec sec-cream">
+    <div class="container">
+      <div class="sec-head-visual">
+        <div>
+          <span class="badge b-orange"><i data-lucide="video"></i> รีวิวหนังสือ &amp; คลังข้อสอบ 3 เดือน</span>
+          <h2 class="sec-title" id="cmsBookVidTitle" style="margin-top:6px;">รีวิวหนังสือสรุปพิมพ์สี &amp; วิธีใช้รหัสสอบ</h2>
+          <p class="sec-sub" id="cmsBookVidSub">เปิดดูพรีวิวแนวตั้งได้ทุกเล่ม แถมคลังข้อสอบ 20 ข้อ/ชุด ฟรี 3 เดือน</p>
+        </div>
+        <div class="sec-mascot-pill">
+          <div class="mascot-speech">อ่านง่าย สีสวย มีเฉลยครบ!</div>
+          <img data-mascot="happy" alt="มาสคอตแนะนำหนังสือ" class="mascot-happy-anim" style="height:90px; width:auto; object-fit:contain;" />
+        </div>
+      </div>
+
+      <div class="card" style="border:1.5px solid var(--yellow);"><div class="card-body" style="padding:22px;">
+        <div class="book-promo-grid">
+          <!-- Video Player Stage (Supports YouTube URL or MP4 from Admin CMS) -->
+          <div style="background:#fff; border-radius:18px; padding:6px; border:1.5px solid var(--gray-border); box-shadow:var(--shadow);">
+            <div class="book-video-frame" id="bookPromoVideoStage">
+              <div class="play-ring" onclick="playBookPromoVideo()"><i data-lucide="play" style="width:30px; height:30px;"></i></div>
+              <h3 style="margin-top:12px; font-size:1.06rem;" id="cmsBookVidCaption">คลิปแนะนำหนังสือสรุปพิมพ์สี &amp; วิธีกรอกรหัสทำข้อสอบ</h3>
+              <p style="font-size:0.8rem; color:#fed190; max-width:390px; margin-top:4px;">คลิกเพื่อเล่นวิดีโอแนะนำหนังสือ (แอดมินสามารถแปะลิงก์ YouTube / คลิปจริงได้ในระบบ CMS)</p>
+            </div>
+          </div>
+
+          <!-- 3-Step Visual Guide -->
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="font-weight:700; font-size:1rem; color:var(--blue-deep);">ขั้นตอนง่ายๆ ในการใช้งานหนังสือ &amp; คลังข้อสอบ</div>
+            <div style="display:flex; gap:11px; align-items:flex-start; background:var(--blue-bg); border-radius:12px; padding:11px 13px;">
+              <span class="badge b-blue" style="font-size:0.82rem; padding:5px 10px;">1</span>
+              <div style="font-size:0.82rem;"><strong style="color:var(--blue-deep);">เปิดดูตัวอย่างแนวตั้งก่อนซื้อ</strong><div style="color:var(--gray-mid);">เลือกเล่มที่ต้องการในร้านหนังสือด้านล่าง กดดูพรีวิวแนวตั้งได้ทันที</div></div>
+            </div>
+            <div style="display:flex; gap:11px; align-items:flex-start; background:var(--orange-bg); border-radius:12px; padding:11px 13px;">
+              <span class="badge b-orange" style="font-size:0.82rem; padding:5px 10px;">2</span>
+              <div style="font-size:0.82rem;"><strong style="color:var(--orange);">สั่งซื้อหนังสือ &amp; รับรหัสหนังสือ</strong><div style="color:var(--gray-mid);">จัดส่งหนังสือพิมพ์สีถึงบ้าน พร้อมแนบรหัสหนังสือเฉพาะเล่มไปในกล่อง</div></div>
+            </div>
+            <div style="display:flex; gap:11px; align-items:flex-start; background:var(--green-bg); border-radius:12px; padding:11px 13px;">
+              <span class="badge b-green" style="font-size:0.82rem; padding:5px 10px;">3</span>
+              <div style="font-size:0.82rem;"><strong style="color:#065f46;">กรอกรหัสในหน้าแดชบอร์ดนักเรียน</strong><div style="color:var(--gray-mid);">ปลดล็อกคลังข้อสอบออนไลน์ฟรี 3 เดือน (จำกัดโควต้า 10 ครั้ง/ชุด พร้อมเฉลยละเอียด)</div></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">
+              <a href="#shop" class="btn btn-green btn-sm"><i data-lucide="shopping-bag"></i> เลือกดูหนังสือทั้งหมด</a>
+              <button class="btn btn-blue btn-sm" onclick="openLoginModal('student')"><i data-lucide="key-round"></i> เข้าหน้ากรอกรหัสหนังสือ</button>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 6. BOOK SHOP — WHITE (MOVED BEFORE CAREER GUIDANCE!) -->
+  <section id="shop" class="pub-sec sec-white">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="badge b-green"><i data-lucide="book-marked"></i> ร้านหนังสือสรุป &amp; คลังข้อสอบ</span>
+          <h2 class="sec-title" id="cmsShopTitle" style="margin-top:6px;">หนังสือสรุปพิมพ์สีจัดส่งถึงบ้าน</h2>
+          <p class="sec-sub" id="cmsShopSub">ดูพรีวิวแนวตั้งได้ทุกเล่ม • แถมรหัสคลังข้อสอบ 20 ข้อ/ชุด ฟรี 3 เดือน</p>
+        </div>
+      </div>
+      <div id="publicShopGrid" class="grid-3"></div>
+    </div>
+  </section>
+
+  <!-- 7. CAREER GUIDANCE — CREAM DOODLE (MOVED AFTER BOOK SHOP!) -->
+  <section id="careers" class="pub-sec sec-cream">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="badge b-yellow"><i data-lucide="compass"></i> ค้นหาตัวตน &amp; แนะนำอาชีพ</span>
+          <h2 class="sec-title" id="cmsCareersTitle" style="margin-top:6px;">โตขึ้นอยากเป็นอะไร? ชมคลิปแนะแนวอาชีพ</h2>
+          <p class="sec-sub" id="cmsCareersSub">รวมคลิป YouTube แนะแนวสายอาชีพพร้อมวิชาพื้นฐานที่ควรปูตั้งแต่ระดับ ป.6–ม.6</p>
+        </div>
+      </div>
+      <div id="publicCareerGrid" class="grid-3"></div>
+    </div>
+  </section>
+
+  <!-- 8. FACEBOOK & YOUTUBE SHOWCASE + SUPPORT NOTICE — WHITE -->
+  <section id="social-showcase" class="pub-sec sec-white">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="badge b-blue"><i data-lucide="tv"></i> ช่องทางออนไลน์ของเรา</span>
+          <h2 class="sec-title" style="margin-top:6px;">ติดตามเพจ Facebook &amp; ช่อง YouTube เรียนชิว ติวเพลิน</h2>
+          <p class="sec-sub">อัปเดตบรรยากาศห้องเรียนและคลิปติวฟรีทุกสัปดาห์</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px;">
+        <!-- Facebook Page Preview Card -->
+        <div class="social-card-fb">
+          <div style="background:linear-gradient(135deg,#1877f2,#1e3a8a); color:#fff; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:11px;">
+              <div style="width:46px; height:46px; border-radius:50%; background:#fff; color:#1877f2; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.35rem; flex-shrink:0;">f</div>
+              <div>
+                <div style="font-weight:700; font-size:1rem;">เรียนชิว ติวเพลิน — นครปฐม</div>
+                <div style="font-size:0.76rem; color:#dbeafe;">เพจทางการ • ผู้ติดตาม 12.4K คน • ใกล้ รร.สิรินธรราชวิทยาลัย</div>
+              </div>
+            </div>
+            <a href="https://www.facebook.com/profile.php?id=61592854474016" target="_blank" class="btn btn-sm" style="background:#fff; color:#1877f2;"><i data-lucide="external-link"></i> ไปที่เพจ Facebook</a>
+          </div>
+          <div style="padding:16px;" id="fbShowcaseFeed"></div>
+        </div>
+
+        <!-- YouTube Channel Preview Card -->
+        <div class="social-card-yt">
+          <div style="background:linear-gradient(135deg,#dc2626,#991b1b); color:#fff; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:11px;">
+              <div style="width:46px; height:46px; border-radius:14px; background:#fff; color:#dc2626; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="youtube" style="width:26px; height:26px;"></i></div>
+              <div>
+                <div style="font-weight:700; font-size:1rem;">เรียนชิว ติวเพลิน Official</div>
+                <div style="font-size:0.76rem; color:#fee2e2;">@reanchill • ติวฟรี ป.6–ม.6, สายสอบราชการ, สายสอบวิศวะ &amp; แนะแนวอาชีพ</div>
+              </div>
+            </div>
+            <a href="https://www.youtube.com/@reanchill" target="_blank" class="btn btn-sm" style="background:#fff; color:#dc2626;"><i data-lucide="external-link"></i> ไปที่ช่อง YouTube</a>
+          </div>
+          <div style="padding:16px;" id="ytShowcaseFeed"></div>
+        </div>
+      </div>
+
+      <!-- Support Notice Banner (Phone 061-620-0690 + LINE OA — NO LINE ID & NO Public Parent Review) -->
+      <div class="support-strip">
+        <div style="display:flex; align-items:flex-start; gap:12px; max-width:740px;">
+          <div style="width:42px; height:42px; border-radius:12px; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="headset" style="width:22px; height:22px;"></i></div>
+          <div>
+            <strong style="color:var(--blue-deep); font-size:0.95rem;">พบปัญหาในการใช้งาน การสมัครเรียน หรือการชำระเงิน?</strong>
+            <p id="cmsSupportMsg" style="font-size:0.84rem; color:var(--gray-mid); margin-top:2px;">
+              หากลูกค้าหรือนักเรียนท่านใดพบปัญหาใดๆ สามารถติดต่อสอบถามเจ้าหน้าที่ได้ทันทีที่ <strong>LINE OA</strong> หรือโทร <strong><a href="tel:0616200690" style="color:var(--blue); text-decoration:underline;">061-620-0690</a></strong> (เปิดให้บริการทุกวัน 09:00 – 20:00 น.)
+            </p>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="tel:0616200690" id="cmsSupportPhoneBtn" class="btn btn-sm btn-blue"><i data-lucide="phone"></i> โทร 061-620-0690</a>
+          <a href="https://line.me/R/ti/p/@reanchill" target="_blank" class="btn btn-sm btn-line"><i data-lucide="message-circle"></i> ติดต่อ LINE OA</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FOOTER -->
+  <footer id="contact" style="background:var(--gray-dark); color:#e5e7eb; padding:40px 0 28px; border-top:4px solid var(--blue);">
+    <div class="container">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap;">
+        <div style="max-width:460px;">
+          <img src="assets/images/logo.png" alt="เรียนชิว ติวเพลิน" style="height:50px; background:#fff; border-radius:12px; padding:4px; margin-bottom:10px;" />
+          <p id="cmsFooterDesc" style="font-size:0.85rem; color:#9ca3af;">สถาบันติวเตอร์เรียนชิว ติวเพลิน อยู่ใกล้โรงเรียนสิรินธรราชวิทยาลัย จ.นครปฐม ปูพื้นฐานแน่น เน้นความเข้าใจ ครบสายนักเรียน ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะ</p>
+          <div style="margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); font-size:0.8rem; color:#e5e7eb;">
+            <div style="font-weight:600; color:#fde68a; margin-bottom:3px;"><i data-lucide="phone-call" style="vertical-align:-3px;"></i> เบอร์โทรติดต่อ: <a href="tel:0616200690" id="cmsFooterPhone" style="color:#fff; text-decoration:underline;">061-620-0690</a> • ติดต่อผ่าน LINE OA</div>
+            <div style="color:#d1d5db;">หากลูกค้าหรือนักเรียนท่านใดพบปัญหา สามารถติดต่อมาที่ LINE OA หรือเบอร์โทรศัพท์นี้ได้ตลอดเวลาทำการ</div>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:#fff; margin-bottom:10px;">ช่องทางติดต่อและติดตาม</h4>
+          <div id="publicSocialLinks" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+      </div>
+      <div style="margin-top:22px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12); font-size:0.78rem; color:#9ca3af; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <span>© 2026 เรียนชิว ติวเพลิน — Responsive Desktop • iPad • Mobile</span>
+        <span>เชื่อมต่อ Supabase • PromptPay QR • บัญชี Waterfall 4 กระเป๋า</span>
+      </div>
+    </div>
+  </footer>
+</div>

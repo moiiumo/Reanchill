@@ -1,0 +1,16 @@
+# คัดลอกไฟล์นี้เป็น .dev.vars สำหรับทดสอบในเครื่องด้วย `npx wrangler pages dev .`
+# ไฟล์ .dev.vars ถูกตั้งค่าใน .gitignore แล้ว จะไม่ถูกอัปโหลดขึ้น Git
+
+# ==================== SUPABASE ====================
+SUPABASE_URL=https://djkylgbfirrrvbuioljq.supabase.co
+SUPABASE_REST_URL=https://djkylgbfirrrvbuioljq.supabase.co/rest/v1
+SUPABASE_ANON_KEY=ใส่_publishable_หรือ_anon_key_จาก_Supabase_Dashboard_ที่นี่
+# ใช้ฝั่ง Cloudflare Functions สำหรับบันทึก Webhook/Feedback ลง Supabase (ห้ามส่งออกฝั่ง Browser เด็ดขาด!)
+SUPABASE_SERVICE_ROLE_KEY=ใส่_service_role_key_จาก_Supabase_สำหรับ_Webhook_ที่นี่
+
+# ==================== LINE OA MESSAGING API ====================
+# คัดลอกจาก LINE Developers Console -> Messaging API Channel ของคุณ
+LINE_CHANNEL_SECRET=ใส่_Channel_Secret_จาก_LINE_Developers_ที่นี่
+LINE_CHANNEL_ACCESS_TOKEN=ใส่_Channel_Access_Token_แบบ_long_lived_ที่นี่
+LINE_OA_BASIC_ID=@reanchill
+SITE_BASE_URL=https://reanchill.pages.dev

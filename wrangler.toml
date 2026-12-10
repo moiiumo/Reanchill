@@ -1,0 +1,10 @@
+name = "reanchill"
+compatibility_date = "2026-12-10"
+pages_build_output_dir = "."
+
+[vars]
+SUPABASE_URL = "https://djkylgbfirrrvbuioljq.supabase.co"
+SUPABASE_REST_URL = "https://djkylgbfirrrvbuioljq.supabase.co/rest/v1"
+# หมายเหตุ: ห้ามใส่ SUPABASE_ANON_KEY หรือ SUPABASE_SERVICE_ROLE_KEY ลงในไฟล์นี้โดยตรง
+# ให้ตั้งค่าใน Cloudflare Pages -> Settings -> Environment variables
+# หรือสร้างไฟล์ .dev.vars (อ้างอิง .dev.vars.example) สำหรับรันทดสอบในเครื่องด้วย wrangler

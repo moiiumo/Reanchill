@@ -1,0 +1,96 @@
+/**
+ * Cloudflare Pages Function: POST /api/line/send-review
+ * ติวเตอร์ส่งรายงานพัฒนาการนักเรียน (LINE Flex Message + ปุ่มดาวให้ผู้ปกครองรีวิวลับกลับถึงแอดมิน)
+ * ไปยัง LINE OA ของผู้ปกครองโดยตรง
+ */
+import { buildTutorReviewFlex, callLineApi, jsonResponse, supabaseServerRequest } from '../../../lib/line-shared.js';
+
+export async function onRequestPost(context) {
+  const env = context.env || {};
+  const channelToken = (env.LINE_CHANNEL_ACCESS_TOKEN || '').trim();
+
+  let payload;
+  try {
+    payload = await context.request.json();
+  } catch (_) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
+  }
+
+  const flexMessage = buildTutorReviewFlex(payload);
+  let targetUserId = (payload.lineUserId || '').trim();
+
+  // หากไม่ได้ระบุ lineUserId มาตรงๆ ให้ลองค้นหาจากตาราง line_contacts ตามชื่อเล่นนักเรียน
+  if (!targetUserId && payload.studentName) {
+    const cleanNick = String(payload.studentName).replace(/^น้อง/, '').trim();
+    const lookup = await supabaseServerRequest(env, 'GET', 'line_contacts', {
+      query: `select=line_user_id&linked_student_name=ilike.*${encodeURIComponent(cleanNick)}*&limit=1`,
+    });
+    if (lookup.ok && Array.isArray(lookup.data) && lookup.data[0]?.line_user_id) {
+      targetUserId = lookup.data[0].line_user_id;
+    }
+  }
+
+  // บันทึกลงตาราง tutor_reviews ใน Supabase เสมอ (ถ้าตั้งค่าไว้)
+  await supabaseServerRequest(env, 'POST', 'tutor_reviews', {
+    prefer: 'return=minimal',
+    body: {
+      tutor_name: payload.tutorName || 'ครูผู้สอน',
+      student_name: payload.studentName || 'นักเรียน',
+      rating: Number(payload.rating || 5),
+      understanding: payload.understanding || 'เข้าใจดีมาก',
+      behavior_flag: Boolean(payload.behaviorFlag),
+      comment: payload.comment || '',
+      sent_to_line_oa: Boolean(channelToken && targetUserId),
+    },
+  });
+
+  if (!channelToken) {
+    return jsonResponse({
+      ok: true,
+      delivered: false,
+      mode: 'demo',
+      reason: 'ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN บน Cloudflare (แสดงเป็นพรีวิวแทน)',
+      flexMessage,
+    });
+  }
+
+  if (!targetUserId) {
+    return jsonResponse({
+      ok: true,
+      delivered: false,
+      mode: 'unlinked',
+      reason: 'ผู้ปกครองของนักเรียนคนนี้ยังไม่ได้ผูก LINE User ID (ให้ผู้ปกครองพิมพ์ "ผูกบัญชี <ชื่อเล่นน้อง>" ใน LINE OA หรือกรอก LINE ID ในหน้าแอดมิน)',
+      flexMessage,
+    });
+  }
+
+  const pushRes = await callLineApi('/message/push', channelToken, 'POST', {
+    to: targetUserId,
+    messages: [flexMessage],
+  });
+
+  if (pushRes.ok) {
+    await supabaseServerRequest(env, 'POST', 'line_messages', {
+      prefer: 'return=minimal',
+      body: {
+        line_user_id: targetUserId,
+        direction: 'outgoing',
+        message_type: 'flex_tutor_review',
+        content: flexMessage.altText,
+        meta: payload,
+      },
+    });
+  }
+
+  return jsonResponse(
+    {
+      ok: pushRes.ok,
+      delivered: pushRes.ok,
+      mode: pushRes.ok ? 'live' : 'error',
+      lineStatus: pushRes.status,
+      lineError: pushRes.ok ? null : pushRes.data,
+      flexMessage,
+    },
+    pushRes.ok ? 200 : 502
+  );
+}

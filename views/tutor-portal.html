@@ -1,0 +1,225 @@
+<!-- ==================== 4. TUTOR PORTAL ==================== -->
+<div id="portal_tutor" class="portal-shell">
+  <aside class="sidebar theme-tutor" id="sb_tutor">
+    <div class="sb-header">
+      <div class="sb-header-left">
+        <img src="assets/images/logo.png" alt="logo" />
+        <div><div style="font-weight:700; font-size:0.92rem;">ระบบติวเตอร์ (On-site)</div><div style="font-size:0.74rem; opacity:0.85;">ครูพี่บอส</div></div>
+      </div>
+      <button class="sb-close-btn" onclick="closePortalDrawers()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-item active" onclick="switchTutorTab('dash', this)"><i data-lucide="school"></i> แดชบอร์ดห้องเรียน</button>
+      <button class="sb-item" onclick="switchTutorTab('omr', this)"><i data-lucide="scan-line"></i> สแกนตรวจกระดาษฝน (OMR)</button>
+      <button class="sb-item" onclick="switchTutorTab('calendar', this)"><i data-lucide="calendar-days"></i> ปฏิทินสอน</button>
+      <button class="sb-item" onclick="switchTutorTab('review', this)"><i data-lucide="star"></i> รีวิวนักเรียนแยกตามชั้น</button>
+    </div>
+    <div class="sb-footer">
+      <button class="btn sb-logout-btn" onclick="logoutPortal()"><i data-lucide="log-out"></i> ออกจากระบบ</button>
+    </div>
+  </aside>
+  <main class="portal-main">
+    <div class="portal-topbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button class="portal-burger" onclick="openPortalDrawer('sb_tutor')"><i data-lucide="menu"></i></button>
+        <button class="sb-collapse-btn" id="btnToggleSbTutor" onclick="togglePortalSidebar('portal_tutor','btnToggleSbTutor')"><i data-lucide="panel-left-close"></i> ซ่อนแถบซ้าย</button>
+        <div><strong style="font-size:1.02rem; color:var(--blue-deep);">พื้นที่การทำงานติวเตอร์ On-site (โทนสีสบายตา)</strong></div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#f3cbc5;" onclick="logoutPortal()"><i data-lucide="log-out"></i> ออกจากระบบ (Logout)</button>
+    </div>
+
+    <div id="tutor_dash" class="tutor-view fade-in">
+      <div class="dash-hero tutor">
+        <div><span class="badge b-purple">On-site Classroom</span><h2 style="font-size:1.42rem; margin:8px 0; color:#332e4d;">สวัสดีครับ ครูพี่บอส! สรุปห้องเรียนในสังกัด</h2></div>
+        <img src="assets/images/tutor-photo.jpg" alt="tutor" class="float-anim" style="width:94px; height:94px; border-radius:20px; object-fit:cover; border:3px solid var(--yellow-bright);" />
+      </div>
+      <div class="grid-3" id="tutorRoomSummaryCards" style="margin-bottom:18px;"></div>
+      <div class="grid-2">
+        <div class="chart-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <strong style="color:var(--blue-deep); font-size:0.95rem;"><i data-lucide="bar-chart-3" style="vertical-align:-3px; color:var(--blue);"></i> กราฟห้องเรียน &amp; จำนวนนักเรียนที่สอนอยู่</strong>
+            <span class="badge b-orange">เส้นประ = เกณฑ์โบนัส (4 คน)</span>
+          </div>
+          <div id="tutorClassChartSvg"></div>
+        </div>
+        <div class="chart-box">
+          <strong style="color:var(--blue-deep); font-size:0.95rem; display:block; margin-bottom:10px;"><i data-lucide="graduation-cap" style="vertical-align:-3px; color:var(--orange);"></i> สรุปวิชาและระดับชั้นที่กำลังรับผิดชอบ</strong>
+          <div id="tutorSubjectBreakdown" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OMR CAMERA BUBBLE-SHEET SCANNER (MULTIPLE CHOICE ก-ง + NUMERIC GRID-IN 0-9) -->
+    <div id="tutor_omr" class="tutor-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:16px; border-left:5px solid var(--blue);"><div class="card-body">
+        <span class="badge b-blue"><i data-lucide="scan-line"></i> ระบบตรวจข้อสอบ OMR ครบวงจร (ตั้งชุดข้อสอบ &amp; เฉลย → พิมพ์กระดาษฝนพร้อมรหัสสอบ → สแกนตรวจ)</span>
+        <h3 style="margin-top:5px; color:var(--blue-deep);">สร้างชุดข้อสอบ พิมพ์กระดาษคำตอบฝนวงกลม &amp; สแกนตรวจเทียบเฉลยอัตโนมัติ</h3>
+        <p style="font-size:0.8rem; color:var(--gray-muted);">ขั้นตอนใช้งานจริง: <strong>1)</strong> ตั้งจำนวนข้อ (เช่น 20 ข้อ) และกรอกเฉลยครบทุกข้อ → <strong>2)</strong> สั่งพิมพ์กระดาษคำตอบที่มีกรอบฝนรหัสสอบ 4 หลักของนักเรียน On-site → <strong>3)</strong> สแกนกล้อง/อัปโหลดภาพ ระบบอ่านรหัสสอบและตรวจคะแนนลงชื่อนักเรียนให้อัตโนมัติ</p>
+      </div></div>
+
+      <div class="subtabs" style="margin-bottom:14px;">
+        <button class="subtab-btn active" id="omrSubBtn_setup" onclick="switchOmrSubTab('setup', this)"><i data-lucide="sliders-horizontal"></i> 1. ตั้งจำนวนข้อ &amp; กรอกเฉลย</button>
+        <button class="subtab-btn" id="omrSubBtn_sheet" onclick="switchOmrSubTab('sheet', this)"><i data-lucide="printer"></i> 2. พิมพ์กระดาษคำตอบ &amp; รหัสสอบ</button>
+        <button class="subtab-btn" id="omrSubBtn_scan" onclick="switchOmrSubTab('scan', this)"><i data-lucide="scan-line"></i> 3. สแกนตรวจกระดาษฝน</button>
+        <button class="subtab-btn" id="omrSubBtn_history" onclick="switchOmrSubTab('history', this)"><i data-lucide="history"></i> 4. ประวัติคะแนน OMR</button>
+      </div>
+
+      <!-- STEP 1: SETUP EXAM SET & FULL ANSWER KEY -->
+      <div id="omrSub_setup" class="omr-sub-view">
+        <div class="card" style="margin-bottom:16px;"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h4 style="color:var(--blue-deep);"><i data-lucide="file-plus-2" style="vertical-align:-3px; color:var(--orange);"></i> สร้าง / แก้ไขชุดข้อสอบ OMR และกรอกเฉลยครบทุกข้อ</h4>
+            <input type="hidden" id="omrEditSetId" />
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="randomizeOmrBuilderKeys()"><i data-lucide="sparkles"></i> สุ่มเติมเฉลยตัวอย่าง</button>
+              <button type="button" class="btn btn-sm btn-blue" onclick="saveOmrExamSet()"><i data-lucide="save"></i> บันทึกชุดข้อสอบ &amp; เฉลย</button>
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>ชื่อชุดข้อสอบ *</label><input id="omrSetTitle" class="form-control" value="สอบย่อยคณิต ป.6 บทที่ 1–4 (ชุด 20 ข้อ)" /></div>
+            <div class="form-group"><label>วิชา / ระดับชั้น</label><input id="omrSetSubject" class="form-control" value="คณิตศาสตร์ ป.6 (ห้อง A)" /></div>
+            <div class="form-group"><label>จำนวนข้อสอบในชุดนี้</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <div><span style="font-size:0.7rem; color:var(--gray-muted);">ปรนัย ก–ง (ข้อ)</span><input type="number" id="omrSetupMcCount" class="form-control" value="20" min="5" max="50" oninput="rebuildOmrKeyBuilder()" /></div>
+                <div><span style="font-size:0.7rem; color:var(--gray-muted);">ฝนตัวเลข 0–9 (ข้อ)</span><input type="number" id="omrSetupNumCount" class="form-control" value="2" min="0" max="10" oninput="rebuildOmrKeyBuilder()" /></div>
+              </div>
+            </div>
+          </div>
+          <div style="background:#f8f9fc; border:1px solid #e6e7ef; border-radius:12px; padding:12px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <strong style="font-size:0.84rem; color:var(--blue-deep);" id="omrKeyMcHeader">ตอนที่ 1: เฉลยปรนัย ก–ง (20 ข้อ) — กดเลือกวงกลมเฉลยแต่ละข้อ</strong>
+              <span class="badge b-blue" id="omrKeyProgressBadge">ตั้งค่าครบ 20/20 ข้อ</span>
+            </div>
+            <div id="omrKeyMcGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:7px;"></div>
+          </div>
+          <div id="omrKeyNumWrapper" style="background:#fffaf2; border:1px solid #fde68a; border-radius:12px; padding:12px;">
+            <strong style="font-size:0.84rem; color:#9a3412; display:block; margin-bottom:8px;" id="omrKeyNumHeader">ตอนที่ 2: เฉลยปรนัยฝนตัวเลข 3 หลัก (000–999)</strong>
+            <div id="omrKeyNumGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:8px;"></div>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h4 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="folder-check" style="vertical-align:-3px; color:var(--green);"></i> ชุดข้อสอบที่บันทึกเฉลยไว้แล้ว (พร้อมพิมพ์กระดาษคำตอบ &amp; สแกนตรวจ)</h4>
+          <div id="omrSavedSetsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div></div>
+      </div>
+
+      <!-- STEP 2: PRINTABLE BUBBLE SHEET + ON-SITE STUDENT EXAM CODES -->
+      <div id="omrSub_sheet" class="omr-sub-view" style="display:none;">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card"><div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div>
+                <h4 style="color:var(--blue-deep);">กระดาษคำตอบฝนวงกลม (พร้อมกรอบฝนรหัสสอบ 4 หลัก)</h4>
+                <p style="font-size:0.76rem; color:var(--gray-muted);">รูปแบบกระดาษจะปรับตามจำนวนข้อที่ตั้งไว้จริง กดสั่งพิมพ์หรือบันทึก PDF แจกเด็กฝนได้เลย</p>
+              </div>
+              <button class="btn btn-sm btn-blue" onclick="printActiveOmrSheet()"><i data-lucide="printer"></i> พิมพ์กระดาษคำตอบ (PDF)</button>
+            </div>
+            <div class="form-group"><label>เลือกชุดข้อสอบที่จะพิมพ์กระดาษคำตอบ</label><select id="omrSheetSetSelect" class="form-control" onchange="renderOmrPrintablePreview()"></select></div>
+            <div id="omrPrintablePreview"></div>
+          </div></div>
+
+          <div class="card"><div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div>
+                <h4 style="color:var(--blue-deep);"><i data-lucide="hash" style="vertical-align:-3px; color:var(--orange);"></i> ทำเนียบรหัสสอบนักเรียน On-site (4 หลัก)</h4>
+                <p style="font-size:0.76rem; color:var(--gray-muted);">ระบบเจนรหัสสอบให้อัตโนมัติทันทีตอนสมัครคอร์ส On-site เพื่อให้นักเรียนฝนลงบนกระดาษคำตอบ</p>
+              </div>
+              <button class="btn btn-sm btn-orange" onclick="autoAssignMissingExamCodes()"><i data-lucide="wand-2"></i> เจนรหัสอัตโนมัติครบทุกคน</button>
+            </div>
+            <div class="table-scroll"><table class="rate-table" style="min-width:420px; font-size:0.8rem;" id="omrExamCodeTable"></table></div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- STEP 3: SCANNER + AUTO EXAM CODE MATCH + INTERACTIVE BUBBLE VERIFICATION -->
+      <div id="omrSub_scan" class="omr-sub-view" style="display:none;">
+        <div class="grid-2" style="margin-bottom:16px; align-items:start;">
+          <div class="card"><div class="card-body">
+            <div class="form-group"><label>เลือกชุดข้อสอบที่ใช้เฉลยตรวจ *</label><select id="omrScanSetSelect" class="form-control" onchange="onChangeOmrScanSet()"></select></div>
+            <div class="form-row" style="margin-bottom:10px;">
+              <div class="form-group" style="margin-bottom:0;"><label>รหัสสอบ 4 หลักที่อ่านจากกระดาษ</label><input id="omrScanCodeInput" class="form-control" maxlength="4" placeholder="เช่น 1001 (อ่านอัตโนมัติตอนสแกน)" style="font-family:monospace; font-weight:700;" oninput="syncOmrStudentFromCode()" /></div>
+              <div class="form-group" style="margin-bottom:0;"><label>นักเรียนเจ้าของกระดาษคำตอบ</label><select id="omrStuSelect" class="form-control" onchange="syncOmrCodeFromStudent()"></select></div>
+            </div>
+            <div class="omr-cam-box" id="omrCamBox" style="margin-bottom:10px;">
+              <video id="omrVideo" autoplay playsinline style="display:none;"></video>
+              <canvas id="omrCaptureCanvas" style="display:none;"></canvas>
+              <div id="omrCamPlaceholder" style="text-align:center; padding:24px;">
+                <i data-lucide="camera" style="width:40px; height:40px; color:#93c5fd; margin-bottom:8px;"></i>
+                <div style="font-weight:600; font-size:0.88rem;">กล้องสแกนกระดาษคำตอบ OMR</div>
+                <div style="font-size:0.75rem; color:#cbd5e1; margin-top:4px;">จัดมุมสี่เหลี่ยมดำ 4 มุมให้ตรงกรอบ แล้วกดสแกน ระบบจะอ่านรหัสสอบ 4 หลัก + คำตอบครบทุกข้อ</div>
+              </div>
+              <div class="omr-guide-frame"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn btn-sm btn-blue" onclick="startOmrCamera()"><i data-lucide="video"></i> เปิดกล้องสแกน</button>
+              <button class="btn btn-sm btn-outline" onclick="stopOmrCamera()"><i data-lucide="video-off"></i> ปิดกล้อง</button>
+              <button class="btn btn-sm btn-orange" onclick="runOmrScan('camera')"><i data-lucide="scan-line"></i> สแกนอ่านรหัสสอบ &amp; ตรวจคำตอบ</button>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">หรืออัปโหลดภาพถ่ายกระดาษคำตอบเพื่อสแกน</label>
+              <input type="file" id="omrUploadFile" accept="image/*" class="form-control" onchange="runOmrScan('upload')" />
+            </div>
+          </div></div>
+
+          <div class="card"><div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <h4 style="color:var(--blue-deep);"><i data-lucide="check-square" style="vertical-align:-3px; color:var(--green);"></i> ผลการสแกนเทียบเฉลย (แก้จุดฝนจางได้ก่อนบันทึก)</h4>
+              <span class="badge b-green" id="omrLatestScoreBadge">รอสแกน</span>
+            </div>
+            <div id="omrVisualResultBox" style="font-size:0.82rem; color:var(--gray-muted);">เลือกชุดข้อสอบทางซ้าย แล้วกด <strong>"สแกนอ่านรหัสสอบ &amp; ตรวจคำตอบ"</strong> ระบบจะจับคู่รหัสสอบนักเรียน 4 หลักและตรวจครบทุกข้อตามเฉลยที่ตั้งไว้</div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: GRADED HISTORY -->
+      <div id="omrSub_history" class="omr-sub-view" style="display:none;">
+        <div class="card"><div class="card-body">
+          <h4 style="margin-bottom:10px; color:var(--blue-deep);">ประวัติผลคะแนนที่สแกนตรวจแล้วทั้งหมด</h4>
+          <div class="table-scroll"><table class="rate-table" id="omrHistoryTable"></table></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div id="tutor_calendar" class="tutor-view fade-in" style="display:none;"><div id="tutorGcalContainer"></div></div>
+
+    <div id="tutor_review" class="tutor-view fade-in" style="display:none;">
+      <div class="review-split" style="display:grid; grid-template-columns:1fr 1.25fr; gap:18px; align-items:start;">
+        <div class="card"><div class="card-body"><h4 style="margin-bottom:10px;">เลือกนักเรียน (แยกตามชั้น/คอร์ส)</h4><div id="tutorGroupedStudentCards" style="display:flex; flex-direction:column; gap:12px;"></div></div></div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card"><div class="card-body">
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:12px; padding:12px; background:#f7f6fb; border:1px solid #e4e1f0; border-radius:14px;">
+              <img id="revStuPhotoImg" src="" alt="รูปหน้านักเรียน" style="width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid #ffffff; box-shadow:0 4px 12px rgba(57,52,92,0.14); background:#fff; flex-shrink:0;" />
+              <div style="flex:1; min-width:180px;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                  <span class="badge b-blue" id="revStuRoomBadge"></span>
+                  <span class="badge b-green"><i data-lucide="message-circle"></i> ส่งตรงเข้า LINE OA ผู้ปกครองอัตโนมัติ</span>
+                </div>
+                <h3 id="revStuName" style="margin:2px 0; color:var(--blue-deep);"></h3>
+                <div id="revStuSchoolMeta" style="font-size:0.76rem; color:var(--gray-muted);"></div>
+              </div>
+            </div>
+            <div class="form-group"><label>ให้ดาวความตั้งใจ</label><div id="starRatingBar"><button class="star-btn lit" onclick="setReviewStars(1)">★</button><button class="star-btn lit" onclick="setReviewStars(2)">★</button><button class="star-btn lit" onclick="setReviewStars(3)">★</button><button class="star-btn lit" onclick="setReviewStars(4)">★</button><button class="star-btn lit" onclick="setReviewStars(5)">★</button></div></div>
+            <div class="form-group"><label>ระดับความเข้าใจ</label><select id="revUnderstanding" class="form-control"><option>เข้าใจดีมาก</option><option>เข้าใจดี ควรทบทวนเพิ่ม</option><option>ต้องเสริมพื้นฐานเพิ่ม</option></select></div>
+            <div class="form-group" style="background:var(--red-bg); border:1px solid #fecaca; border-radius:10px; padding:10px;"><label style="display:flex; align-items:center; gap:8px; color:var(--red); cursor:pointer; margin:0;"><input type="checkbox" id="revBehaviorFlag" /> แจ้งเตือนพฤติกรรมไม่เหมาะสม</label></div>
+            <div class="form-group"><label>ความถนัด / ข้อความถึงผู้ปกครอง</label><textarea id="revCommentInput" class="form-control" rows="2" placeholder="พิมพ์ประเมินพัฒนาการน้อง เพื่อให้ระบบส่งตรงเข้า LINE OA ผู้ปกครองโดยไม่ต้องผ่านแอดมินพิมพ์ซ้ำ..."></textarea></div>
+            <button class="btn btn-line" style="width:100%;" onclick="submitTutorReview()"><i data-lucide="send"></i> บันทึก &amp; ส่งรายงานตรงเข้า LINE OA ผู้ปกครอง</button>
+          </div></div>
+
+          <div class="card" id="tutorLineOaPreviewCard" style="display:none;"><div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+              <strong style="color:#065f46; font-size:0.9rem;"><i data-lucide="check-circle-2" style="vertical-align:-3px; color:#06c755;"></i> ตัวอย่างข้อความที่ส่งเข้า LINE OA (Webhook Ready)</strong>
+              <span class="badge b-green">ส่งแล้ว (จำลอง LINE Messaging API)</span>
+            </div>
+            <div id="tutorLineFlexPreview"></div>
+          </div></div>
+
+          <div class="card"><div class="card-body">
+            <h4 style="margin-bottom:8px; font-size:0.92rem; color:var(--blue-deep);">ประวัติการส่งประเมินเข้า LINE OA ล่าสุด</h4>
+            <div id="tutorSentLineLog" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

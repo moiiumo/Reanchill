@@ -1,0 +1,337 @@
+<!-- ==================== 2. EXECUTIVE PORTAL (WATERFALL 4 POCKETS + 3 TAX TAGS) ==================== -->
+<div id="portal_exec" class="portal-shell">
+  <aside class="sidebar theme-exec" id="sb_exec">
+    <div class="sb-header">
+      <div class="sb-header-left">
+        <img src="assets/images/logo.png" alt="logo" />
+        <div><div style="font-weight:700; font-size:0.92rem; color:var(--blue-deep);">ระบบผู้บริหาร</div><div style="font-size:0.74rem; color:#77748b;">การเงิน • บัญชี &amp; ภาษี 2 แบบ</div></div>
+      </div>
+      <button class="sb-close-btn" onclick="closePortalDrawers()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-item active" onclick="switchExecTab('waterfall', this)"><i data-lucide="bar-chart-3"></i> แดชบอร์ด &amp; 4 กระเป๋า</button>
+      <button class="sb-item" onclick="switchExecTab('taxtags', this)"><i data-lucide="calculator"></i> บัญชีการเงิน &amp; ภาษี 2 แบบ</button>
+      <button class="sb-item" onclick="switchExecTab('sheets', this)"><i data-lucide="files"></i> คลังชีทเรียน &amp; ขายชีทเป็นเล่ม</button>
+      <button class="sb-item" onclick="switchExecTab('payroll', this)"><i data-lucide="users"></i> ค่าตอบแทนติวเตอร์ &amp; คืนเงินลา</button>
+      <button class="sb-item" onclick="switchExecTab('ledger', this)"><i data-lucide="book-open-text"></i> สมุดรายรับ-รายจ่าย (แก้ไขเก็บประวัติ)</button>
+      <button class="sb-item" onclick="switchExecTab('feedback', this)"><i data-lucide="heart-handshake"></i> Feedback ติวเตอร์ (ผู้ปกครอง)</button>
+      <button class="sb-item" onclick="switchExecTab('audit', this)"><i data-lucide="history"></i> ประวัติการแก้ไข (Audit Log)</button>
+      <button class="sb-item" onclick="switchExecTab('calendar', this)"><i data-lucide="calendar-days"></i> ปฏิทินกลาง (Google Calendar)</button>
+    </div>
+    <div class="sb-footer">
+      <button class="btn sb-logout-btn" onclick="logoutPortal()"><i data-lucide="log-out"></i> ออกจากระบบ</button>
+    </div>
+  </aside>
+  <main class="portal-main">
+    <div class="portal-topbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button class="portal-burger" onclick="openPortalDrawer('sb_exec')"><i data-lucide="menu"></i></button>
+        <button class="sb-collapse-btn" id="btnToggleSbExec" onclick="togglePortalSidebar('portal_exec','btnToggleSbExec')"><i data-lucide="panel-left-close"></i> ซ่อนแถบซ้าย</button>
+        <div><strong style="font-size:1.02rem; color:var(--blue-deep);">ระบบการเงิน บัญชี &amp; ภาษีผู้บริหาร (โทนสีสบายตา)</strong><div style="font-size:0.76rem; color:var(--gray-muted);">เทียบภาษีบุคคลธรรมดา vs นิติบุคคล • คลังชีทเรียน • เก็บประวัติแก้ไขทุกจุด</div></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="exportLedgerCSV()"><i data-lucide="download"></i> ส่งออกบัญชี CSV</button>
+        <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#f3cbc5;" onclick="logoutPortal()"><i data-lucide="log-out"></i> ออกจากระบบ (Logout)</button>
+      </div>
+    </div>
+
+    <div id="exec_waterfall" class="exec-view fade-in">
+      <div class="dash-hero exec">
+        <div>
+          <span class="badge b-blue"><i data-lucide="layers"></i> แดชบอร์ดการเงินแยก 3 หมวด &amp; สูตร Waterfall 4 กระเป๋า</span>
+          <h2 style="font-size:1.42rem; margin:8px 0; color:#2d2948;">แยกชัด On-site (ส้ม) • Online/ราชการ/วิศวะ (น้ำเงิน) • หนังสือ &amp; ชีท (เขียว)</h2>
+        </div>
+        <div style="background:#ffffff; padding:12px 18px; border-radius:14px; text-align:right; border:1px solid #d7dbea;">
+          <div style="font-size:0.75rem; color:var(--gray-muted);">รายได้รวมเดือนนี้</div>
+          <div style="font-size:1.72rem; font-weight:700; color:var(--blue-deep);" id="wfHeroRev">฿100,000</div>
+        </div>
+      </div>
+
+      <!-- 3-CHANNEL COLOR-CODED FINANCIAL SUMMARY (SEPARATE INCOME & EXPENSE!) -->
+      <div class="grid-3" id="execChannelCards" style="margin-bottom:18px;"></div>
+
+      <!-- DASHBOARD CHARTS -->
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="chart-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+            <strong style="color:var(--blue-deep); font-size:0.95rem;"><i data-lucide="bar-chart-2" style="vertical-align:-3px; color:var(--blue);"></i> กราฟเปรียบเทียบ รายรับ vs รายจ่าย แยก 3 หมวด</strong>
+            <span class="badge b-gray">อัปเดตตามบัญชีจริง</span>
+          </div>
+          <div id="execBarChartSvg"></div>
+          <div class="chart-legend">
+            <span><span class="chart-dot" style="background:var(--orange);"></span>ติว On-site (รวมค่าติวเตอร์)</span>
+            <span><span class="chart-dot" style="background:var(--blue);"></span>ติว Online / ราชการ / วิศวะ</span>
+            <span><span class="chart-dot" style="background:var(--green);"></span>ขายหนังสือ &amp; ชีทเรียน</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+            <strong style="color:var(--blue-deep); font-size:0.95rem;"><i data-lucide="pie-chart" style="vertical-align:-3px; color:var(--orange);"></i> สัดส่วนรายรับทั้ง 3 ช่องทาง</strong>
+            <span class="badge b-blue" id="execTotalRevBadge">รวม ฿0</span>
+          </div>
+          <div id="execDonutChartSvg"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong style="color:var(--blue-deep);">เครื่องคำนวณแบ่งเงิน 4 กระเป๋า (Waterfall)</strong>
+          <button class="btn btn-sm btn-outline" onclick="syncWaterfallFromLedger()"><i data-lucide="refresh-cw"></i> ดึงยอดรายรับจริงจากสมุดบัญชี</button>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group" style="margin-bottom:0;"><label>รายได้รวมเดือนนี้ทุกช่องทาง (บาท)</label><input type="number" id="wfTotalRev" class="form-control" value="100000" oninput="calcWaterfall()" /></div>
+          <div class="form-group" style="margin-bottom:0;"><label>ค่าเช่าตึก (บาท/เดือน)</label><input type="number" id="wfRent" class="form-control" value="8000" oninput="calcWaterfall()" /></div>
+          <div class="form-group" style="margin-bottom:0;"><label>ค่าน้ำ–ค่าไฟ–เน็ต ตามบิลจริง (บาท)</label><input type="number" id="wfUtility" class="form-control" value="4000" oninput="calcWaterfall()" /></div>
+        </div>
+      </div></div>
+
+      <div class="wf-grid">
+        <div class="wf-card wf-1"><span class="badge b-blue">กระเป๋าที่ 1 • หักก่อนเลย</span><div style="font-size:0.82rem; font-weight:600; margin-top:8px;">ฟิกซ์คอส (Fixed Cost)</div><div style="font-size:1.65rem; font-weight:700; color:var(--blue-deep); margin:4px 0;" id="wfP1">฿12,000</div><div style="font-size:0.76rem; color:var(--gray-muted);" id="wfAfterFixed">คงเหลือหลังฟิกซ์คอส: ฿88,000</div></div>
+        <div class="wf-card wf-2"><span class="badge b-red" id="wfTaxRateBadge">กระเป๋าที่ 2 • กันภาษี 10.0%</span><div style="font-size:0.82rem; font-weight:600; margin-top:8px;">กันภาษีเงินได้ (Tax Reserve)</div><div style="font-size:1.65rem; font-weight:700; color:var(--red); margin:4px 0;" id="wfP2">฿8,800</div><div style="font-size:0.76rem; color:var(--gray-muted);">ขั้นบันได 5% / 10% / 15% / 20%</div></div>
+        <div class="wf-card wf-3"><span class="badge b-yellow">กระเป๋าที่ 3 • คงที่ 20.0%</span><div style="font-size:0.82rem; font-weight:600; margin-top:8px;">เงินเก็บสำรอง (Savings)</div><div style="font-size:1.65rem; font-weight:700; color:#b45309; margin:4px 0;" id="wfP3">฿17,600</div><div style="font-size:0.76rem; color:var(--gray-muted);">เป้าแรก 72,000 บ. (6 เดือน)</div></div>
+        <div class="wf-card wf-4"><span class="badge b-orange" id="wfFreePctBadge">กระเป๋าที่ 4 • 70.0%</span><div style="font-size:0.82rem; font-weight:600; margin-top:8px;">เหลือจัดการเอง (Free Cash)</div><div style="font-size:1.65rem; font-weight:700; color:var(--orange); margin:4px 0;" id="wfP4">฿61,600</div><div style="font-size:0.76rem; color:var(--gray-muted);">ค่าติวเตอร์เสริม / พิมพ์หนังสือ / ส่วนตัว</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="display:flex; align-items:center; gap:7px;"><i data-lucide="piggy-bank" style="color:var(--orange);"></i> กองทุนฉุกเฉินของตึก (เป้าหมายแรก: 72,000 บาท)</strong>
+          <span class="badge b-yellow" id="wfSavProgressText">สะสมรวมเดือนนี้ ฿45,200 / ฿72,000 (63%)</span>
+        </div>
+        <div class="prog-track" style="height:12px;"><div class="prog-fill" id="wfSavProgressBar" style="width:63%; background:linear-gradient(90deg, var(--yellow), var(--orange));"></div></div>
+      </div></div>
+    </div>
+
+    <!-- EXECUTIVE FINANCIAL ACCOUNTING & DUAL TAX CALCULATOR (PERSONAL vs CORPORATE) -->
+    <div id="exec_taxtags" class="exec-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:16px; border:1.5px solid #d7dbea;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <span class="badge b-blue"><i data-lucide="calculator"></i> โปรแกรมวางแผนบัญชี &amp; เปรียบเทียบภาษี 2 รูปแบบ</span>
+            <h3 style="margin-top:5px; color:var(--blue-deep);">คำนวณเปรียบเทียบ: ภาษีบุคคลธรรมดา vs ภาษีนิติบุคคล (เพื่อดูจุดคุ้มทุนในการเปลี่ยนโครงสร้าง)</h3>
+            <p style="font-size:0.79rem; color:var(--gray-muted);">จำลองรายได้และค่าใช้จ่ายรายปี หรือดึงยอดจริงจากสมุดบัญชี (เฉพาะรายการที่เข้าภาษี แยกยอดเงินสด Manual ออกชัดเจน)</p>
+          </div>
+          <button class="btn btn-sm btn-blue" onclick="syncDualTaxFromLedger()"><i data-lucide="refresh-cw"></i> ดึงยอดบัญชีจริง × 12 เดือน</button>
+        </div>
+
+        <div class="form-row-3" style="margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;"><label>รายได้เข้าระบบภาษีทั้งปี (บาท/ปี)</label><input type="number" id="taxSimAnnualRev" class="form-control" value="1800000" oninput="calcDualTax()" /></div>
+          <div class="form-group" style="margin-bottom:0;"><label>ค่าใช้จ่ายจริงทั้งปี (เช่าตึก/ติวเตอร์/พิมพ์ชีท/แอด)</label><input type="number" id="taxSimAnnualExp" class="form-control" value="620000" oninput="calcDualTax()" /></div>
+          <div class="form-group" style="margin-bottom:0;"><label>ค่าลดหย่อนส่วนตัว/ครอบครัว/กองทุน (บุคคลธรรมดา)</label><input type="number" id="taxSimDeductions" class="form-control" value="160000" oninput="calcDualTax()" /></div>
+        </div>
+        <div class="form-row-3" style="margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;"><label>วิธีหักค่าใช้จ่าย (บุคคลธรรมดา)</label>
+            <select id="taxPersonalExpMode" class="form-control" onchange="calcDualTax()">
+              <option value="actual">หักตามจริงตามเอกสารบัญชี (แนะนำ)</option>
+              <option value="flat60">หักเหมา 60% (ขายของ/ธุรกิจทั่วไป)</option>
+              <option value="flat30">หักเหมา 30% (ค่าบริการ/สอน)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;"><label>ประเภทนิติบุคคล</label>
+            <select id="taxCorpMode" class="form-control" onchange="calcDualTax()">
+              <option value="sme">นิติบุคคล SME (ทุน ≤ 5 ล้าน &amp; รายได้ ≤ 30 ล้าน: 0% / 15% / 20%)</option>
+              <option value="general">นิติบุคคลทั่วไป (อัตราคงที่ 20%)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;"><label>เงินเดือนกรรมการต่อเดือน (กรณียื่นนิติบุคคล)</label><input type="number" id="taxDirectorSalary" class="form-control" value="30000" oninput="calcDualTax()" /></div>
+        </div>
+
+        <div id="dualTaxRecommendation" style="margin-bottom:14px;"></div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card" style="border:1.5px solid #fed7aa; background:#fffcf8;"><div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="badge b-orange">แบบที่ 1 • ภาษีบุคคลธรรมดา (ภ.ง.ด.90)</span>
+              <strong id="taxPersonalEffRate" style="font-size:0.8rem; color:var(--orange);">0%</strong>
+            </div>
+            <div id="taxPersonalSummary"></div>
+            <div class="table-scroll" style="margin-top:10px;"><table class="rate-table" style="min-width:340px; font-size:0.78rem;" id="taxPersonalBracketsTable"></table></div>
+          </div></div>
+
+          <div class="card" style="border:1.5px solid #c7d2fe; background:#f8f9ff;"><div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="badge b-blue">แบบที่ 2 • ภาษีนิติบุคคล (ภ.ง.ด.50)</span>
+              <strong id="taxCorpEffRate" style="font-size:0.8rem; color:var(--blue-deep);">0%</strong>
+            </div>
+            <div id="taxCorpSummary"></div>
+            <div class="table-scroll" style="margin-top:10px;"><table class="rate-table" style="min-width:340px; font-size:0.78rem;" id="taxCorpBracketsTable"></table></div>
+          </div></div>
+        </div>
+
+        <div id="taxCashVsBankSummary" style="margin-top:6px;"></div>
+      </div></div>
+
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <h3 style="margin-bottom:12px; color:var(--blue-deep);">แท็กภาษี 3 ช่องทางรายได้ (ติดแท็กอัตโนมัติทุกยอด)</h3>
+        <div class="grid-3" id="taxTagSummaryCards"></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3>แถบแจ้งเตือน VAT 7% (นับเฉพาะแท็ก <code>online_course</code> เท่านั้น!)</h3>
+          <span class="badge b-red" id="onlineVatBadge"></span>
+        </div>
+        <div class="form-group"><label>จำลองยอดขายสะสมคอร์สออนไลน์ทั้งปี (บาท)</label><input type="number" id="simOnlineAnnual" class="form-control" value="680000" oninput="renderTaxTagsTab()" /></div>
+        <div class="prog-track" style="height:14px;"><div class="prog-fill" id="onlineVatBar" style="width:38%; background:var(--blue);"></div></div>
+        <div id="onlineVatAlertMsg" style="margin-top:12px;"></div>
+      </div></div>
+    </div>
+
+    <!-- NEW EXECUTIVE TAB: TEACHING SHEETS INVENTORY & BOOKLET SALES TABLE -->
+    <div id="exec_sheets" class="exec-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <span class="badge b-green"><i data-lucide="files"></i> คลังชีทเรียนออกแบบเอง (ขายเป็นเล่มสำหรับนักเรียนที่มาสมัคร)</span>
+            <h3 style="margin-top:5px; color:var(--blue-deep);">เพิ่มรายการชีทเรียนใหม่เข้าคลัง &amp; ตั้งราคาขายต่อเล่ม</h3>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>ชื่อเล่มชีทเรียน / วิชา *</label><input id="shtName" class="form-control" placeholder="เช่น ชีทสรุปคณิต ป.6 เล่ม 1 (สมการ-ร้อยละ)" /></div>
+          <div class="form-group"><label>สาย / ระดับชั้น</label><select id="shtTrack" class="form-control"><option>สายนักเรียน ป.6</option><option>สายนักเรียน ม.1–ม.3</option><option>สายนักเรียน ม.4–ม.6</option><option>สายสอบราชการ</option><option>สายสอบวิศวะ</option></select></div>
+          <div class="form-group"><label>จำนวนหน้า (หน้า)</label><input type="number" id="shtPages" class="form-control" value="68" /></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>ต้นทุนพิมพ์/เล่ม (บาท)</label><input type="number" id="shtCost" class="form-control" value="45" /></div>
+          <div class="form-group"><label>ราคาขายให้นักเรียน/เล่ม (บาท)</label><input type="number" id="shtPrice" class="form-control" value="150" /></div>
+          <div class="form-group"><label>สต็อกตั้งต้น (เล่ม)</label><input type="number" id="shtStock" class="form-control" value="30" /></div>
+        </div>
+        <button class="btn btn-green" onclick="addTeachingSheet()"><i data-lucide="plus-circle"></i> เพิ่มชีทเรียนลงตารางคลังชีท</button>
+      </div></div>
+
+      <div class="grid-4" id="sheetKpiCards" style="margin-bottom:16px;"></div>
+
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="color:var(--blue-deep);">ตารางเก็บคลังชีทเรียน &amp; ยอดขายเป็นเล่ม</h3>
+          <select id="sheetTrackFilter" class="form-control" style="width:auto;" onchange="renderSheetsTable()">
+            <option value="all">ทุกสาย / ทุกระดับชั้น</option>
+            <option value="สายนักเรียน ป.6">สายนักเรียน ป.6</option>
+            <option value="สายนักเรียน ม.1–ม.3">สายนักเรียน ม.1–ม.3</option>
+            <option value="สายนักเรียน ม.4–ม.6">สายนักเรียน ม.4–ม.6</option>
+            <option value="สายสอบราชการ">สายสอบราชการ</option>
+            <option value="สายสอบวิศวะ">สายสอบวิศวะ</option>
+          </select>
+        </div>
+        <div class="table-scroll"><table class="rate-table" id="teachingSheetsTable"></table></div>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <h4 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="history" style="vertical-align:-3px; color:var(--orange);"></i> ประวัติการรับเข้า / เบิกขายชีทเรียนย้อนหลัง</h4>
+        <div id="sheetHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div></div>
+    </div>
+
+    <div id="exec_payroll" class="exec-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3>ค่าตอบแทนติวเตอร์ On-site (เหมารายคอร์ส + โบนัส + ปรับเพิ่ม/หักพิเศษ)</h3>
+            <p style="font-size:0.8rem; color:var(--gray-muted);">ติวเตอร์ที่จ้างเกี่ยวข้องเฉพาะหมวด <strong>ติว On-site</strong> เท่านั้น — แก้ไขอัตราเหมา/โบนัสได้โดยตรง และลงรายจ่ายแยกหมวด On-site อัตโนมัติ</p>
+          </div>
+          <span class="badge b-orange">เฉพาะหมวด On-site</span>
+        </div>
+        <div class="table-scroll"><table class="rate-table" id="tutorCoursePayrollTable"></table></div>
+      </div></div>
+
+      <!-- Special Adjustments: Extra Teaching / Absence Deduction -->
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <h3 style="margin-bottom:8px; color:var(--blue-deep);"><i data-lucide="plus-circle" style="vertical-align:-3px; color:var(--orange);"></i> รายการเพิ่ม/หักค่าตอบแทนพิเศษ (สอนเสริม / คอร์สพิเศษ / ขาด-ลาสอน)</h3>
+        <div class="form-row-3">
+          <div class="form-group"><label>เลือกติวเตอร์</label><select id="adjTutorId" class="form-control"></select></div>
+          <div class="form-group"><label>ประเภท</label><select id="adjKind" class="form-control"><option value="add">+ เพิ่มค่าสอนเสริม / คอร์สพิเศษ (เหมา)</option><option value="deduct">- หักค่าขาด/ลาสอน</option></select></div>
+          <div class="form-group"><label>วันที่</label><input type="date" id="adjDate" class="form-control" value="2026-12-09" /></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>วิชา / คอร์สที่สอนหรือขาด</label><input id="adjSubject" class="form-control" placeholder="เช่น คอร์สพิเศษหุ่นยนต์ / คณิต ป.6 เสริม" /></div>
+          <div class="form-group"><label>รายละเอียดเพิ่มเติม</label><input id="adjNote" class="form-control" placeholder="เช่น เหมาสอนเสริม 3 ชม. หรือ ลาป่วย 1 ครั้ง" /></div>
+          <div class="form-group"><label>จำนวนเงิน (บาท)</label><input type="number" id="adjAmount" class="form-control" placeholder="800" /></div>
+        </div>
+        <button class="btn btn-orange" onclick="addTutorAdjustment()"><i data-lucide="save"></i> บันทึกรายการเพิ่ม/หักพิเศษ</button>
+        <div class="table-scroll" style="margin-top:14px;"><table class="rate-table" id="tutorAdjustmentsTable"></table></div>
+      </div></div>
+
+      <!-- Tutor Absence -> Next-Month Discount / Per-Bill Refund for Students -->
+      <div class="card"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3 style="color:var(--red);"><i data-lucide="rotate-ccw" style="vertical-align:-3px;"></i> คืนเงิน / ส่วนลดเดือนถัดไป (กรณีติวเตอร์ขาด/ลาสอน)</h3>
+            <p style="font-size:0.8rem; color:var(--gray-muted);">นโยบาย: หาก<strong>นักเรียน</strong>ขาด/ลา จะคิดเต็มเดือนและให้ชดเชยออนไลน์ 14 วัน • หาก<strong>ติวเตอร์</strong>ขาด/ลา สถาบันคืนเงินรายบิลหรือหักส่วนลดค่าเรียนเดือนถัดไปให้นักเรียนในห้อง</p>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>ห้องเรียนที่ติวเตอร์ขาด/ลา</label><select id="absRoomId" class="form-control"></select></div>
+          <div class="form-group"><label>วันที่ติวเตอร์ขาด/ลา</label><input type="date" id="absDate" class="form-control" value="2026-12-09" /></div>
+          <div class="form-group"><label>รูปแบบการชดเชย</label><select id="absActionType" class="form-control"><option value="discount_next_month">หักเป็นส่วนลดค่าเรียนเดือนถัดไป</option><option value="refund_bill">คืนเงินรายบิลทันที (ลงรายจ่าย On-site)</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>ยอดคืน / ส่วนลดต่อนักเรียน 1 คน (บาท)</label><input type="number" id="absAmountPerStu" class="form-control" value="200" /></div>
+          <div class="form-group"><label>เหตุผล / หมายเหตุ</label><input id="absReason" class="form-control" placeholder="เช่น ครูพี่บอสติดภารกิจด่วน หักลดบิล ม.ค. 2027" /></div>
+        </div>
+        <button class="btn btn-red" onclick="processTutorAbsenceCredit()"><i data-lucide="check-circle"></i> บันทึกสิทธิ์คืนเงิน/ส่วนลดให้นักเรียนในห้องนี้</button>
+        <div class="table-scroll" style="margin-top:14px;"><table class="rate-table" id="tutorAbsenceCreditsTable"></table></div>
+      </div></div>
+    </div>
+
+    <div id="exec_ledger" class="exec-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <h3 style="margin-bottom:10px;">บันทึกรายรับ-รายจ่าย แยก 3 หมวดชัดเจน (พร้อมแท็กภาษี &amp; บิล)</h3>
+        <div class="form-row-3">
+          <div class="form-group"><label>ประเภท</label><select id="txType" class="form-control"><option value="income">รายรับ (+)</option><option value="expense">รายจ่าย (-)</option></select></div>
+          <div class="form-group"><label>หมวดธุรกิจ (แยกสีชัดเจน)</label><select id="txBizCat" class="form-control"><option value="onsite">ติว On-site (เรียนสด • สีส้ม)</option><option value="online">ติว Online / ราชการ / วิศวะ (สีน้ำเงิน)</option><option value="book">ขายหนังสือ &amp; ชีทเรียน (สีเขียว)</option><option value="general">ค่าใช้จ่ายกลาง / ฟิกซ์คอส (สีเทา)</option></select></div>
+          <div class="form-group"><label>ช่องทางรับ/จ่ายเงิน (ลงบัญชีครบ 100%)</label><select id="txMethod" class="form-control"><option value="PromptPay / โอนผ่านบัญชีธนาคาร">PromptPay / โอนผ่านบัญชีธนาคาร</option><option value="รับชำระเงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)">รับชำระเงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)</option><option value="บัตรเครดิต / QR ร้านค้า">บัตรเครดิต / QR ร้านค้า</option></select></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>รายละเอียด</label><input id="txTitle" class="form-control" placeholder="เช่น ค่าเรียนสด ป.6 / ค่าพิมพ์ชีทเรียน / ค่าแอดออนไลน์" /></div>
+          <div class="form-group"><label>จำนวนเงิน (บาท)</label><input type="number" id="txAmount" class="form-control" /></div>
+          <div class="form-group"><label>รูปบิล</label><input type="file" id="txBillFile" accept="image/*" class="form-control" /></div>
+        </div>
+        <button class="btn btn-blue" onclick="addLedgerEntry()"><i data-lucide="save"></i> บันทึกลงสมุดบัญชี</button>
+      </div></div>
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h3>สมุดรายรับ-รายจ่าย (กดแก้ไขได้ทุกยอด พร้อมบันทึกประวัติอัตโนมัติ)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="ledgerFilter" class="form-control" style="width:auto;" onchange="renderLedgerTable()">
+              <option value="all">ทุกหมวดธุรกิจ</option>
+              <option value="onsite">ติว On-site (ส้ม)</option>
+              <option value="online">ติว Online / ราชการ / วิศวะ (น้ำเงิน)</option>
+              <option value="book">ขายหนังสือ &amp; ชีท (เขียว)</option>
+              <option value="general">ค่าใช้จ่ายกลาง/ฟิกซ์คอส</option>
+            </select>
+            <select id="ledgerTypeFilter" class="form-control" style="width:auto;" onchange="renderLedgerTable()">
+              <option value="all">ทั้งรายรับ &amp; รายจ่าย</option>
+              <option value="income">เฉพาะรายรับ (+)</option>
+              <option value="expense">เฉพาะรายจ่าย (-)</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll"><table class="rate-table" id="ledgerTable"></table></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h4 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="history" style="vertical-align:-3px; color:var(--orange);"></i> ประวัติการแก้ไขสมุดบัญชีการเงินย้อนหลัง (ค่าเดิม → ค่าใหม่)</h4>
+        <div id="accountingEditHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div></div>
+    </div>
+
+    <div id="exec_feedback" class="exec-view fade-in" style="display:none;">
+      <div class="card"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h3 style="color:var(--blue-deep);">ผลประเมินความพึงพอใจติวเตอร์จากผู้ปกครอง (ผ่าน LINE OA)</h3>
+            <p style="font-size:0.8rem; color:var(--gray-muted);">ข้อมูลลับเฉพาะผู้บริหารและแอดมินตอบไลน์ — <strong>ติวเตอร์ไม่สามารถมองเห็นข้อมูลส่วนนี้ได้</strong></p>
+          </div>
+          <span class="badge b-red"><i data-lucide="eye-off"></i> ซ่อนจากหน้าติวเตอร์ 100%</span>
+        </div>
+        <div id="execParentFeedbackList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div></div>
+    </div>
+
+    <div id="exec_audit" class="exec-view fade-in" style="display:none;">
+      <div class="card"><div class="card-body">
+        <h3 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="history" style="vertical-align:-3px;"></i> ประวัติการแก้ไขและบันทึกย้อนหลังทั้งหมด (Audit Log)</h3>
+        <div id="execAuditLogList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div></div>
+    </div>
+
+    <div id="exec_calendar" class="exec-view fade-in" style="display:none;"><div id="execGcalContainer"></div></div>
+  </main>
+</div>

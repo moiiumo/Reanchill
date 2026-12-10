@@ -1,0 +1,342 @@
+<!-- ==================== 1. STUDENT PORTAL ==================== -->
+<div id="portal_student" class="portal-shell">
+  <aside class="sidebar theme-student" id="sb_student">
+    <div class="sb-header">
+      <div class="sb-header-left">
+        <img src="assets/images/logo.png" alt="logo" />
+        <div><div style="font-weight:700; font-size:0.92rem;">ระบบนักเรียน</div><div style="font-size:0.74rem; opacity:0.85;" id="stuSidebarName">น้องต้นกล้า (ป.6)</div></div>
+      </div>
+      <button class="sb-close-btn" onclick="closePortalDrawers()"><i data-lucide="x"></i></button>
+    </div>
+    <div style="padding:10px 14px; border-bottom:1px solid rgba(57,52,92,0.09); display:flex; align-items:center; gap:10px;">
+      <img id="stuSidebarAvatar" src="" alt="โปรไฟล์" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #e0c8a8; background:#fff; display:none;" />
+      <div id="stuSidebarAvatarFallback" style="width:42px; height:42px; border-radius:50%; background:#efe5d6; display:flex; align-items:center; justify-content:center; font-weight:700; color:#7a4c0b; flex-shrink:0;">ตก</div>
+      <div style="min-width:0;">
+        <div style="font-size:0.76rem; color:#6d697e; font-weight:600;">รหัสนักเรียน RC-601</div>
+        <button class="btn btn-sm" style="padding:2px 8px; font-size:0.7rem; background:#ffffff; color:#524f63; border:1px solid #dfd9ce; margin-top:2px;" onclick="switchStuTab('profile')">ตั้งค่าโปรไฟล์ / รูป</button>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-item active" onclick="switchStuTab('dash', this)"><i data-lucide="layout-dashboard"></i> แดชบอร์ดของฉัน</button>
+      <button class="sb-item" onclick="switchStuTab('player', this)"><i data-lucide="play-circle"></i> ห้องเรียนวิดีโอ</button>
+      <button class="sb-item" onclick="switchStuTab('exam', this)"><i data-lucide="file-check-2"></i> คลังข้อสอบหนังสือ &amp; สถิติ</button>
+      <button class="sb-item" onclick="switchStuTab('bookmarks', this)"><i data-lucide="bookmark"></i> จุดสำคัญที่ปักหมุดไว้</button>
+      <button class="sb-item" onclick="switchStuTab('shop', this)"><i data-lucide="book-marked"></i> ร้านหนังสือ</button>
+      <button class="sb-item" onclick="switchStuTab('profile', this)"><i data-lucide="user-cog"></i> ตั้งค่าโปรไฟล์ของฉัน</button>
+      <div class="sb-section-label">คอร์สที่กำลังเรียนอยู่</div>
+      <div id="stuSidebarCourseList"></div>
+    </div>
+    <div class="sb-footer">
+      <button class="btn sb-logout-btn" onclick="logoutPortal()"><i data-lucide="log-out"></i> ออกจากระบบ</button>
+    </div>
+  </aside>
+  <main class="portal-main">
+    <div class="portal-topbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button class="portal-burger" onclick="openPortalDrawer('sb_student')"><i data-lucide="menu"></i></button>
+        <button class="sb-collapse-btn" id="btnToggleSbStudent" onclick="togglePortalSidebar('portal_student','btnToggleSbStudent')" title="ซ่อนหรือแสดงแถบเมนูด้านซ้าย"><i data-lucide="panel-left-close"></i> ซ่อนแถบซ้าย</button>
+        <div><strong style="font-size:1.02rem; color:var(--blue-deep);">พื้นที่การเรียนรู้ — เรียนชิว ติวเพลิน</strong><div style="font-size:0.76rem; color:var(--gray-muted);">โทนสีสบายตา • ซ่อนแถบข้างหรือขยายเต็มจอระหว่างเรียนได้</div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#f3cbc5;" onclick="logoutPortal()"><i data-lucide="log-out"></i> ออกจากระบบ (Logout)</button>
+    </div>
+
+    <div id="stu_dash" class="stu-view fade-in">
+      <div class="dash-hero student">
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; flex:1;">
+          <div style="position:relative; cursor:pointer; flex-shrink:0;" onclick="switchStuTab('profile')" title="คลิกเพื่อเปลี่ยนรูปโปรไฟล์">
+            <img id="stuDashHeroAvatar" src="" alt="รูปโปรไฟล์นักเรียน" style="width:88px; height:88px; border-radius:50%; object-fit:cover; border:3px solid #ffffff; box-shadow:0 6px 16px rgba(57,52,92,0.12); display:none; background:#fff;" />
+            <div id="stuDashHeroAvatarFallback" style="width:88px; height:88px; border-radius:50%; background:#f1dec6; border:3px solid #ffffff; color:#7a4c0b; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:700;">ตก</div>
+            <span style="position:absolute; bottom:0; right:0; background:#39345c; color:#fff; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #fff;"><i data-lucide="camera" style="width:12px; height:12px;"></i></span>
+          </div>
+          <div style="max-width:540px;">
+            <span class="badge b-orange"><i data-lucide="flame"></i> เรียนต่อเนื่อง 5 วันติด!</span>
+            <h2 id="stuDashGreeting" style="font-size:1.42rem; margin:6px 0; color:#332e47;">สวัสดีครับ น้องต้นกล้า! พร้อมลุยบทเรียนวันนี้หรือยัง?</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <button class="btn btn-orange btn-sm" onclick="resumeLastWatchedLesson()"><i data-lucide="play"></i> เรียนต่อจากที่ค้างไว้</button>
+              <button class="btn btn-green btn-sm" onclick="switchStuTab('exam')"><i data-lucide="file-check-2"></i> คลังข้อสอบหนังสือ &amp; สถิติ</button>
+              <button class="btn btn-outline btn-sm" onclick="switchStuTab('profile')"><i data-lucide="user-cog"></i> เปลี่ยนรูป/โปรไฟล์</button>
+            </div>
+          </div>
+        </div>
+        <img data-mascot="happy" alt="มาสคอตเรียนชิว" class="mascot-happy-anim" style="height:108px; width:auto; object-fit:contain;" />
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="card"><div class="card-body"><div style="color:var(--gray-muted); font-size:0.78rem;">คอร์สที่กำลังเรียน</div><div style="font-size:1.6rem; font-weight:700; color:var(--orange);" id="stuDashCourseCount">3 คอร์ส</div></div></div>
+        <div class="card"><div class="card-body"><div style="color:var(--gray-muted); font-size:0.78rem;">พาร์ทที่เรียนผ่านแล้ว</div><div style="font-size:1.45rem; font-weight:700; color:var(--green);" id="stuDashPartsCompleted">0/0 พาร์ท</div><div style="font-size:0.71rem; color:var(--gray-muted);" id="stuDashOverallPctText">ความคืบหน้ารวม 0%</div></div></div>
+        <div class="card"><div class="card-body"><div style="color:var(--gray-muted); font-size:0.78rem;">จุดที่ปักหมุดไว้</div><div style="font-size:1.6rem; font-weight:700; color:var(--red);" id="stuDashBmCount">2 จุด</div></div></div>
+        <div class="card"><div class="card-body"><div style="color:var(--gray-muted); font-size:0.78rem;">โควต้าคลังข้อสอบหนังสือ</div><div style="font-size:1.2rem; font-weight:700; color:var(--green);" id="stuDashExamQuota">ยังไม่เปิดสิทธิ์</div></div></div>
+      </div>
+
+      <!-- CONTINUE WATCHING / RESUME EXACT TIMESTAMP CARD -->
+      <div id="stuContinueWatchingCard" style="margin-bottom:16px;"></div>
+
+      <!-- INLINE BOOK CODE REDEMPTION & ELIGIBLE BOOKS RIGHT ON STUDENT DASHBOARD (REMEMBERS UNLOCKED BOOKS!) -->
+      <div class="card" style="margin-bottom:18px; border:1.5px solid #a7f3d0; background:linear-gradient(180deg, #f3fcf8 0%, #ffffff 36%);"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <span class="badge b-green"><i data-lucide="book-key"></i> คลังข้อสอบจากหนังสือของฉัน (ปลดล็อกครั้งเดียว จำสิทธิ์ให้ตลอด 3 เดือน)</span>
+            <h3 style="margin-top:5px; color:var(--blue-deep);">หนังสือที่ปลดล็อกแล้วเข้าสอบซ้ำได้ทันที หรือใส่รหัสเล่มใหม่เพิ่มเติม</h3>
+            <p style="font-size:0.79rem; color:var(--gray-muted);">รหัสตัวอย่างที่ยังไม่เปิดสิทธิ์: <code>RCBK-GV-3392</code> (สายสอบราชการ) หรือ <code>RCBK-SC-5107</code> (วิทยาศาสตร์)</p>
+          </div>
+          <button class="btn btn-sm btn-green" onclick="switchStuTab('exam')"><i data-lucide="bar-chart-2"></i> เปิดหน้าคลังข้อสอบ &amp; สถิติย้อนหลัง</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <input id="dashBookCodeInput" class="form-control" style="max-width:320px;" placeholder="พิมพ์รหัสหนังสือเล่มใหม่ เช่น RCBK-GV-3392" />
+          <button class="btn btn-green" onclick="redeemStudentBookCode('dashBookCodeInput')"><i data-lucide="unlock"></i> เพิ่มรหัสหนังสือเล่มใหม่</button>
+        </div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--blue-deep); margin-bottom:8px;">คลังหนังสือของคุณ (เล่มที่ใส่รหัสแล้วไม่ต้องกรอกซ้ำ):</div>
+        <div id="stuDashBooksGrid" class="grid-3"></div>
+      </div></div>
+
+      <div class="card" style="margin-bottom:18px;"><div class="card-body">
+        <h3 style="margin-bottom:4px; display:flex; align-items:center; gap:7px; color:var(--blue-deep);"><i data-lucide="hourglass" style="color:var(--orange);"></i> สถานะคอร์สของฉัน &amp; เวลาคงเหลือก่อนหมดอายุ</h3>
+        <div id="stuExpiryGroupedBox" style="display:flex; flex-direction:column; gap:12px; margin-top:12px;"></div>
+      </div></div>
+
+      <div class="support-strip">
+        <div style="font-size:0.83rem; color:var(--gray-dark);">
+          <strong style="color:var(--blue-deep);">พบปัญหาในการเข้าเรียนหรือดูวิดีโอ?</strong> ติดต่อเจ้าหน้าที่ได้ที่ <strong>LINE OA</strong> หรือโทร <strong><a href="tel:0616200690" style="color:var(--blue); text-decoration:underline;">061-620-0690</a></strong>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <a href="tel:0616200690" class="btn btn-sm btn-blue"><i data-lucide="phone"></i> โทร 061-620-0690</a>
+          <a href="https://line.me/R/ti/p/@reanchill" target="_blank" class="btn btn-sm btn-line"><i data-lucide="message-circle"></i> LINE OA</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISTRACTION-FREE STUDENT VIDEO PLAYER (EXPANDABLE / FULLSCREEN / NO CLUTTER BLOCKING VIDEO) -->
+    <div id="stu_player" class="stu-view fade-in" style="display:none;">
+      <div class="player-split" style="display:grid; grid-template-columns:1.65fr 1fr; gap:18px; align-items:start;">
+        <div class="card"><div class="card-body">
+          <!-- COURSE OVERVIEW DESCRIPTION + OVERALL PART PROGRESS BAR ABOVE TOPIC -->
+          <div class="course-intro-banner" id="playerCourseIntroBox">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="badge b-blue"><i data-lucide="info"></i> คำอธิบายคอร์ส / แนวทางการเรียน</span>
+              <span class="badge b-green" id="playerCoursePartsCountBadge">ผ่านแล้ว 0/4 พาร์ท</span>
+            </div>
+            <p id="playerCourseIntroText" style="font-size:0.82rem; color:#433f5a; line-height:1.5; margin:0 0 8px 0;"></p>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="prog-track" style="flex:1; min-width:160px; height:9px; margin:0;"><div class="prog-fill" id="playerCourseProgFill" style="width:0%; background:var(--green);"></div></div>
+              <span style="font-size:0.74rem; font-weight:700; color:var(--blue-deep);" id="playerCourseProgPctText">0%</span>
+            </div>
+          </div>
+
+          <!-- RESUME FROM PAUSED TIMESTAMP / ALREADY COMPLETED STATUS STRIP -->
+          <div id="playerResumeStatusStrip" style="display:none;"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="badge b-orange" id="playerCourseBadge">ออนไลน์</span>
+                <span class="badge b-green" id="playerActivePartBadge">Part 1</span>
+              </div>
+              <h3 id="playerCourseTitle" style="margin-top:4px; color:var(--blue-deep);">คณิต &amp; วิทย์ ออนไลน์ ป.6 (เตรียมเข้า ม.1)</h3>
+              <div id="playerActivePartDesc" style="font-size:0.78rem; color:var(--gray-muted); margin-top:2px;"></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-sm btn-outline" id="btnExpandStudyArea" onclick="toggleStudentStudyExpand()"><i data-lucide="maximize-2"></i> ขยายพื้นที่เรียน</button>
+              <button class="btn btn-sm btn-blue" id="btnVideoFullscreen" onclick="toggleVideoTheaterFullscreen()"><i data-lucide="expand"></i> เต็มหน้าจอ</button>
+            </div>
+          </div>
+
+          <!-- REAL UPLOADED VIDEO / YOUTUBE CONTAINER (SHOWN WHEN ADMIN UPLOADED A VIDEO FILE OR URL FOR THIS PART) -->
+          <div id="stuRealVideoWrap" style="display:none; margin-bottom:10px; border-radius:16px; overflow:hidden; background:#0f172a; border:1.5px solid #2e2a4a;"></div>
+
+          <div class="video-stage" id="stuVideoStage">
+            <div class="wm-floating" id="videoWmText">เรียนชิว ติวเพลิน • น้องต้นกล้า (ID: RC-601)</div>
+            <div class="video-blocked-overlay" id="videoBlockedOverlay">
+              <i data-lucide="lock" style="width:42px; height:42px; color:#fca5a5; margin-bottom:8px;"></i>
+              <h3 style="margin-bottom:6px;">ระงับสิทธิ์การรับชมชั่วคราว (ละเมิดเงื่อนไขครบ 3 ครั้ง)</h3>
+              <p style="font-size:0.82rem; max-width:440px; color:#fecaca; margin-bottom:12px;">ระบบตรวจพบการแคปหน้าจอหรือบันทึกวิดีโอหน้าจอเกิน 3 ครั้ง กรุณาใช้ปุ่ม <strong>"บันทึกภาพบทเรียน"</strong> แทนการแคปจอ • ติดต่อปลดล็อกได้ที่ LINE OA หรือโทร <strong>061-620-0690</strong></p>
+              <button class="btn btn-sm btn-yellow" onclick="resetScreenStrikeDemo()">รีเซ็ตสถานะ (สำหรับทดสอบ)</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:6px; align-items:center; z-index:5;">
+              <span style="font-size:0.72rem; color:rgba(255,255,255,0.72); background:rgba(0,0,0,0.3); padding:3px 10px; border-radius:999px;">HD 1080p • โหมดเรียนสบายตา</span>
+              <button class="btn btn-sm" id="btnExitTheaterFloat" style="display:none; background:rgba(255,255,255,0.2); color:#fff;" onclick="toggleVideoTheaterFullscreen()"><i data-lucide="minimize-2"></i> ออกจากโหมดเต็มจอ</button>
+            </div>
+            <div style="text-align:center; z-index:5;">
+              <div style="font-size:2.1rem; font-weight:700;" id="videoTimeDisplay">12:35 / 45:00</div>
+              <div id="playerStageSubTitle" style="font-size:0.84rem; color:#fde68a;">Part 1: ปูพื้นฐานสมการเชิงเส้น &amp; เทคนิคย้ายข้าง</div>
+            </div>
+            <div style="z-index:5;">
+              <input type="range" id="videoScrubber" class="scrub-bar" min="0" max="2700" value="755" oninput="onScrubVideo(this.value)" />
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button class="btn btn-sm btn-orange" id="btnPlayToggle" onclick="togglePlaySim()"><i data-lucide="play"></i> เล่นต่อ</button>
+                  <button class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff;" onclick="seekDelta(-5)">-5 วิ</button>
+                  <button class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff;" onclick="seekDelta(5)">+5 วิ</button>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-green" onclick="saveLessonSnapshot()"><i data-lucide="camera"></i> บันทึกภาพบทเรียน</button>
+                  <button class="btn btn-sm btn-yellow" onclick="addVideoBookmark()"><i data-lucide="bookmark-plus"></i> ปักหมุดเวลานี้</button>
+                  <button class="btn btn-sm btn-blue" onclick="finishCurrentChapter()"><i data-lucide="check-circle"></i> เรียนจบพาร์ทนี้ ✓</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clean Non-Obstructive Footer Bar Under Video (Auto-Save Timestamp + Mark Part Done + Security Status) -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; padding:9px 12px; background:#f8f9fc; border:1px solid #e6e8f0; border-radius:12px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge b-green" id="playerAutoSaveBadge"><i data-lucide="save"></i> จำจุดที่เรียนค้างไว้อัตโนมัติ</span>
+              <span class="badge b-red" id="screenStrikeBadge"><i data-lucide="shield-alert"></i> เตือนแคป/อัดจอ 0/3 ครั้ง</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-green" id="btnTogglePartCompleted" onclick="toggleCurrentPartCompleted()"><i data-lucide="check-circle-2"></i> ติ๊กเรียนผ่านพาร์ทนี้แล้ว</button>
+              <button class="btn btn-sm btn-outline" style="color:var(--red); border-color:#f3cbc5;" onclick="simulateScreenRecordAlert()"><i data-lucide="alert-triangle"></i> ทดสอบเตือน 3 ครั้ง</button>
+            </div>
+          </div>
+
+          <div id="chapterCompleteBox" style="display:none; margin-top:14px; background:var(--yellow-bg); border:1.5px solid var(--orange); border-radius:14px; padding:14px;">
+            <span class="badge b-orange"><i data-lucide="award"></i> เรียนจบบทที่ 4 ครบ 100%</span>
+            <h4 style="margin:6px 0 10px;">แนะนำบทถัดไป &amp; หนังสือสรุปเสริมบทนี้</h4>
+            <div class="grid-2">
+              <div style="background:#fff; border:1px solid var(--gray-border); border-radius:12px; padding:12px;">
+                <span class="badge b-blue">บทถัดไป</span>
+                <div style="font-weight:700; margin:5px 0 6px;">บทที่ 5: อัตราส่วน ร้อยละ</div>
+                <button class="btn btn-sm btn-blue" onclick="openRegisterModal('online','คณิต ป.6 บทที่ 5: อัตราส่วน ร้อยละ','490 บ.')">สมัครบทถัดไป</button>
+              </div>
+              <div style="background:#fff; border:1px solid var(--gray-border); border-radius:12px; padding:12px;">
+                <span class="badge b-green">หนังสือแนะนำ</span>
+                <div style="font-weight:700; margin:5px 0 6px;">หนังสือสรุปสูตรลัดคณิต ป.6 (290 บ.)</div>
+                <button class="btn btn-sm btn-orange" onclick="openBookPreview('SH1')">ดูตัวอย่างแนวตั้ง</button>
+              </div>
+            </div>
+          </div>
+        </div></div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;" id="stuPlayerSideCard">
+          <div class="card"><div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="display:flex; align-items:center; gap:6px; color:var(--blue-deep); font-size:0.94rem;"><i data-lucide="list-video" style="color:var(--blue);"></i> รายการพาร์ทในคอร์สนี้</h4>
+              <span class="badge b-blue" id="playerSidePartCount">4 พาร์ท</span>
+            </div>
+            <div id="playerPartsPlaylist" style="display:flex; flex-direction:column; gap:7px; max-height:280px; overflow-y:auto;"></div>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <h4 style="margin-bottom:6px; display:flex; align-items:center; gap:6px; color:var(--blue-deep); font-size:0.94rem;"><i data-lucide="bookmark" style="color:var(--orange);"></i> จุดสำคัญที่ปักหมุดไว้</h4>
+            <div class="form-group"><input id="bmNoteInput" class="form-control" placeholder="จดสั้นๆ เช่น สูตรลัดออกสอบบ่อย..." /></div>
+            <div id="videoBookmarkList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPGRADED DEDICATED BOOK EXAM BANK MODULE (REMEMBERS UNLOCKED BOOKS + MODERN EXAM ROOM + PERSONAL STATS & PAST REVIEW!) -->
+    <div id="stu_exam" class="stu-view fade-in" style="display:none;">
+      <div class="subtabs">
+        <button class="subtab-btn active" id="examSubBtn_library" onclick="switchExamSubTab('library', this)"><i data-lucide="library"></i> คลังหนังสือที่ปลดล็อกแล้ว (ไม่ต้องใส่รหัสซ้ำ)</button>
+        <button class="subtab-btn" id="examSubBtn_room" onclick="switchExamSubTab('room', this)"><i data-lucide="file-check-2"></i> ห้องสอบจำลองออนไลน์</button>
+        <button class="subtab-btn" id="examSubBtn_stats" onclick="switchExamSubTab('stats', this)"><i data-lucide="trending-up"></i> สถิติ &amp; ประวัติย้อนหลังของฉัน</button>
+      </div>
+
+      <!-- Exam Sub-tab 1: My Unlocked Book Library + Add New Code -->
+      <div id="examSub_library" class="exam-sub-view">
+        <div class="card" style="margin-bottom:16px; border:1.5px solid #a7f3d0; background:#f7fdfb;"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img data-mascot="sci" alt="มาสคอตคลังข้อสอบ" class="mascot-sci-anim" style="height:78px; width:auto; flex-shrink:0;" />
+              <div>
+                <span class="badge b-green"><i data-lucide="key-round"></i> ปลดล็อกครั้งเดียว จำสิทธิ์ให้ตลอด 3 เดือน</span>
+                <h3 style="margin-top:4px; color:var(--blue-deep);">คลังข้อสอบจากหนังสือ (20 ข้อ/ชุด)</h3>
+                <p style="font-size:0.78rem; color:var(--gray-muted);">รหัสตัวอย่าง: <code>RCBK-GV-3392</code> (ราชการ) • <code>RCBK-SC-5107</code> (วิทย์)</p>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="stuBookCodeInput" class="form-control" style="width:240px;" placeholder="รหัสหนังสือ เช่น RCBK-GV-3392" />
+              <button class="btn btn-green" onclick="redeemStudentBookCode('stuBookCodeInput')"><i data-lucide="unlock"></i> ปลดล็อกเล่มใหม่</button>
+            </div>
+          </div>
+          <div id="stuUnlockedExamBadges" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
+        </div></div>
+
+        <h4 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="book-open-check" style="vertical-align:-3px; color:var(--green);"></i> หนังสือคลังข้อสอบทั้งหมดของคุณ (กดเริ่มสอบหรือดูสถิติเก่าได้เลย)</h4>
+        <div id="stuExamLibraryGrid" class="grid-3"></div>
+      </div>
+
+      <!-- Exam Sub-tab 2: Modern Distraction-Free Exam Room -->
+      <div id="examSub_room" class="exam-sub-view" style="display:none;">
+        <div class="card"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <span class="badge b-blue" id="examModeBadge">พร้อมสอบ</span>
+              <h3 style="color:var(--blue-deep); margin-top:4px;"><i data-lucide="file-check-2" style="vertical-align:-3px; color:var(--orange);"></i> ห้องสอบจำลองออนไลน์ (ก / ข / ค / ง)</h3>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="switchExamSubTab('library', document.getElementById('examSubBtn_library'))"><i data-lucide="arrow-left"></i> กลับคลังหนังสือ</button>
+          </div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;"><label>เลือกชุดข้อสอบ</label><select id="examSetSelect" class="form-control" onchange="loadExamSet()"></select></div>
+            <div class="form-group" style="margin-bottom:0;"><label>รูปแบบการสอบ</label><select id="examTypeSelect" class="form-control" onchange="loadExamSet()"><option value="Pre-test">Pre-test (ทดสอบก่อนเรียน)</option><option value="Post-test">Post-test (ทดสอบหลังเรียน)</option><option value="จับเวลาสอบจริง">จับเวลาสอบจำลอง</option></select></div>
+          </div>
+          <div id="examQuotaNotice" style="margin-bottom:10px;"></div>
+          <div id="examProgressDots" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px;"></div>
+          <div id="examQuestionArea"></div>
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn btn-blue" style="flex:1;" onclick="submitOnlineExam()"><i data-lucide="check-circle"></i> ส่งคำตอบ &amp; ดูเฉลยละเอียด</button>
+            <button class="btn btn-outline" onclick="loadExamSet(true)"><i data-lucide="shuffle"></i> สุ่มข้อสอบใหม่</button>
+          </div>
+          <div id="examResultBox" style="margin-top:14px; display:none;"></div>
+        </div></div>
+      </div>
+
+      <!-- Exam Sub-tab 3: Personal Analytics & Past Attempt Review (NO Peer Scoreboard!) -->
+      <div id="examSub_stats" class="exam-sub-view" style="display:none;">
+        <div class="grid-4" id="stuExamStatsKpis" style="margin-bottom:16px;"></div>
+        <div class="grid-2" style="align-items:start;">
+          <div class="chart-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="color:var(--blue-deep); font-size:0.95rem;"><i data-lucide="trending-up" style="vertical-align:-3px; color:var(--green);"></i> กราฟพัฒนาการคะแนนส่วนตัวของฉัน</strong>
+              <span class="badge b-green">ดูเฉพาะคะแนนของตนเอง</span>
+            </div>
+            <div id="stuExamTrendSvg"></div>
+          </div>
+          <div class="card"><div class="card-body">
+            <h4 style="margin-bottom:6px; color:var(--blue-deep);"><i data-lucide="history" style="vertical-align:-3px; color:var(--orange);"></i> ประวัติการทำข้อสอบย้อนหลัง &amp; ทบทวนเฉลยเก่า</h4>
+            <p style="font-size:0.78rem; color:var(--gray-muted); margin-bottom:12px;">กด "ทบทวนเฉลย" ในแต่ละครั้งเพื่อดูข้อที่ตอบถูก/ผิดย้อนหลัง (ไม่มีตารางเทียบคะแนนกับผู้อื่น)</p>
+            <div id="stuExamHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="stu_bookmarks" class="stu-view fade-in" style="display:none;"><div class="card"><div class="card-body"><h3 style="margin-bottom:12px;">จุดสำคัญที่ปักหมุดไว้ทั้งหมด</h3><div id="allBookmarksList" class="grid-2"></div></div></div></div>
+    <div id="stu_shop" class="stu-view fade-in" style="display:none;"><div class="card"><div class="card-body"><h3 style="margin-bottom:12px;">ร้านหนังสือสรุป &amp; คลังข้อสอบ</h3><div id="stuShopGrid" class="grid-3"></div></div></div></div>
+
+    <!-- STUDENT PROFILE & PHOTO SETTINGS -->
+    <div id="stu_profile" class="stu-view fade-in" style="display:none;">
+      <div class="card" style="max-width:680px;"><div class="card-body">
+        <span class="badge b-orange" style="margin-bottom:6px;"><i data-lucide="user-cog"></i> ตั้งค่าบัญชีของฉัน</span>
+        <h3 style="margin-bottom:14px; color:var(--blue-deep);">แก้ไขข้อมูลนักเรียน &amp; รูปโปรไฟล์</h3>
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:16px; padding:14px; background:var(--gray-bg); border-radius:14px;">
+          <img id="stuProfilePreviewImg" src="" style="width:78px; height:78px; border-radius:50%; object-fit:cover; border:3px solid var(--orange); display:none; background:#fff;"/>
+          <div id="stuProfilePreviewFallback" style="width:78px; height:78px; border-radius:50%; background:var(--orange); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700;">ตก</div>
+          <div style="flex:1; min-width:200px;">
+            <label style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">เปลี่ยนรูปโปรไฟล์ (PNG/JPG)</label>
+            <input type="file" id="stuProfilePhotoFile" accept="image/*" class="form-control" onchange="previewStudentProfilePhoto()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>ชื่อเล่น</label><input id="stuProfNick" class="form-control" value="น้องต้นกล้า" /></div>
+          <div class="form-group"><label>ชื่อ-นามสกุล</label><input id="stuProfFull" class="form-control" value="ด.ช.ต้นกล้า รักเรียน" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>ระดับชั้น / สาย</label><select id="stuProfGrade" class="form-control"><option selected>ป.6</option><option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option><option>สายสอบราชการ</option><option>สายสอบวิศวะ</option></select></div>
+          <div class="form-group"><label>โรงเรียน</label><input id="stuProfSchool" class="form-control" value="อนุบาลนครปฐม (จ.นครปฐม)" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>เบอร์โทรติดต่อ (สำหรับรับ OTP)</label><input id="stuProfPhone" class="form-control" value="081-111-2222" /></div>
+          <div class="form-group"><label>อีเมล (สำหรับรับ OTP รีเซ็ตรหัสผ่าน)</label><input type="email" id="stuProfEmail" class="form-control" value="tonkla@reanchill.ac.th" /></div>
+        </div>
+        <div style="background:var(--blue-bg); border:1px solid var(--blue-soft); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:0.78rem; color:var(--blue-deep);"><strong>เปลี่ยนรหัสผ่านบัญชี:</strong> เพื่อความปลอดภัย ต้องยืนยันรหัส OTP ผ่านอีเมลหรือเบอร์โทรเท่านั้น</div>
+          <button type="button" class="btn btn-sm btn-blue" onclick="openOtpResetFromProfile()"><i data-lucide="shield-check"></i> รีเซ็ตรหัสผ่านด้วย OTP</button>
+        </div>
+        <div style="font-size:0.76rem; color:var(--gray-muted); margin-bottom:12px;">
+          * ทุกการแก้ไขข้อมูลส่วนตัวจะถูกบันทึกในระบบประวัติย้อนหลัง หากประสงค์ขอลบข้อมูลตาม PDPA ติดต่อโทร <strong>061-620-0690</strong> หรือ <strong>LINE OA</strong>
+        </div>
+        <button class="btn btn-orange" onclick="saveStudentSelfProfile()"><i data-lucide="save"></i> บันทึกข้อมูลโปรไฟล์ของฉัน</button>
+      </div></div>
+    </div>
+  </main>
+</div>
