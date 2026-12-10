@@ -584,6 +584,7 @@ function openExamAttemptReview(idx) {
     const ok = q.chosen === q.ans;
     return `<div style="border:1px solid ${ok ? '#a7f3d0' : '#fecaca'}; background:${ok ? '#f7fdfb' : '#fff8f8'}; border-radius:12px; padding:12px; margin-bottom:10px;">
       <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;"><strong style="font-size:0.86rem; color:var(--blue-deep);">ข้อ ${qi + 1}. ${escHtml(q.q)}</strong><span class="badge ${ok ? 'b-green' : 'b-red'}">${ok ? 'ตอบถูก' : 'ตอบผิด'}</span></div>
+      ${q.img ? `<div style="margin:6px 0 8px;"><img src="${q.img}" onclick="openExamImgZoom(this.src)" style="max-width:340px; max-height:170px; border-radius:10px; border:1px solid #d1d5db; cursor:zoom-in; background:#fff;"/></div>` : ''}
       <div style="font-size:0.8rem; margin-bottom:4px;">คำตอบที่เลือก: <strong>${q.chosen !== undefined ? escHtml(q.opts[q.chosen]) : 'ไม่ได้เลือก'}</strong> • เฉลย: <strong style="color:var(--green);">${escHtml(q.opts[q.ans])}</strong></div>
       <div style="font-size:0.77rem; color:var(--blue-deep); background:#fff; padding:7px 9px; border-radius:8px; border:1px solid #e6e7ef;"><strong>คำอธิบาย:</strong> ${escHtml(q.exp)}</div>
     </div>`;
@@ -602,12 +603,43 @@ function updateExamQuotaBanner() {
     : `<div style="background:var(--red-bg); border:1.5px solid var(--red); border-radius:10px; padding:8px 11px; font-size:0.79rem; color:var(--red);"><strong>ใช้โควต้าครบแล้ว (0/${max} ครั้ง)</strong> กรุณากรอกรหัสหนังสือเล่มใหม่เพื่อเพิ่มโควต้าทำข้อสอบ</div>`;
 }
 
+function renderExamActiveBookBanner(set) {
+  const box = document.getElementById('examActiveBookBanner');
+  if (!box || !set) return;
+  const book = (typeof shopBooks !== 'undefined' ? shopBooks : []).find((b) => b.id === set.bookId) || { name: set.title, img: makeCover(set.title.slice(0, 14), 'คลังข้อสอบ', '#39345c', '#d77e00'), totalPages: 90 };
+  const accentMap = { EX_P6_MATH: '#059669', EX_OCSC: '#d03113', EX_SCI: '#d77e00' };
+  const bgMap = { EX_P6_MATH: 'linear-gradient(135deg,#ecfdf5,#ffffff)', EX_OCSC: 'linear-gradient(135deg,#fef2f2,#ffffff)', EX_SCI: 'linear-gradient(135deg,#fff7ed,#ffffff)' };
+  const accent = accentMap[set.id] || '#39345c';
+  const bg = bgMap[set.id] || 'linear-gradient(135deg,#eef2ff,#ffffff)';
+  const imgCnt = (set.questions || []).filter((q) => q.img).length;
+  box.innerHTML = `
+    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 16px; border-radius:16px; border:2px solid ${accent}44; border-left:6px solid ${accent}; background:${bg}; box-shadow:0 4px 14px rgba(57,52,92,0.06);">
+      <img src="${book.img}" alt="${escHtml(book.name)}" style="width:76px; height:96px; object-fit:cover; border-radius:10px; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.14); flex-shrink:0;" />
+      <div style="flex:1; min-width:220px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:4px;">
+          <span class="badge" style="background:${accent}; color:#fff;">กำลังทำข้อสอบเล่มนี้</span>
+          <span class="badge b-blue">${escHtml(examTypeSelect.value)}</span>
+          <span class="badge b-gray">${(set.questions || []).length} ข้อ${imgCnt ? ` • มีรูปภาพประกอบ ${imgCnt} ข้อ` : ''}</span>
+        </div>
+        <div style="font-size:1.05rem; font-weight:800; color:var(--blue-deep); line-height:1.3;">${escHtml(book.name)}</div>
+        <div style="font-size:0.8rem; color:var(--gray-mid); margin-top:3px;">ชุดข้อสอบ: <strong>${escHtml(set.title)}</strong></div>
+      </div>
+    </div>`;
+}
+
+function openExamImgZoom(src) {
+  const modal = document.getElementById('examImgZoomModal');
+  const img = document.getElementById('examImgZoomTarget');
+  if (modal && img) { img.src = src; modal.classList.add('open'); }
+}
+
 function loadExamSet(shuffle) {
   const set = examSets.find(s => s.id === examSetSelect.value) || examSets[0];
   currentExamQuestions = set.questions.map(q => ({ ...q }));
   if (shuffle) currentExamQuestions.sort(() => Math.random() - 0.5);
   currentExamAnswers = {}; examResultBox.style.display = 'none';
   examModeBadge.textContent = `${examTypeSelect.value} • ${currentExamQuestions.length} ข้อ`;
+  renderExamActiveBookBanner(set);
   updateExamQuotaBanner(); renderExamQuestions(false);
 }
 function scrollToExamQ(qi) {
@@ -627,6 +659,7 @@ function renderExamQuestions(showSolutions) {
   examQuestionArea.innerHTML = currentExamQuestions.map((q, qi) => `
     <div id="examQ_${qi}" style="border:1px solid #e6e7ef; border-radius:12px; padding:13px; margin-bottom:10px; background:#fff;">
       <div style="font-weight:600; font-size:0.87rem; margin-bottom:8px; color:var(--blue-deep);">ข้อ ${qi + 1}/${currentExamQuestions.length}. ${escHtml(q.q)}</div>
+      ${q.img ? `<div style="margin:6px 0 10px; text-align:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px;"><img src="${q.img}" onclick="openExamImgZoom(this.src)" alt="รูปประกอบข้อ ${qi + 1}" style="max-width:100%; max-height:240px; border-radius:8px; cursor:zoom-in; object-fit:contain;" /><div style="font-size:0.7rem; color:var(--gray-muted); margin-top:4px;">คลิกที่รูปเพื่อขยายดูรายละเอียด</div></div>` : ''}
       ${q.opts.map((opt, oi) => {
         let cls = 'exam-opt';
         if (showSolutions) { if (oi === q.ans) cls += ' correct'; else if (currentExamAnswers[qi] === oi) cls += ' wrong'; }

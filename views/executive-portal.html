@@ -11,7 +11,8 @@
     <div class="sb-nav">
       <button class="sb-item active" onclick="switchExecTab('waterfall', this)"><i data-lucide="bar-chart-3"></i> แดชบอร์ด &amp; 4 กระเป๋า</button>
       <button class="sb-item" onclick="switchExecTab('taxtags', this)"><i data-lucide="calculator"></i> บัญชีการเงิน &amp; ภาษี 2 แบบ</button>
-      <button class="sb-item" onclick="switchExecTab('sheets', this)"><i data-lucide="files"></i> คลังชีทเรียน &amp; ขายชีทเป็นเล่ม</button>
+      <button class="sb-item" onclick="switchExecTab('sheets', this)"><i data-lucide="files"></i> ตารางเตรียมชีท (Excel) &amp; สต็อกชีท</button>
+      <button class="sb-item" onclick="switchExecTab('exambank', this)"><i data-lucide="brain-circuit"></i> คลังข้อสอบ &amp; AI ดึงจาก PDF</button>
       <button class="sb-item" onclick="switchExecTab('payroll', this)"><i data-lucide="users"></i> ค่าตอบแทนติวเตอร์ &amp; คืนเงินลา</button>
       <button class="sb-item" onclick="switchExecTab('ledger', this)"><i data-lucide="book-open-text"></i> สมุดรายรับ-รายจ่าย (แก้ไขเก็บประวัติ)</button>
       <button class="sb-item" onclick="switchExecTab('feedback', this)"><i data-lucide="heart-handshake"></i> Feedback ติวเตอร์ (ผู้ปกครอง)</button>
@@ -176,7 +177,95 @@
     </div>
 
     <!-- NEW EXECUTIVE TAB: TEACHING SHEETS INVENTORY & BOOKLET SALES TABLE -->
+    <!-- NEW: EXECUTIVE CURRICULUM SHEET TRACKER (155 EXCEL ROWS) + PRINTED SHEET STOCK -->
     <div id="exec_sheets" class="exec-view fade-in" style="display:none;">
+      <div class="subtabs" style="margin-bottom:14px;">
+        <button class="subtab-btn active" onclick="switchExecSheetsSubTab('curriculum', this)"><i data-lucide="table-2"></i> ตารางเตรียมชีทสอนตาม Excel (155 บทเรียน • แก้ไข/จัดหมวดได้)</button>
+        <button class="subtab-btn" onclick="switchExecSheetsSubTab('stock', this)"><i data-lucide="package"></i> คลังสต็อกชีทพิมพ์เป็นเล่ม &amp; ยอดขาย</button>
+      </div>
+
+      <!-- SUB-TAB 1: 155-ROW EXCEL CURRICULUM SHEET TRACKER -->
+      <div id="execSheetsSub_curriculum" class="exec-sheets-sub">
+        <div class="grid-4" id="curTrackerKpis" style="margin-bottom:14px;"></div>
+
+        <div class="card" id="curFormCard" style="margin-bottom:14px; border:1.5px solid #c7d2fe;"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 style="color:var(--blue-deep);"><i data-lucide="plus-circle" style="vertical-align:-3px; color:var(--green);"></i> เพิ่ม / แก้ไขบทเรียน วิชา หรือหมวดหมู่ใหม่ (ตรงตามตาราง Excel)</h3>
+              <p style="font-size:0.78rem; color:var(--gray-muted);">สามารถพิมพ์ชื่อวิชา ระดับชั้น หรือเทอม/พาร์ตใหม่เองได้ทันที (หรือเลือกจากรายการที่มีอยู่)</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="clearCurriculumForm()">ล้างฟอร์ม</button>
+              <button type="button" class="btn btn-sm btn-green" onclick="exportCurriculumCSV()"><i data-lucide="download"></i> ส่งออก Excel (CSV)</button>
+              <label class="btn btn-sm btn-blue" style="cursor:pointer; margin:0;"><i data-lucide="upload"></i> นำเข้า CSV
+                <input type="file" accept=".csv,text/csv" style="display:none;" onchange="importCurriculumCSV(this)" />
+              </label>
+            </div>
+          </div>
+          <input type="hidden" id="curEditId" value="" />
+          <datalist id="curLevelsDatalist"></datalist>
+          <datalist id="curSubjectsDatalist"></datalist>
+          <datalist id="curTermsDatalist"></datalist>
+          <div class="form-row-3">
+            <div class="form-group" style="grid-column:span 2;"><label>ชื่อบทเรียน / หัวข้อ *</label><input id="curTopicInp" class="form-control" placeholder="เช่น ห.ร.ม. และ ค.ร.น. (โจทย์ปัญหาประยุกต์)" /></div>
+            <div class="form-group"><label>ระดับชั้น / เนื้อหาพิเศษ</label><input id="curLevelInp" list="curLevelsDatalist" class="form-control" placeholder="เช่น เตรียมสอบเข้า ม.1 / ม.2 / ม.ปลาย" /></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group"><label>ชื่อวิชา</label><input id="curSubjectInp" list="curSubjectsDatalist" class="form-control" placeholder="เช่น คณิตศาสตร์ / ฟิสิกส์ / ภาษาอังกฤษ" /></div>
+            <div class="form-group"><label>เทอม / พาร์ต / หมวด</label><input id="curTermInp" list="curTermsDatalist" class="form-control" placeholder="เช่น เทอม 1 / PART 1 / กลศาสตร์" /></div>
+            <div class="form-group"><label>ผู้สอนรับผิดชอบ</label><input id="curTeacherInp" class="form-control" placeholder="เช่น ครูพี่บอส / ครูพี่มิ้นท์" /></div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="form-group" style="flex:1; margin-bottom:0;"><label>หมายเหตุ</label><input id="curNoteInp" class="form-control" placeholder="เช่น อัปเดตข้อสอบปีล่าสุดแล้ว / รอตรวจเฉลย" /></div>
+            <button type="button" class="btn btn-blue" onclick="saveCurriculumRow()"><i data-lucide="save"></i> บันทึกลงตารางเตรียมชีท</button>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 style="color:var(--blue-deep);">ตารางติดตามการเตรียมชีทสอน &amp; ข้อสอบ (คลิกที่ป้ายสถานะเพื่อสลับ ⬜ → 🟡 → ✅)</h3>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <select id="curFilterLevel" class="form-control" style="width:auto; min-width:170px;" onchange="renderCurriculumTracker()"></select>
+            <select id="curFilterSubject" class="form-control" style="width:auto; min-width:150px;" onchange="renderCurriculumTracker()"></select>
+            <select id="curFilterTerm" class="form-control" style="width:auto; min-width:170px;" onchange="renderCurriculumTracker()"></select>
+            <select id="curFilterStatus" class="form-control" style="width:auto;" onchange="renderCurriculumTracker()">
+              <option value="all">ทุกสถานะ</option>
+              <option value="done_all">เสร็จครบทั้ง 5 ช่อง</option>
+              <option value="has_wip">กำลังจัดทำ (WIP)</option>
+              <option value="not_done">ยังไม่ครบทุกช่อง</option>
+            </select>
+            <input id="curFilterSearch" class="form-control" style="flex:1; min-width:180px;" placeholder="ค้นหาชื่อบทเรียน / ผู้สอน / หมายเหตุ..." oninput="renderCurriculumTracker()" />
+          </div>
+          <div class="table-scroll" style="max-height:560px; overflow:auto;">
+            <table class="rate-table" style="min-width:1120px;">
+              <thead>
+                <tr>
+                  <th style="width:42px; text-align:center;">#</th>
+                  <th>ชื่อบทเรียน / หัวข้อ</th>
+                  <th>ระดับชั้น / เนื้อหาพิเศษ</th>
+                  <th>ชื่อวิชา</th>
+                  <th>เทอม / พาร์ต / หมวด</th>
+                  <th style="text-align:center;">ชีทสอนหลัก</th>
+                  <th style="text-align:center;">Pre-test</th>
+                  <th style="text-align:center;">Post-test</th>
+                  <th style="text-align:center;">สอบเก็บคะแนน</th>
+                  <th style="text-align:center;">ชีทการบ้าน</th>
+                  <th>ผู้สอน</th>
+                  <th>หมายเหตุ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="curTrackerTbody"></tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- SUB-TAB 2: PRINTED SHEET STOCK (EXISTING) -->
+      <div id="execSheetsSub_stock" class="exec-sheets-sub" style="display:none;">
       <div class="card" style="margin-bottom:16px;"><div class="card-body">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
@@ -217,6 +306,85 @@
       <div class="card"><div class="card-body">
         <h4 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="history" style="vertical-align:-3px; color:var(--orange);"></i> ประวัติการรับเข้า / เบิกขายชีทเรียนย้อนหลัง</h4>
         <div id="sheetHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div></div>
+      </div>
+    </div>
+
+    <!-- NEW: EXECUTIVE EXAM BANK MANAGER + QUESTION IMAGES + AI PDF/BULK EXTRACTOR -->
+    <div id="exec_exambank" class="exec-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:16px; border:1.5px solid #93c5fd; background:linear-gradient(135deg,#eff6ff,#ffffff);"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <span class="badge b-blue"><i data-lucide="sparkles"></i> ผู้บริหารจัดการคลังข้อสอบออนไลน์ + AI สกัดจาก PDF</span>
+            <h3 style="color:var(--blue-deep); margin-top:4px;">เลือกชุดข้อสอบที่ต้องการเพิ่ม/แก้ไข หรือสร้างชุดใหม่เชื่อมกับหนังสือ</h3>
+          </div>
+          <div id="execExamActiveMeta" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>เลือกชุดข้อสอบที่กำลังจัดการ</label>
+            <select id="execExamSetSelect" class="form-control" onchange="renderExecExamBank()"></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>สร้างชุดข้อสอบใหม่ + เชื่อมกับหนังสือ</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input id="execNewExamTitle" class="form-control" style="flex:1; min-width:160px;" placeholder="ชื่อชุดข้อสอบใหม่ เช่น คลังข้อสอบฟิสิกส์ ม.4" />
+              <select id="execNewExamBookId" class="form-control" style="width:auto; max-width:190px;"></select>
+              <button type="button" class="btn btn-blue btn-sm" onclick="execCreateExamSet()">+ สร้างชุด</button>
+            </div>
+          </div>
+        </div>
+      </div></div>
+
+      <!-- AI PDF & BULK IMPORTER -->
+      <div class="card" style="margin-bottom:16px; border:1.5px solid #fcd34d;"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3 style="color:var(--blue-deep);"><i data-lucide="brain-circuit" style="vertical-align:-3px; color:var(--orange);"></i> AI ดึงข้อสอบจากไฟล์ PDF / นำเข้าทีละหลายข้อพร้อมกัน</h3>
+            <p style="font-size:0.79rem; color:var(--gray-muted);">อัปโหลดไฟล์ <strong>PDF ข้อสอบ</strong> เพื่อให้ระบบอ่านและแยกเป็นข้อ ก/ข/ค/ง พร้อมเฉลยอัตโนมัติ หรือวางข้อความหลายข้อพร้อมกัน แล้วแนบรูปประกอบรายข้อได้เลย</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn btn-orange btn-sm" style="cursor:pointer; margin:0;"><i data-lucide="file-up"></i> อัปโหลดไฟล์ PDF ข้อสอบ (AI สกัดอัตโนมัติ)
+              <input type="file" accept="application/pdf,.pdf" style="display:none;" onchange="execAiExtractFromPdf(this)" />
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="execLoadSampleBulkText()">ลองใส่ตัวอย่างข้อสอบ 2 ข้อ</button>
+          </div>
+        </div>
+        <div id="execPdfExtractStatus" style="margin-bottom:8px;"></div>
+        <div class="form-group">
+          <label>ข้อความข้อสอบที่อ่านได้จาก PDF (หรือวางข้อความหลายข้อที่คัดลอกมาจาก Word/PDF ได้เลย)</label>
+          <textarea id="execBulkExamText" class="form-control" rows="6" placeholder="1. โจทย์ข้อที่ 1...&#10;ก. ตัวเลือก ก&#10;ข. ตัวเลือก ข&#10;ค. ตัวเลือก ค&#10;ง. ตัวเลือก ง&#10;เฉลย: ค&#10;คำอธิบาย: อธิบายวิธีคิด..."></textarea>
+        </div>
+        <button type="button" class="btn btn-blue" onclick="execParseBulkExamText()"><i data-lucide="wand-2"></i> AI แยกเป็นข้อสอบ ก/ข/ค/ง อัตโนมัติ</button>
+        <div id="execAiDraftContainer"></div>
+      </div></div>
+
+      <!-- SINGLE QUESTION ADD WITH IMAGE -->
+      <div class="card" style="margin-bottom:16px;"><div class="card-body">
+        <h3 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="image-plus" style="vertical-align:-3px; color:var(--green);"></i> เพิ่มข้อสอบทีละข้อ (พร้อมอัปโหลดรูปภาพประกอบโจทย์)</h3>
+        <div class="form-row">
+          <div class="form-group"><label>โจทย์คำถาม *</label><textarea id="exqStem" class="form-control" rows="2" placeholder="พิมพ์โจทย์คำถาม..."></textarea></div>
+          <div class="form-group"><label>รูปภาพประกอบโจทย์ (รูปเรขาคณิต / วงจรไฟฟ้า / กราฟ — ไม่บังคับ)</label><input type="file" id="exqImgFile" accept="image/*" class="form-control" /><div style="font-size:0.73rem; color:var(--gray-muted); margin-top:4px;">รองรับ PNG, JPG, WEBP — จะแสดงเหนือตัวเลือกในห้องสอบนักเรียนทันที</div></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>ตัวเลือก ก *</label><input id="exqOpt0" class="form-control" placeholder="ก. ..." /></div>
+          <div class="form-group"><label>ตัวเลือก ข *</label><input id="exqOpt1" class="form-control" placeholder="ข. ..." /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>ตัวเลือก ค *</label><input id="exqOpt2" class="form-control" placeholder="ค. ..." /></div>
+          <div class="form-group"><label>ตัวเลือก ง *</label><input id="exqOpt3" class="form-control" placeholder="ง. ..." /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>ข้อที่ถูกต้อง (เฉลย)</label><select id="exqAns" class="form-control"><option value="0">ก.</option><option value="1">ข.</option><option value="2">ค.</option><option value="3">ง.</option></select></div>
+          <div class="form-group"><label>คำอธิบายเฉลยละเอียด</label><input id="exqExp" class="form-control" placeholder="อธิบายวิธีคิดและที่มาของคำตอบ..." /></div>
+        </div>
+        <button type="button" class="btn btn-green" onclick="execAddSingleQuestion()"><i data-lucide="plus-circle"></i> เพิ่มข้อสอบข้อนี้ลงคลัง</button>
+      </div></div>
+
+      <!-- EXISTING QUESTIONS LIST (WITH ATTACH/REPLACE IMAGE PER QUESTION!) -->
+      <div class="card"><div class="card-body">
+        <h3 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="list-checks" style="vertical-align:-3px;"></i> ข้อสอบทั้งหมดในชุดนี้ (สามารถแนบ/เปลี่ยนรูปภาพประกอบได้ทุกข้อ)</h3>
+        <div id="execExamQuestionList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div></div>
     </div>
 

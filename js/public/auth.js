@@ -153,34 +153,39 @@ function generateOnsiteAppPDF(stuId) {
   openOnsiteApplicationDoc({ full: s.full, nick: s.nick, grade: s.grade, school: s.school, parent: s.parent, allergy: s.allergy || 'ไม่มี', examCode: s.examCode || '-', course: rm ? rm.label : 'คอร์สเรียนสด On-site', photo: s.photo || '', sigImg: '' });
 }
 function openOnsiteApplicationDoc(d) {
-  docPrintModalTitle.textContent = 'Template ใบสมัครเรียน On-site & สัญญา PDPA (พร้อมพิมพ์ PDF)';
+  docPrintModalTitle.textContent = 'หนังสือสัญญาและใบสมัครเข้าร่วมกลุ่มติวสด On-site (ไม่เกิน 7 คน) พร้อมพิมพ์ PDF';
   docPrintBody.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #39345c; padding-bottom:12px; margin-bottom:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #39345c; padding-bottom:12px; margin-bottom:12px;">
       <div>
-        <div style="font-size:1.25rem; font-weight:700; color:#39345c;">เรียนชิว ติวเพลิน</div>
-        <div style="font-size:0.78rem; color:#666666;">${contactInfo.address} • โทร ${contactInfo.phone} • ติดต่อ LINE OA</div>
+        <div style="font-size:1.25rem; font-weight:800; color:#39345c;">เรียนชิว ติวเพลิน</div>
+        <div style="font-size:0.78rem; color:#4b5563;">${contactInfo.address} • โทร ${contactInfo.phone} • LINE OA: https://lin.ee/ntKWxmm</div>
+        <div style="font-size:0.75rem; font-weight:700; color:#d03113; margin-top:3px;">รูปแบบกลุ่มติวขนาดเล็ก รับจำนวนไม่เกิน 7 คนต่อรอบเท่านั้น</div>
       </div>
       <div style="display:flex; gap:12px; align-items:center;">
-        <div style="text-align:right;"><div style="font-weight:700; color:#d77e00; font-size:0.95rem;">ใบสมัครเรียนสด (On-site)</div><div style="font-size:0.75rem; color:#666666;">วันที่พิมพ์: ${fmtThaiYMD(nowStamp().slice(0, 10))}</div></div>
+        <div style="text-align:right;"><div style="font-weight:800; color:#d77e00; font-size:0.95rem;">ใบสมัครและสัญญาเข้าร่วมกลุ่มติวสด</div><div style="font-size:0.74rem; color:#666666;">วันที่ทำสัญญา: ${fmtThaiYMD(nowStamp().slice(0, 10))}</div></div>
         ${d.photo ? `<img src="${d.photo}" style="width:68px; height:84px; object-fit:cover; border:1px solid #94a3b8; border-radius:6px;"/>` : `<div style="width:68px; height:84px; border:1px dashed #94a3b8; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:0.68rem; color:#64748b; text-align:center;">รูปถ่าย<br/>นักเรียน</div>`}
       </div>
     </div>
     <table class="doc-print-table">
-      <tr><th style="width:24%;">ชื่อ-สกุล นักเรียน</th><td style="width:26%;">${escHtml(d.full)}</td><th style="width:22%;">ชื่อเล่น / ระดับชั้น</th><td>${escHtml(d.nick)} (${escHtml(d.grade)})</td></tr>
-      <tr><th>โรงเรียน / จังหวัด</th><td>${escHtml(d.school)}</td><th>อาหาร / ยาที่แพ้</th><td>${escHtml(d.allergy)}</td></tr>
-      <tr><th>ผู้ปกครอง &amp; เบอร์โทร</th><td>${escHtml(d.parent)}</td><th>คอร์ส / รหัสสอบ OMR</th><td><strong>${escHtml(d.course)}</strong> • รหัสสอบ: <strong style="color:#d03113;">${escHtml(d.examCode || "-")}</strong></td></tr>
+      <tr><th style="width:23%;">ชื่อ-สกุล นักเรียน</th><td style="width:27%;">${escHtml(d.full)}</td><th style="width:21%;">ชื่อเล่น / ระดับชั้น</th><td>${escHtml(d.nick)} (${escHtml(d.grade)})</td></tr>
+      <tr><th>โรงเรียน / จังหวัด</th><td>${escHtml(d.school)}</td><th>โรคประจำตัว / แพ้ยา-อาหาร</th><td><strong style="color:#b91c1c;">${escHtml(d.allergy)}</strong></td></tr>
+      <tr><th>ผู้ปกครอง &amp; เบอร์ฉุกเฉิน</th><td>${escHtml(d.parent)}</td><th>กลุ่มเรียน / รหัสสอบ OMR</th><td><strong>${escHtml(d.course)}</strong> • รหัสสอบ: <strong style="color:#d03113;">${escHtml(d.examCode || "-")}</strong></td></tr>
     </table>
-    <div style="border:1px solid #cbd5e1; border-radius:8px; padding:11px; margin:12px 0; background:#fff8f1; font-size:0.79rem;">
-      <strong style="color:#39345c;">ข้อตกลงการเรียน เงื่อนไขขาด/ลา และนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)</strong>
-      <ol style="padding-left:18px; margin-top:6px;">
-        <li><strong>กรณีนักเรียนขาดหรือลาเรียน:</strong> คิดค่าเรียนเต็มรอบเดือน และเปิดสิทธิ์เรียนชดเชยออนไลน์ฟรี 14 วัน</li>
-        <li><strong>กรณีติวเตอร์ขาดหรือลาสอน:</strong> คืนเงินรายบิล หรือหักเป็นส่วนลดค่าเรียนในเดือนถัดไป</li>
-        <li><strong>นโยบาย PDPA &amp; ภาพเพื่อการตลาด:</strong> ท่านสามารถแจ้งขอลบข้อมูลส่วนบุคคลได้หลังคอร์สหมดอายุและไม่ได้เรียนต่อ หรือแจ้งงดเผยแพร่ภาพเพื่อการตลาดได้ที่โทร <strong>${contactInfo.phone}</strong> หรือช่องทาง <strong>LINE OA</strong></li>
+    <div style="border:1.5px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin:12px 0; background:#fffaf4; font-size:0.76rem; line-height:1.62; color:#1f2937;">
+      <div style="font-weight:800; color:#39345c; font-size:0.84rem; margin-bottom:6px;">ข้อตกลงและเงื่อนไขสัญญาเข้าร่วมกลุ่มติวสด (On-site) และนโยบาย PDPA</div>
+      <ol style="padding-left:18px; margin:0;">
+        <li style="margin-bottom:4px;"><strong>ลักษณะการเรียนการสอนและจำกัดจำนวนผู้เรียน:</strong> เรียนชิว ติวเพลิน จัดการติวเสริมความรู้ในรูปแบบ<strong>กลุ่มย่อยไม่เกิน 7 คนต่อรอบเท่านั้น</strong> เพื่อให้ดูแลนักเรียนได้ทั่วถึงและสอดคล้องตามเกณฑ์ที่กฎหมายกำหนด</li>
+        <li style="margin-bottom:4px;"><strong>ขอบเขตความรับผิดชอบและมาตรการกรณีเหตุฉุกเฉิน:</strong> ผู้สอนและทีมงานมีหน้าที่รับผิดชอบเฉพาะด้านการเรียนการสอนและความเรียบร้อยภายในสถานที่เรียนเฉพาะช่วงเวลาเรียนตามตารางเท่านั้น การรับ–ส่งและการเดินทางไป–กลับอยู่นอกเหนือขอบเขตความรับผิดชอบและอยู่ในความดูแลของผู้ปกครอง <strong>ทั้งนี้ หากเกิดอุบัติเหตุ อาการเจ็บป่วย หรือเหตุฉุกเฉินขึ้นกับนักเรียนในระหว่างเวลาเรียน ผู้สอนและทีมงานจะดำเนินการปฐมพยาบาลเบื้องต้นและเร่งประสานงานนำส่งโรงพยาบาลที่ใกล้ที่สุดอย่างสุดความสามารถ พร้อมแจ้งให้ผู้ปกครองทราบทันทีตามสมควรแก่เหตุและบทบัญญัติแห่งกฎหมาย</strong> โดยค่ารักษาพยาบาลเป็นไปตามสิทธิ์ประกันหรือความรับผิดชอบของผู้ปกครอง</li>
+        <li style="margin-bottom:4px;"><strong>เงื่อนไขค่าบริการ การขาด/ลา และสิทธิ์ชดเชย:</strong> กรณี<strong>นักเรียน</strong>ขาดหรือลาเรียนด้วยเหตุส่วนตัว จะคิดค่าบริการเต็มรอบเดือนโดยไม่มีการคืนเงิน แต่จะเปิดสิทธิ์ดูคลิปทบทวนชดเชยออนไลน์ฟรี 14 วัน • กรณี<strong>ผู้สอน</strong>จำเป็นต้องลาสอน จะดำเนินการคืนเงินตามสัดส่วนรายคาบ หรือหักเป็นส่วนลดค่าบริการในเดือนถัดไปให้ครบถ้วน</li>
+        <li style="margin-bottom:4px;"><strong>ระเบียบวินัยและทรัพย์สิน:</strong> นักเรียนตกลงปฏิบัติตามกฎระเบียบ ไม่รบกวนสมาธิเพื่อนร่วมกลุ่ม และดูแลรักษาอุปกรณ์การเรียน หากนักเรียนก่อให้เกิดความเสียหายต่ออุปกรณ์หรือทรัพย์สินโดยเจตนาหรือประมาทเลินเล่ออย่างร้ายแรง ผู้ปกครองยินยอมรับผิดชอบชดใช้ตามมูลค่าจริง</li>
+        <li><strong>การคุ้มครองข้อมูลส่วนบุคคล (PDPA) และสิทธิ์ภาพถ่าย:</strong> ผู้ปกครองยินยอมให้จัดเก็บข้อมูลข้างต้นเพื่อใช้ในการเรียน การติดต่อฉุกเฉิน และภาพบรรยากาศเพื่อประชาสัมพันธ์ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 โดยสามารถแจ้งงดใช้ภาพการตลาด หรือแจ้งขอลบข้อมูลส่วนบุคคลได้ภายหลังสิ้นสุดการเรียนที่โทร <strong>${contactInfo.phone}</strong> หรือ <strong>LINE OA (https://lin.ee/ntKWxmm)</strong></li>
       </ol>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:24px; text-align:center; font-size:0.8rem;">
-      <div>${d.sigImg ? `<img src="${d.sigImg}" style="height:56px; max-width:220px; object-fit:contain; display:block; margin:0 auto 4px;"/>` : '<div style="height:44px;"></div>'}<div>ลงชื่อ ................................................................ ผู้ปกครอง</div><div style="margin-top:4px;">( ................................................................ )</div><div style="margin-top:4px;">วันที่ ........ / ........ / ............</div></div>
-      <div><div style="height:44px;"></div><div>ลงชื่อ ................................................................ เจ้าหน้าที่รับสมัคร</div><div style="margin-top:4px;">( เรียนชิว ติวเพลิน )</div><div style="margin-top:4px;">วันที่ ${fmtThaiYMD(nowStamp().slice(0, 10))}</div></div>
+    <div style="font-size:0.75rem; color:#374151; margin-bottom:10px;">ข้าพเจ้าได้อ่านและเข้าใจข้อความในสัญญาและข้อตกลงข้างต้นโดยละเอียดครบถ้วนทุกข้อแล้ว และเห็นว่าถูกต้องตรงตามความประสงค์ จึงลงลายมือชื่อไว้เป็นหลักฐาน</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:14px; text-align:center; font-size:0.75rem;">
+      <div>${d.sigImg ? `<img src="${d.sigImg}" style="height:48px; max-width:170px; object-fit:contain; display:block; margin:0 auto 4px;"/>` : '<div style="height:40px;"></div>'}<div>ลงชื่อ ....................................... ผู้ปกครอง</div><div style="margin-top:4px;">( ................................................. )</div><div style="margin-top:3px;">วันที่ ....... / ....... / ...........</div></div>
+      <div><div style="height:40px;"></div><div>ลงชื่อ ....................................... นักเรียน</div><div style="margin-top:4px;">( ${escHtml(d.full)} )</div><div style="margin-top:3px;">วันที่ ....... / ....... / ...........</div></div>
+      <div><div style="height:40px;"></div><div>ลงชื่อ ....................................... ผู้รับสมัคร</div><div style="margin-top:4px;">( ตัวแทน เรียนชิว ติวเพลิน )</div><div style="margin-top:3px;">วันที่ ${fmtThaiYMD(nowStamp().slice(0, 10))}</div></div>
     </div>`;
   docPrintModal.classList.add('open'); refreshIcons();
 }

@@ -265,6 +265,8 @@
             </div>
             <button class="btn btn-sm btn-outline" onclick="switchExamSubTab('library', document.getElementById('examSubBtn_library'))"><i data-lucide="arrow-left"></i> กลับคลังหนังสือ</button>
           </div>
+          <!-- PROMINENT ACTIVE BOOK & EXAM SET BANNER (CLEARLY SHOWS WHICH BOOK YOU ARE TESTING!) -->
+          <div id="examActiveBookBanner" style="margin-bottom:12px;"></div>
           <div class="form-row" style="margin-bottom:10px;">
             <div class="form-group" style="margin-bottom:0;"><label>เลือกชุดข้อสอบ</label><select id="examSetSelect" class="form-control" onchange="loadExamSet()"></select></div>
             <div class="form-group" style="margin-bottom:0;"><label>รูปแบบการสอบ</label><select id="examTypeSelect" class="form-control" onchange="loadExamSet()"><option value="Pre-test">Pre-test (ทดสอบก่อนเรียน)</option><option value="Post-test">Post-test (ทดสอบหลังเรียน)</option><option value="จับเวลาสอบจริง">จับเวลาสอบจำลอง</option></select></div>

@@ -188,7 +188,7 @@ function sellSheetToStudent(id) {
 
 function renderExecPortal() {
   renderExecChannelSummaryAndCharts(); calcWaterfall(); calcDualTax(); renderTaxTagsTab();
-  renderSheetsTable(); renderExecPayroll(); renderLedgerTable(); renderParentFeedbackLists();
+  renderSheetsTable(); if (typeof renderCurriculumTracker === 'function') renderCurriculumTracker(); if (typeof renderExecExamBank === 'function') renderExecExamBank(); renderExecPayroll(); renderLedgerTable(); renderParentFeedbackLists();
   renderAuditLogs(); renderGoogleCalendar('execGcalContainer', false); refreshIcons();
 }
 function calcWaterfall() {
