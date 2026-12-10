@@ -8,13 +8,13 @@
   Cache-Control: public, max-age=2592000, immutable
 
 /css/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: no-cache, must-revalidate
 
 /js/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: no-cache, must-revalidate
 
 /views/*
-  Cache-Control: public, max-age=600
+  Cache-Control: no-cache, must-revalidate
 
 /api/*
   Cache-Control: no-store

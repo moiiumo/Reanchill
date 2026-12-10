@@ -580,6 +580,24 @@ function importCurriculumCSV(fileInput) {
 // -------------------- 2. EXECUTIVE EXAM BANK MANAGER + QUESTION IMAGES + AI PDF/BULK EXTRACTOR --------------------
 let execAiDraftQuestions = [];
 
+function switchExecExamSubTab(sub, btn) {
+  document.querySelectorAll('.exec-exambank-sub').forEach((e) => (e.style.display = 'none'));
+  const target = document.getElementById('exBankSub_' + sub);
+  if (target) target.style.display = 'block';
+  document.querySelectorAll('#exec_exambank .subtab-btn').forEach((b) => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderExecExamBank();
+}
+
+function selectExecExamSetCard(setId, goToSub) {
+  const sel = document.getElementById('execExamSetSelect');
+  if (sel) sel.value = setId;
+  renderExecExamBank();
+  if (goToSub) {
+    switchExecExamSubTab(goToSub, document.getElementById('exBankBtn_' + goToSub));
+  }
+}
+
 function renderExecExamBank() {
   if (!document.getElementById('execExamSetSelect') || typeof examSets === 'undefined') return;
   const sel = document.getElementById('execExamSetSelect');
@@ -593,15 +611,64 @@ function renderExecExamBank() {
   }
 
   const activeSet = examSets.find((s) => s.id === sel.value) || examSets[0];
+  const findBook = (bookId) => (typeof shopBooks !== 'undefined' ? shopBooks : []).find((b) => b.id === bookId);
+  const activeBook = activeSet ? findBook(activeSet.bookId) : null;
+  const coverEl = document.getElementById('execExamActiveCover');
+  if (coverEl && activeSet) {
+    coverEl.src = (activeBook && activeBook.img) || makeCover(activeSet.title.slice(0, 12), 'คลังข้อสอบ', '#39345c', '#d77e00');
+  }
+
   const metaBox = document.getElementById('execExamActiveMeta');
   if (metaBox && activeSet) {
     const imgCnt = activeSet.questions.filter((q) => q.img).length;
-    metaBox.innerHTML = `<span class="badge b-blue">${activeSet.questions.length} ข้อในชุดนี้</span> <span class="badge b-orange">มีรูปภาพประกอบ ${imgCnt} ข้อ</span> <span class="badge b-green">ซิงค์ห้องสอบนักเรียนทันที</span>`;
+    metaBox.innerHTML = `<span class="badge b-blue">${activeSet.questions.length} ข้อ</span> <span class="badge b-orange">มีรูปภาพ ${imgCnt} ข้อ</span> <span class="badge b-green">ซิงค์ห้องสอบนักเรียนทันที</span>`;
   }
 
+  // Sub-tab 1: Clean Visual Cards of All Exam Sets
+  const setsGrid = document.getElementById('execExamSetsGrid');
+  if (setsGrid) {
+    setsGrid.innerHTML = examSets.map((s) => {
+      const bk = findBook(s.bookId);
+      const imgCnt = s.questions.filter((q) => q.img).length;
+      const isCur = activeSet && s.id === activeSet.id;
+      return `<div class="card" style="border:${isCur ? '2px solid var(--blue)' : '1px solid #e2e8f0'}; background:${isCur ? '#f8fbff' : '#fff'};">
+        <div class="card-body">
+          <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:10px;">
+            <img src="${(bk && bk.img) || makeCover(s.title.slice(0, 12), 'ข้อสอบ', '#39345c', '#d77e00')}" style="width:54px; height:68px; object-fit:cover; border-radius:8px; border:1px solid #e2e8f0; flex-shrink:0;" />
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:4px;">
+                ${isCur ? '<span class="badge b-blue">กำลังเลือกอยู่</span>' : ''}
+                <span class="badge b-green">${s.questions.length} ข้อ</span>
+                ${imgCnt ? `<span class="badge b-orange">รูป ${imgCnt} ข้อ</span>` : ''}
+              </div>
+              <strong style="font-size:0.86rem; color:var(--blue-deep); display:block; line-height:1.35;">${escHtml(s.title)}</strong>
+              <div style="font-size:0.72rem; color:var(--gray-muted); margin-top:2px;">หนังสือ: ${escHtml(bk ? bk.name : '-')}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="selectExecExamSetCard('${s.id}','list')"><i data-lucide="list-checks"></i> จัดการข้อสอบ</button>
+            <button type="button" class="btn btn-sm btn-orange" onclick="selectExecExamSetCard('${s.id}','ai')"><i data-lucide="file-up"></i> นำเข้า PDF</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Sub-tab 2: Filtered Question List
   const listBox = document.getElementById('execExamQuestionList');
   if (listBox && activeSet) {
-    listBox.innerHTML = activeSet.questions.map((q, qi) => `
+    const imgF = document.getElementById('execExamListImgFilter')?.value || 'all';
+    const qSearch = (document.getElementById('execExamListSearch')?.value || '').trim().toLowerCase();
+    const indexed = activeSet.questions
+      .map((q, qi) => ({ q, qi }))
+      .filter(({ q }) => {
+        if (imgF === 'with_img' && !q.img) return false;
+        if (imgF === 'no_img' && q.img) return false;
+        if (qSearch && !`${q.q} ${(q.opts || []).join(' ')} ${q.exp || ''}`.toLowerCase().includes(qSearch)) return false;
+        return true;
+      });
+    listBox.innerHTML = indexed.length
+      ? indexed.map(({ q, qi }) => `
       <div style="border:1px solid #e6e7ef; border-radius:12px; padding:12px; background:#fff;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
           <strong style="color:var(--blue-deep); font-size:0.86rem;">ข้อ ${qi + 1}. ${escHtml(q.q)}</strong>
@@ -619,7 +686,8 @@ function renderExecExamBank() {
           ${q.opts.map((o, oi) => `<div style="padding:5px 8px; border-radius:8px; border:1px solid ${oi === q.ans ? '#6ee7b7' : '#e5e7eb'}; background:${oi === q.ans ? '#ecfdf5' : '#f9fafb'}; font-weight:${oi === q.ans ? '700' : '400'}; color:${oi === q.ans ? '#065f46' : '#374151'};">${escHtml(o)} ${oi === q.ans ? '✓' : ''}</div>`).join('')}
         </div>
         <div style="font-size:0.75rem; color:var(--gray-muted);"><strong>เฉลยละเอียด:</strong> ${escHtml(q.exp || '-')}</div>
-      </div>`).join('');
+      </div>`).join('')
+      : '<div style="text-align:center; padding:22px; color:var(--gray-muted);">ไม่พบข้อสอบตามตัวกรองที่เลือก</div>';
   }
   renderExecAiDraftList();
   refreshIcons();

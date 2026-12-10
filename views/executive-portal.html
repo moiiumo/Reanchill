@@ -330,82 +330,128 @@
       </div>
     </div>
 
-    <!-- NEW: EXECUTIVE EXAM BANK MANAGER + QUESTION IMAGES + AI PDF/BULK EXTRACTOR -->
+    <!-- REDESIGNED: EXECUTIVE EXAM BANK MANAGER (4 CLEAN SEPARATED SUB-TABS!) -->
     <div id="exec_exambank" class="exec-view fade-in" style="display:none;">
-      <div class="card" style="margin-bottom:16px; border:1.5px solid #93c5fd; background:linear-gradient(135deg,#eff6ff,#ffffff);"><div class="card-body">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <div>
-            <span class="badge b-blue"><i data-lucide="sparkles"></i> ผู้บริหารจัดการคลังข้อสอบออนไลน์ + AI สกัดจาก PDF</span>
-            <h3 style="color:var(--blue-deep); margin-top:4px;">เลือกชุดข้อสอบที่ต้องการเพิ่ม/แก้ไข หรือสร้างชุดใหม่เชื่อมกับหนังสือ</h3>
-          </div>
-          <div id="execExamActiveMeta" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group" style="margin-bottom:0;">
-            <label>เลือกชุดข้อสอบที่กำลังจัดการ</label>
-            <select id="execExamSetSelect" class="form-control" onchange="renderExecExamBank()"></select>
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label>สร้างชุดข้อสอบใหม่ + เชื่อมกับหนังสือ</label>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <input id="execNewExamTitle" class="form-control" style="flex:1; min-width:160px;" placeholder="ชื่อชุดข้อสอบใหม่ เช่น คลังข้อสอบฟิสิกส์ ม.4" />
-              <select id="execNewExamBookId" class="form-control" style="width:auto; max-width:190px;"></select>
-              <button type="button" class="btn btn-blue btn-sm" onclick="execCreateExamSet()">+ สร้างชุด</button>
+      <!-- Compact Active Exam Set Header -->
+      <div class="card" style="margin-bottom:14px; border:1.5px solid #93c5fd; background:linear-gradient(135deg,#eff6ff,#ffffff);"><div class="card-body" style="padding:14px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="execExamActiveCover" src="" alt="ปกหนังสือ" style="width:52px; height:66px; object-fit:cover; border-radius:8px; border:2px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,0.14); flex-shrink:0;" />
+            <div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+                <span class="badge b-blue">ชุดข้อสอบที่กำลังจัดการ</span>
+                <div id="execExamActiveMeta" style="display:inline-flex; gap:5px; flex-wrap:wrap;"></div>
+              </div>
+              <select id="execExamSetSelect" class="form-control" style="font-weight:700; color:var(--blue-deep); min-width:260px; max-width:440px;" onchange="renderExecExamBank()"></select>
             </div>
           </div>
-        </div>
-      </div></div>
-
-      <!-- AI PDF & BULK IMPORTER -->
-      <div class="card" style="margin-bottom:16px; border:1.5px solid #fcd34d;"><div class="card-body">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div>
-            <h3 style="color:var(--blue-deep);"><i data-lucide="brain-circuit" style="vertical-align:-3px; color:var(--orange);"></i> AI ดึงข้อสอบจากไฟล์ PDF / นำเข้าทีละหลายข้อพร้อมกัน</h3>
-            <p style="font-size:0.79rem; color:var(--gray-muted);">อัปโหลดไฟล์ <strong>PDF ข้อสอบ</strong> เพื่อให้ระบบอ่านและแยกเป็นข้อ ก/ข/ค/ง พร้อมเฉลยอัตโนมัติ หรือวางข้อความหลายข้อพร้อมกัน แล้วแนบรูปประกอบรายข้อได้เลย</p>
-          </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <label class="btn btn-orange btn-sm" style="cursor:pointer; margin:0;"><i data-lucide="file-up"></i> อัปโหลดไฟล์ PDF ข้อสอบ (AI สกัดอัตโนมัติ)
-              <input type="file" accept="application/pdf,.pdf" style="display:none;" onchange="execAiExtractFromPdf(this)" />
-            </label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="execLoadSampleBulkText()">ลองใส่ตัวอย่างข้อสอบ 2 ข้อ</button>
+            <button type="button" class="btn btn-sm btn-orange" onclick="switchExecExamSubTab('ai', document.getElementById('exBankBtn_ai'))"><i data-lucide="file-up"></i> นำเข้าจาก PDF</button>
+            <button type="button" class="btn btn-sm btn-green" onclick="switchExecExamSubTab('single', document.getElementById('exBankBtn_single'))"><i data-lucide="plus"></i> เพิ่มทีละข้อ</button>
           </div>
         </div>
-        <div id="execPdfExtractStatus" style="margin-bottom:8px;"></div>
-        <div class="form-group">
-          <label>ข้อความข้อสอบที่อ่านได้จาก PDF (หรือวางข้อความหลายข้อที่คัดลอกมาจาก Word/PDF ได้เลย)</label>
-          <textarea id="execBulkExamText" class="form-control" rows="6" placeholder="1. โจทย์ข้อที่ 1...&#10;ก. ตัวเลือก ก&#10;ข. ตัวเลือก ข&#10;ค. ตัวเลือก ค&#10;ง. ตัวเลือก ง&#10;เฉลย: ค&#10;คำอธิบาย: อธิบายวิธีคิด..."></textarea>
-        </div>
-        <button type="button" class="btn btn-blue" onclick="execParseBulkExamText()"><i data-lucide="wand-2"></i> AI แยกเป็นข้อสอบ ก/ข/ค/ง อัตโนมัติ</button>
-        <div id="execAiDraftContainer"></div>
       </div></div>
 
-      <!-- SINGLE QUESTION ADD WITH IMAGE -->
-      <div class="card" style="margin-bottom:16px;"><div class="card-body">
-        <h3 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="image-plus" style="vertical-align:-3px; color:var(--green);"></i> เพิ่มข้อสอบทีละข้อ (พร้อมอัปโหลดรูปภาพประกอบโจทย์)</h3>
-        <div class="form-row">
-          <div class="form-group"><label>โจทย์คำถาม *</label><textarea id="exqStem" class="form-control" rows="2" placeholder="พิมพ์โจทย์คำถาม..."></textarea></div>
-          <div class="form-group"><label>รูปภาพประกอบโจทย์ (รูปเรขาคณิต / วงจรไฟฟ้า / กราฟ — ไม่บังคับ)</label><input type="file" id="exqImgFile" accept="image/*" class="form-control" /><div style="font-size:0.73rem; color:var(--gray-muted); margin-top:4px;">รองรับ PNG, JPG, WEBP — จะแสดงเหนือตัวเลือกในห้องสอบนักเรียนทันที</div></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>ตัวเลือก ก *</label><input id="exqOpt0" class="form-control" placeholder="ก. ..." /></div>
-          <div class="form-group"><label>ตัวเลือก ข *</label><input id="exqOpt1" class="form-control" placeholder="ข. ..." /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>ตัวเลือก ค *</label><input id="exqOpt2" class="form-control" placeholder="ค. ..." /></div>
-          <div class="form-group"><label>ตัวเลือก ง *</label><input id="exqOpt3" class="form-control" placeholder="ง. ..." /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>ข้อที่ถูกต้อง (เฉลย)</label><select id="exqAns" class="form-control"><option value="0">ก.</option><option value="1">ข.</option><option value="2">ค.</option><option value="3">ง.</option></select></div>
-          <div class="form-group"><label>คำอธิบายเฉลยละเอียด</label><input id="exqExp" class="form-control" placeholder="อธิบายวิธีคิดและที่มาของคำตอบ..." /></div>
-        </div>
-        <button type="button" class="btn btn-green" onclick="execAddSingleQuestion()"><i data-lucide="plus-circle"></i> เพิ่มข้อสอบข้อนี้ลงคลัง</button>
-      </div></div>
+      <!-- 4 CLEAR SEPARATED SUB-TABS -->
+      <div class="subtabs" style="margin-bottom:14px;">
+        <button class="subtab-btn active" id="exBankBtn_sets" onclick="switchExecExamSubTab('sets', this)"><i data-lucide="library"></i> 1. ชุดข้อสอบทั้งหมด (เลือก/สร้างชุด)</button>
+        <button class="subtab-btn" id="exBankBtn_list" onclick="switchExecExamSubTab('list', this)"><i data-lucide="list-checks"></i> 2. ข้อสอบในชุดนี้ &amp; แนบรูป</button>
+        <button class="subtab-btn" id="exBankBtn_ai" onclick="switchExecExamSubTab('ai', this)"><i data-lucide="brain-circuit"></i> 3. นำเข้าหลายข้อ / AI ดึงจาก PDF</button>
+        <button class="subtab-btn" id="exBankBtn_single" onclick="switchExecExamSubTab('single', this)"><i data-lucide="image-plus"></i> 4. เพิ่มข้อสอบทีละข้อ</button>
+      </div>
 
-      <!-- EXISTING QUESTIONS LIST (WITH ATTACH/REPLACE IMAGE PER QUESTION!) -->
-      <div class="card"><div class="card-body">
-        <h3 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="list-checks" style="vertical-align:-3px;"></i> ข้อสอบทั้งหมดในชุดนี้ (สามารถแนบ/เปลี่ยนรูปภาพประกอบได้ทุกข้อ)</h3>
-        <div id="execExamQuestionList" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div></div>
+      <!-- SUB-TAB 1: ALL EXAM SETS + CREATE NEW SET -->
+      <div id="exBankSub_sets" class="exec-exambank-sub">
+        <div id="execExamSetsGrid" class="grid-3" style="margin-bottom:16px;"></div>
+        <div class="card" style="border:1.5px solid #c7d2fe;"><div class="card-body">
+          <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="plus-circle" style="vertical-align:-3px; color:var(--blue);"></i> สร้างชุดข้อสอบใหม่ &amp; ผูกกับหนังสือ</h4>
+          <div class="form-row-3">
+            <div class="form-group" style="margin-bottom:0; grid-column:span 2;"><label>ชื่อชุดข้อสอบใหม่</label><input id="execNewExamTitle" class="form-control" placeholder="เช่น คลังข้อสอบฟิสิกส์ ม.4 บทที่ 1–3 (20 ข้อ)" /></div>
+            <div class="form-group" style="margin-bottom:0;"><label>ผูกกับหนังสือเล่มไหน</label><select id="execNewExamBookId" class="form-control"></select></div>
+          </div>
+          <button type="button" class="btn btn-blue" style="margin-top:12px;" onclick="execCreateExamSet()"><i data-lucide="folder-plus"></i> สร้างชุดข้อสอบใหม่</button>
+        </div></div>
+      </div>
+
+      <!-- SUB-TAB 2: VIEW / FILTER / ATTACH IMAGES TO QUESTIONS IN ACTIVE SET -->
+      <div id="exBankSub_list" class="exec-exambank-sub" style="display:none;">
+        <div class="card"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <h4 style="color:var(--blue-deep);"><i data-lucide="list-checks" style="vertical-align:-3px; color:var(--blue);"></i> รายการข้อสอบในชุดที่เลือก (กดแนบ/เปลี่ยนรูปประกอบได้รายข้อ)</h4>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="execExamListImgFilter" class="form-control" style="width:auto;" onchange="renderExecExamBank()">
+                <option value="all">แสดงทุกข้อ</option>
+                <option value="with_img">เฉพาะข้อที่มีรูปประกอบ</option>
+                <option value="no_img">เฉพาะข้อที่ยังไม่มีรูป</option>
+              </select>
+              <input id="execExamListSearch" class="form-control" style="width:200px;" placeholder="ค้นหาโจทย์..." oninput="renderExecExamBank()" />
+            </div>
+          </div>
+          <div id="execExamQuestionList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div></div>
+      </div>
+
+      <!-- SUB-TAB 3: 3-STEP AI PDF & BULK IMPORTER -->
+      <div id="exBankSub_ai" class="exec-exambank-sub" style="display:none;">
+        <div class="card" style="border:1.5px solid #fcd34d;"><div class="card-body">
+          <h3 style="color:var(--blue-deep); margin-bottom:4px;"><i data-lucide="brain-circuit" style="vertical-align:-3px; color:var(--orange);"></i> นำเข้าข้อสอบทีละหลายข้อด้วย AI (3 ขั้นตอนง่ายๆ)</h3>
+          <p style="font-size:0.79rem; color:var(--gray-muted); margin-bottom:14px;">ไม่ต้องพิมพ์ทีละข้อ — แค่ทำตาม 3 ขั้นตอนนี้ ข้อสอบทั้งหมดจะเข้าชุดที่เลือกทันที</p>
+
+          <!-- STEP 1 -->
+          <div style="border:1px solid #fde68a; background:#fffdf5; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong style="color:#92400e;">ขั้นที่ 1: อัปโหลดไฟล์ PDF ข้อสอบ (หรือวางข้อความหลายข้อ)</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <label class="btn btn-orange btn-sm" style="cursor:pointer; margin:0;"><i data-lucide="file-up"></i> เลือกไฟล์ PDF ข้อสอบ
+                  <input type="file" accept="application/pdf,.pdf" style="display:none;" onchange="execAiExtractFromPdf(this)" />
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="execLoadSampleBulkText()">ลองใส่ตัวอย่าง 2 ข้อ</button>
+              </div>
+            </div>
+            <div id="execPdfExtractStatus" style="margin-bottom:6px;"></div>
+            <textarea id="execBulkExamText" class="form-control" rows="6" placeholder="วางข้อความข้อสอบหลายข้อที่นี่ (หรือกดอัปโหลดไฟล์ PDF ด้านบน):&#10;1. โจทย์ข้อที่ 1...&#10;ก. ...&#10;ข. ...&#10;ค. ...&#10;ง. ...&#10;เฉลย: ค&#10;คำอธิบาย: ..."></textarea>
+          </div>
+
+          <!-- STEP 2 -->
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border:1px solid #dbeafe; background:#f8fbff; border-radius:12px; padding:12px 14px; margin-bottom:10px;">
+            <div>
+              <strong style="color:var(--blue-deep);">ขั้นที่ 2: ให้ AI แยกข้อสอบอัตโนมัติ &amp; แนบรูปภาพรายข้อ</strong>
+              <div style="font-size:0.76rem; color:var(--gray-muted);">ตรวจสอบโจทย์ แก้ไขเฉลย และกดปุ่มแนบรูปประกอบให้ข้อที่ต้องการได้ก่อนบันทึก</div>
+            </div>
+            <button type="button" class="btn btn-blue" onclick="execParseBulkExamText()"><i data-lucide="wand-2"></i> AI แยกข้อสอบอัตโนมัติ</button>
+          </div>
+
+          <!-- STEP 3 (Draft Review & Save All) -->
+          <div id="execAiDraftContainer"></div>
+        </div></div>
+      </div>
+
+      <!-- SUB-TAB 4: CLEAN SINGLE QUESTION FORM -->
+      <div id="exBankSub_single" class="exec-exambank-sub" style="display:none;">
+        <div class="card"><div class="card-body">
+          <h3 style="color:var(--blue-deep); margin-bottom:4px;"><i data-lucide="image-plus" style="vertical-align:-3px; color:var(--green);"></i> เพิ่มข้อสอบทีละข้อ (พร้อมรูปภาพประกอบโจทย์)</h3>
+          <p style="font-size:0.78rem; color:var(--gray-muted); margin-bottom:12px;">เหมาะสำหรับข้อที่มีรูปภาพเรขาคณิต กราฟ หรือวงจรไฟฟ้า และต้องการเพิ่มเข้าชุดที่เลือกทันที</p>
+          <div class="form-row">
+            <div class="form-group"><label>โจทย์คำถาม *</label><textarea id="exqStem" class="form-control" rows="3" placeholder="พิมพ์โจทย์คำถาม..."></textarea></div>
+            <div class="form-group"><label>รูปภาพประกอบโจทย์ (ไม่บังคับ • PNG/JPG/WEBP)</label><input type="file" id="exqImgFile" accept="image/*" class="form-control" /><div style="font-size:0.74rem; color:var(--gray-muted); margin-top:6px;">รูปจะแสดงชัดเจนเหนือตัวเลือก ก/ข/ค/ง ในห้องสอบนักเรียน และกดซูมขยายได้</div></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ตัวเลือก ก *</label><input id="exqOpt0" class="form-control" placeholder="ก. ..." /></div>
+            <div class="form-group"><label>ตัวเลือก ข *</label><input id="exqOpt1" class="form-control" placeholder="ข. ..." /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ตัวเลือก ค *</label><input id="exqOpt2" class="form-control" placeholder="ค. ..." /></div>
+            <div class="form-group"><label>ตัวเลือก ง *</label><input id="exqOpt3" class="form-control" placeholder="ง. ..." /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ข้อที่ถูกต้อง (เฉลย)</label><select id="exqAns" class="form-control"><option value="0">ก.</option><option value="1">ข.</option><option value="2">ค.</option><option value="3">ง.</option></select></div>
+            <div class="form-group"><label>คำอธิบายเฉลยละเอียด</label><input id="exqExp" class="form-control" placeholder="อธิบายวิธีคิดและที่มาของคำตอบ..." /></div>
+          </div>
+          <button type="button" class="btn btn-green" onclick="execAddSingleQuestion()"><i data-lucide="plus-circle"></i> เพิ่มข้อสอบข้อนี้ลงคลัง</button>
+        </div></div>
+      </div>
     </div>
 
     <div id="exec_payroll" class="exec-view fade-in" style="display:none;">

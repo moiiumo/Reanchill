@@ -1,4 +1,5 @@
 // ==================== APP BOOTSTRAPPER (LOADS HTML VIEW PARTIALS + INITIALIZES SYSTEM) ====================
+const APP_ASSET_VER = '20261210c';
 const VIEW_PARTIALS = [
   'views/public.html',
   'views/student-portal.html',
@@ -14,7 +15,7 @@ async function bootApp() {
     const [htmlList] = await Promise.all([
       Promise.all(
         VIEW_PARTIALS.map(async (url) => {
-          const res = await fetch(url);
+          const res = await fetch(`${url}?v=${APP_ASSET_VER}`, { cache: 'no-store' });
           if (!res.ok) throw new Error(`โหลดไฟล์ ${url} ไม่สำเร็จ (HTTP ${res.status})`);
           return res.text();
         })
