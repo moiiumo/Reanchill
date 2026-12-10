@@ -1,10 +1,21 @@
 name = "reanchill"
+main = "src/worker.js"
 compatibility_date = "2026-12-10"
-pages_build_output_dir = "."
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/code_artifact.html", "/.git/*", "/src/*", "/functions/*", "/lib/*", "/supabase/*", "/wrangler.toml", "/.dev.vars*", "/.env*", "/README.md", "/.assetsignore"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [vars]
 SUPABASE_URL = "https://djkylgbfirrrvbuioljq.supabase.co"
 SUPABASE_REST_URL = "https://djkylgbfirrrvbuioljq.supabase.co/rest/v1"
-# หมายเหตุ: ห้ามใส่ SUPABASE_ANON_KEY หรือ SUPABASE_SERVICE_ROLE_KEY ลงในไฟล์นี้โดยตรง
-# ให้ตั้งค่าใน Cloudflare Pages -> Settings -> Environment variables
-# หรือสร้างไฟล์ .dev.vars (อ้างอิง .dev.vars.example) สำหรับรันทดสอบในเครื่องด้วย wrangler
+LINE_OA_BASIC_ID = "@382fdhff"
+# หมายเหตุ: ห้ามใส่คีย์ลับ (SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN) ลงในไฟล์นี้
+# ให้เพิ่มแบบ Secret ใน Cloudflare Dashboard -> Workers & Pages -> reanchill -> Settings -> Variables and Secrets
