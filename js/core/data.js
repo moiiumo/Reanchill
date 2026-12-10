@@ -369,8 +369,58 @@ let stuExamHistory = [
 ];
 
 let tutors = [
-  { id: 'T1', nick: 'ครูพี่บอส', full: 'นายธนพล เก่งคณิต', phone: '081-234-5678', spec: 'คณิตศาสตร์ ป.6–ม.3, สายสอบวิศวะ', bio: 'วศ.บ. เกียรตินิยม ประสบการณ์ติว 6 ปี', basePay: 3500, threshold: 4, bonusPerHead: 250 },
-  { id: 'T2', nick: 'ครูพี่มิ้นท์', full: 'น.ส.มินตรา วิทย์เป๊ะ', phone: '089-876-5432', spec: 'วิทยาศาสตร์ ม.1–ม.3', bio: 'วท.บ. เคมี ประสบการณ์สอน 5 ปี', basePay: 3200, threshold: 4, bonusPerHead: 250 }
+  {
+    id: 'T1',
+    nick: 'ครูพี่บอส',
+    full: 'นายธนพล เก่งคณิต',
+    idCard: '1-7399-00412-88-1',
+    dob: '1996-05-14',
+    phone: '081-234-5678',
+    email: 'kruboss@reanchill.ac.th',
+    lineId: '@kruboss_math',
+    address: 'ต.สนามจันทร์ อ.เมือง จ.นครปฐม 73000',
+    emergencyContact: 'คุณแม่สุภา (081-222-3344)',
+    spec: 'คณิตศาสตร์ ป.6–ม.3, สายสอบวิศวะ',
+    bio: 'วศ.บ. เกียรตินิยม ประสบการณ์ติว 6 ปี',
+    bankName: 'ธนาคารกสิกรไทย (KBANK)',
+    bankAcc: '045-8-12345-6',
+    hourlyRate: 350,
+    basePay: 3500,
+    threshold: 4,
+    bonusPerHead: 250,
+    photo: 'assets/images/tutor-photo.jpg',
+    resumeFile: { name: 'Resume_ครูพี่บอส_ธนพล.pdf', dataUrl: '', isDemo: true },
+    idCardFile: { name: 'สำเนาบัตรปชช_รับรองสำเนา_ครูพี่บอส.pdf', dataUrl: '', isDemo: true },
+    extraDocFile: { name: 'วุฒิการศึกษา_วศบ_ครูพี่บอส.pdf', dataUrl: '', isDemo: true },
+    contractSigned: true,
+    contractDate: '2026-12-01'
+  },
+  {
+    id: 'T2',
+    nick: 'ครูพี่มิ้นท์',
+    full: 'น.ส.มินตรา วิทย์เป๊ะ',
+    idCard: '1-7399-00589-12-4',
+    dob: '1997-09-22',
+    phone: '089-876-5432',
+    email: 'krumint@reanchill.ac.th',
+    lineId: '@krumint_sci',
+    address: 'ต.พระปฐมเจดีย์ อ.เมือง จ.นครปฐม 73000',
+    emergencyContact: 'คุณพ่อวิชัย (089-111-2233)',
+    spec: 'วิทยาศาสตร์ ม.1–ม.3',
+    bio: 'วท.บ. เคมี ประสบการณ์สอน 5 ปี',
+    bankName: 'ธนาคารไทยพาณิชย์ (SCB)',
+    bankAcc: '408-2-98765-1',
+    hourlyRate: 320,
+    basePay: 3200,
+    threshold: 4,
+    bonusPerHead: 250,
+    photo: makeStudentAvatar('พี่มิ้นท์', '#fce7f3', '#fbcfe8', '#9d174d', true),
+    resumeFile: { name: 'Resume_ครูพี่มิ้นท์_มินตรา.pdf', dataUrl: '', isDemo: true },
+    idCardFile: { name: 'สำเนาบัตรปชช_รับรองสำเนา_ครูพี่มิ้นท์.pdf', dataUrl: '', isDemo: true },
+    extraDocFile: null,
+    contractSigned: true,
+    contractDate: '2026-12-01'
+  }
 ];
 
 let onsiteRooms = [

@@ -372,6 +372,12 @@ function renderOmrHistoryTable() {
 
 function renderTutorPortal() {
   const myT = tutors[0], myR = onsiteRooms.filter(r => r.tutorId === myT.id);
+  if (myT) {
+    if (document.getElementById('tutorDashPhotoImg') && myT.photo) tutorDashPhotoImg.src = myT.photo;
+    if (document.getElementById('tutorDashNameTitle')) tutorDashNameTitle.textContent = `สวัสดีครับ ${myT.nick}! สรุปห้องเรียนในสังกัด`;
+    if (document.getElementById('tutorSidebarName')) tutorSidebarName.textContent = myT.nick;
+    if (document.getElementById('tutorDashRateBadge')) tutorDashRateBadge.textContent = `อัตราค่าสอน: ฿${Number(myT.hourlyRate || 350).toLocaleString()}/ชม.`;
+  }
   const roomStats = myR.map(rm => { const cnt = students.filter(s => s.status === 'active' && s.roomId === rm.id).length, ex = Math.max(0, cnt - myT.threshold); return { ...rm, cnt, ex, estPay: myT.basePay + ex * myT.bonusPerHead }; });
   tutorRoomSummaryCards.innerHTML = roomStats.map(rm => `<div class="card"><div class="card-body"><span class="badge b-blue">${escHtml(rm.grade)} • ${escHtml(rm.course)}</span><h4 style="margin:6px 0;">${escHtml(rm.label)}</h4><div style="font-size:0.83rem;">นักเรียน: <strong>${rm.cnt} คน</strong> ${rm.ex > 0 ? `<span class="badge b-orange">+โบนัส ${rm.ex} คน</span>` : ''}</div><div style="font-size:0.82rem; color:var(--blue-deep); font-weight:700; margin-top:4px;">ประมาณการรับ: ${fmtBaht(rm.estPay)}</div></div></div>`).join('');
   const maxStu = Math.max(6, ...roomStats.map(r => r.cnt)), threshY = 155 - Math.round((myT.threshold / maxStu) * 120);

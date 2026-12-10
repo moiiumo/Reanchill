@@ -4,7 +4,7 @@
     <div class="sb-header">
       <div class="sb-header-left">
         <img src="assets/images/logo.png" alt="logo" />
-        <div><div style="font-weight:700; font-size:0.92rem;">ระบบติวเตอร์ (On-site)</div><div style="font-size:0.74rem; opacity:0.85;">ครูพี่บอส</div></div>
+        <div><div style="font-weight:700; font-size:0.92rem;">ระบบติวเตอร์ (On-site)</div><div id="tutorSidebarName" style="font-size:0.74rem; opacity:0.85;">ครูพี่บอส</div></div>
       </div>
       <button class="sb-close-btn" onclick="closePortalDrawers()"><i data-lucide="x"></i></button>
     </div>
@@ -31,8 +31,15 @@
 
     <div id="tutor_dash" class="tutor-view fade-in">
       <div class="dash-hero tutor">
-        <div><span class="badge b-purple">On-site Classroom</span><h2 style="font-size:1.42rem; margin:8px 0; color:#332e4d;">สวัสดีครับ ครูพี่บอส! สรุปห้องเรียนในสังกัด</h2></div>
-        <img src="assets/images/tutor-photo.jpg" alt="tutor" class="float-anim" style="width:94px; height:94px; border-radius:20px; object-fit:cover; border:3px solid var(--yellow-bright);" />
+        <div>
+          <span class="badge b-purple">On-site Classroom</span>
+          <h2 id="tutorDashNameTitle" style="font-size:1.42rem; margin:8px 0; color:#332e4d;">สวัสดีครับ ครูพี่บอส! สรุปห้องเรียนในสังกัด</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge b-orange" id="tutorDashRateBadge">อัตราค่าสอน: ฿350/ชม.</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="generateTutorContractPDF('T1')"><i data-lucide="file-text"></i> ดูสัญญาจ้างสอนของฉัน (PDF)</button>
+          </div>
+        </div>
+        <img id="tutorDashPhotoImg" src="assets/images/tutor-photo.jpg" alt="รูปติวเตอร์" class="float-anim" style="width:96px; height:96px; border-radius:20px; object-fit:cover; border:3px solid var(--yellow-bright); background:#fff;" />
       </div>
       <div class="grid-3" id="tutorRoomSummaryCards" style="margin-bottom:18px;"></div>
       <div class="grid-2">

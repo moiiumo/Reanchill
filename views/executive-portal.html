@@ -215,6 +215,38 @@
             <div class="form-group"><label>เทอม / พาร์ต / หมวด</label><input id="curTermInp" list="curTermsDatalist" class="form-control" placeholder="เช่น เทอม 1 / PART 1 / กลศาสตร์" /></div>
             <div class="form-group"><label>ผู้สอนรับผิดชอบ</label><input id="curTeacherInp" class="form-control" placeholder="เช่น ครูพี่บอส / ครูพี่มิ้นท์" /></div>
           </div>
+
+          <!-- CENTRAL SHEET FILE UPLOAD & TUTOR SHARING INSIDE THE FORM (AS REQUESTED!) -->
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong style="color:var(--blue-deep); font-size:0.86rem;"><i data-lucide="folder-up" style="vertical-align:-3px; color:var(--orange);"></i> อัปโหลดไฟล์ชีทส่วนกลาง &amp; กำหนดสิทธิ์ส่งให้ติวเตอร์</strong>
+              <span class="badge b-blue">ติวเตอร์จะเห็นเฉพาะบทเรียนที่ผู้บริหารกดเปิดส่งให้เท่านั้น</span>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group" style="margin-bottom:6px;">
+                <label>อัปโหลดไฟล์ชีท / ข้อสอบ (PDF, Word, PPT, รูปภาพ)</label>
+                <input type="file" id="curFormFileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp" class="form-control" onchange="onCurFormFilesSelected(this)" />
+              </div>
+              <div class="form-group" style="margin-bottom:6px;">
+                <label>หรือแนบลิงก์ไฟล์ (Google Drive / PDF URL)</label>
+                <div style="display:flex; gap:6px;">
+                  <input id="curFormLinkUrl" class="form-control" placeholder="https://drive.google.com/..." />
+                  <button type="button" class="btn btn-sm btn-outline" onclick="addCurFormDraftLink()">+ แนบลิงก์</button>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:6px;">
+                <label>สิทธิ์การส่งให้ติวเตอร์ดึงไปใช้สอน</label>
+                <select id="curFormShareSelect" class="form-control">
+                  <option value="private">🔒 เก็บเฉพาะผู้บริหาร (ยังไม่ส่งให้ติวเตอร์)</option>
+                  <option value="all">📤 เปิดสิทธิ์ส่งให้ติวเตอร์ทุกคน</option>
+                  <option value="ครูพี่บอส">📤 ส่งเฉพาะ ครูพี่บอส</option>
+                  <option value="ครูพี่มิ้นท์">📤 ส่งเฉพาะ ครูพี่มิ้นท์</option>
+                </select>
+              </div>
+            </div>
+            <div id="curFormAttachedFilesList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;"></div>
+          </div>
+
           <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
             <div class="form-group" style="flex:1; margin-bottom:0;"><label>หมายเหตุ</label><input id="curNoteInp" class="form-control" placeholder="เช่น อัปเดตข้อสอบปีล่าสุดแล้ว / รอตรวจเฉลย" /></div>
             <button type="button" class="btn btn-blue" onclick="saveCurriculumRow()"><i data-lucide="save"></i> บันทึกลงตารางเตรียมชีท</button>
@@ -242,10 +274,10 @@
             <input id="curFilterSearch" class="form-control" style="flex:1; min-width:180px;" placeholder="ค้นหาชื่อบทเรียน / ผู้สอน / หมายเหตุ..." oninput="renderCurriculumTracker()" />
           </div>
           <div class="table-scroll" style="max-height:560px; overflow:auto;">
-            <table class="rate-table" style="min-width:1360px;">
+            <table class="rate-table" style="min-width:1240px;">
               <thead>
                 <tr>
-                  <th style="width:42px; text-align:center;">#</th>
+                  <th style="width:40px; text-align:center;">#</th>
                   <th>ชื่อบทเรียน / หัวข้อ</th>
                   <th>ระดับชั้น / เนื้อหาพิเศษ</th>
                   <th>ชื่อวิชา</th>
@@ -255,7 +287,7 @@
                   <th style="text-align:center;">Post-test</th>
                   <th style="text-align:center;">สอบเก็บคะแนน</th>
                   <th style="text-align:center;">ชีทการบ้าน</th>
-                  <th>ไฟล์ส่วนกลาง &amp; ส่งให้ติวเตอร์</th>
+                  <th style="text-align:center;">ไฟล์ชีท / สิทธิ์ติวเตอร์</th>
                   <th>ผู้สอน</th>
                   <th>หมายเหตุ</th>
                   <th>จัดการ</th>

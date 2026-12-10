@@ -573,7 +573,37 @@ function renderAdminPortal() {
     </div>`;
   }).join('');
   if (document.getElementById('adminNewsList')) adminNewsList.innerHTML = newsItems.map((n, i) => `<div class="card"><img src="${n.img}" class="card-cover" style="height:100px;"/><div class="card-body"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span class="badge ${n.source === 'LINE OA' ? 'b-green' : 'b-blue'}">${escHtml(n.source || 'เว็บ')}</span><span style="font-size:0.72rem; color:var(--gray-muted);">${n.date}</span></div><div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">${escHtml(n.title)}</div><button class="btn btn-sm btn-red" onclick="deleteNews(${i})">ลบข่าว</button></div></div>`).join('');
-  adminTutorList.innerHTML = tutors.map((t, i) => `<div class="card"><div class="card-body"><strong>${escHtml(t.nick)}</strong> (${escHtml(t.full)})<div style="font-size:0.78rem; color:var(--gray-muted); margin:4px 0;">${escHtml(t.spec)} • ${escHtml(t.bio)}</div><div style="font-size:0.8rem; margin-bottom:8px;">เหมา ${fmtBaht(t.basePay)}/ห้อง • เกิน ${t.threshold} คน +${fmtBaht(t.bonusPerHead)}/คน</div><button class="btn btn-sm btn-red" onclick="deleteTutor(${i})">เอาออก</button></div></div>`).join('');
+  adminTutorList.innerHTML = tutors.map((t, i) => {
+    const pic = t.photo || makeStudentAvatar(t.nick, '#e0e7ff', '#c7d2fe', '#39345c', false);
+    return `<div class="card"><div class="card-body">
+      <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:8px;">
+        <img src="${pic}" alt="${escHtml(t.nick)}" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2.5px solid var(--orange); flex-shrink:0; background:#fff;" />
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="color:var(--blue-deep); font-size:0.96rem;">${escHtml(t.nick)}</strong>
+            <span class="badge b-orange">฿${Number(t.hourlyRate || 350).toLocaleString()}/ชม.</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--gray-dark);">${escHtml(t.full)} • โทร ${escHtml(t.phone || '-')}</div>
+          <div style="font-size:0.75rem; color:var(--gray-muted); margin-top:2px;">${escHtml(t.spec || '-')} • ${escHtml(t.bio || '-')}</div>
+        </div>
+      </div>
+      <div style="font-size:0.76rem; color:var(--gray-mid); background:#f8fafc; padding:7px 10px; border-radius:8px; margin-bottom:8px;">
+        <div><strong>บัตร ปชช.:</strong> ${escHtml(t.idCard || '-')} • <strong>บัญชี:</strong> ${escHtml(t.bankName || '-')} ${escHtml(t.bankAcc || '')}</div>
+        <div><strong>เหมา:</strong> ${fmtBaht(t.basePay)}/ห้อง (เกิน ${t.threshold} คน +${fmtBaht(t.bonusPerHead)}/คน)</div>
+      </div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="badge ${t.resumeFile ? 'b-green' : 'b-gray'}" style="border:none; cursor:pointer;" onclick="openTutorDocFile('${t.id}','resumeFile')">📄 Resume ${t.resumeFile ? '✓' : 'ยังไม่แนบ'}</button>
+        <button type="button" class="badge ${t.idCardFile ? 'b-green' : 'b-gray'}" style="border:none; cursor:pointer;" onclick="openTutorDocFile('${t.id}','idCardFile')">🪪 สำเนาบัตร ${t.idCardFile ? '✓' : 'ยังไม่แนบ'}</button>
+        ${t.extraDocFile ? `<button type="button" class="badge b-blue" style="border:none; cursor:pointer;" onclick="openTutorDocFile('${t.id}','extraDocFile')">🎓 เอกสารเสริม ✓</button>` : ''}
+        <span class="badge ${t.contractSigned ? 'b-blue' : 'b-red'}">${t.contractSigned ? '✓ ลงนามสัญญาแล้ว' : 'รอลงนามสัญญา'}</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-yellow" onclick="editTutor('${t.id}')"><i data-lucide="pen"></i> แก้ไข</button>
+        <button type="button" class="btn btn-sm btn-blue" onclick="generateTutorContractPDF('${t.id}')"><i data-lucide="file-text"></i> สัญญา (PDF)</button>
+        <button type="button" class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteTutor(${i})">เอาออก</button>
+      </div>
+    </div></div>`;
+  }).join('');
 
   // Admin Student Lifecycle KPIs & Roster
   if (document.getElementById('adminStuStatusKpis')) {
@@ -849,7 +879,231 @@ function markBookOutOfStock(bookId) {
 function deleteBook(i) { const b = shopBooks.splice(i, 1)[0]; logAudit('แอดมินเมย์', 'หนังสือ/ออเดอร์', 'ลบหนังสือ', b.name, 'ลบแล้ว'); renderShop('publicShopGrid'); renderAdminPortal(); }
 function adminPublishNews(via) { let title, body, tag, videoUrl, source; if (via === 'lineoa') { const raw = lineOaNewsInput.value.trim(); if (!raw) return showToast('กรุณากรอกข้อความประกาศจาก LINE OA'); const clean = raw.replace(/^#ประกาศ\s*/i, ''); title = clean.slice(0, 46) + (clean.length > 46 ? '...' : ''); body = clean; tag = 'ประกาศ LINE OA'; videoUrl = ''; source = 'LINE OA'; lineOaNewsInput.value = ''; } else { title = admNewsTitle.value.trim(); if (!title) return showToast('กรุณากรอกหัวข้อข่าว'); body = admNewsBody.value.trim() || '-'; tag = admNewsTag.value.trim() || 'ประกาศเรียนชิว ติวเพลิน'; videoUrl = admNewsVideo.value.trim(); source = 'เว็บ'; admNewsTitle.value = ''; admNewsBody.value = ''; admNewsVideo.value = ''; } newsItems.unshift({ id: 'N' + Date.now(), date: nowStamp().slice(0, 10), tag, source, title, body, img: makeCover(title.slice(0, 20), source === 'LINE OA' ? 'ซิงค์จาก LINE OA อัตโนมัติ' : tag, source === 'LINE OA' ? '#059669' : '#39345c', '#d77e00'), videoUrl }); logAudit(source === 'LINE OA' ? 'LINE OA Bot' : 'แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', `เผยแพร่ข่าวสาร (${source})`, '-', title); renderPublicNews(); renderAdminPortal(); showToast(via === 'lineoa' ? 'ซิงค์ประกาศจาก LINE OA ขึ้นหน้าเว็บหลักเรียบร้อย!' : 'เผยแพร่ข่าวขึ้นหน้าเว็บหลักแล้ว'); }
 function deleteNews(i) { const n = newsItems.splice(i, 1)[0]; logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'ลบข่าวสาร', n.title, 'ลบแล้ว'); renderPublicNews(); renderAdminPortal(); }
-function adminSaveTutor() { const n = tNick.value.trim(); if (!n) return showToast('กรอกชื่อติวเตอร์'); tutors.push({ id: 'T' + Date.now(), nick: n, full: tFull.value, phone: tPhone.value, spec: tSpec.value, bio: tBio.value, basePay: Number(tBasePay.value || 3500), threshold: Number(tThreshold.value || 4), bonusPerHead: Number(tBonusPerHead.value || 250) }); logAudit('แอดมินเมย์', 'ติวเตอร์/ค่าตอบแทน', 'เพิ่มติวเตอร์ On-site', '-', `${n} (เหมา ${fmtBaht(tBasePay.value)})`); tNick.value = ''; renderAdminPortal(); showToast('เพิ่มติวเตอร์แล้ว'); }
+const TUTORS_STORAGE_KEY = 'reanchill_tutors_v1';
+let _tutorPhotoDraftDataUrl = '';
+(function hydrateSavedTutors() {
+  try {
+    const raw = localStorage.getItem(TUTORS_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (Array.isArray(saved) && saved.length) {
+      tutors.length = 0;
+      saved.forEach((t) => tutors.push(t));
+    }
+  } catch (_) {}
+})();
+function persistTutors() {
+  try { localStorage.setItem(TUTORS_STORAGE_KEY, JSON.stringify(tutors)); } catch (_) {}
+}
+
+function previewTutorPhotoInput(fileInput) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = (e) => {
+    _tutorPhotoDraftDataUrl = e.target.result;
+    if (document.getElementById('tPhotoPreview')) tPhotoPreview.src = _tutorPhotoDraftDataUrl;
+  };
+  r.readAsDataURL(file);
+}
+
+function clearTutorForm() {
+  if (!document.getElementById('tNick')) return;
+  _tutorPhotoDraftDataUrl = '';
+  if (document.getElementById('tEditId')) tEditId.value = '';
+  ['tNick', 'tFull', 'tIdCard', 'tDob', 'tPhone', 'tEmailLine', 'tAddress', 'tEmergency', 'tSpec', 'tBio', 'tBankName', 'tBankAcc', 'tPhotoFile', 'tResumeFile', 'tIdCardFile', 'tExtraDocFile'].forEach((id) => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  if (document.getElementById('tHourlyRate')) tHourlyRate.value = 350;
+  if (document.getElementById('tBasePay')) tBasePay.value = 3500;
+  if (document.getElementById('tThreshold')) tThreshold.value = 4;
+  if (document.getElementById('tBonusPerHead')) tBonusPerHead.value = 250;
+  if (document.getElementById('tContractSigned')) tContractSigned.checked = true;
+  if (document.getElementById('tPhotoPreview')) tPhotoPreview.src = 'assets/images/tutor-photo.jpg';
+  if (document.getElementById('tResumeCurLabel')) tResumeCurLabel.textContent = '';
+  if (document.getElementById('tIdCardCurLabel')) tIdCardCurLabel.textContent = '';
+  if (document.getElementById('tExtraDocCurLabel')) tExtraDocCurLabel.textContent = '';
+}
+
+function editTutor(id) {
+  const t = tutors.find((x) => x.id === id);
+  if (!t) return;
+  _tutorPhotoDraftDataUrl = t.photo || '';
+  if (document.getElementById('tEditId')) tEditId.value = t.id;
+  tNick.value = t.nick || '';
+  tFull.value = t.full || '';
+  if (document.getElementById('tIdCard')) tIdCard.value = t.idCard || '';
+  if (document.getElementById('tDob')) tDob.value = t.dob || '';
+  tPhone.value = t.phone || '';
+  if (document.getElementById('tEmailLine')) tEmailLine.value = [t.email, t.lineId].filter(Boolean).join(' / ');
+  if (document.getElementById('tAddress')) tAddress.value = t.address || '';
+  if (document.getElementById('tEmergency')) tEmergency.value = t.emergencyContact || '';
+  tSpec.value = t.spec || '';
+  tBio.value = t.bio || '';
+  if (document.getElementById('tHourlyRate')) tHourlyRate.value = t.hourlyRate || 350;
+  if (document.getElementById('tBankName')) tBankName.value = t.bankName || '';
+  if (document.getElementById('tBankAcc')) tBankAcc.value = t.bankAcc || '';
+  tBasePay.value = t.basePay || 3500;
+  tThreshold.value = t.threshold || 4;
+  tBonusPerHead.value = t.bonusPerHead || 250;
+  if (document.getElementById('tContractSigned')) tContractSigned.checked = Boolean(t.contractSigned);
+  if (document.getElementById('tPhotoPreview')) tPhotoPreview.src = t.photo || 'assets/images/tutor-photo.jpg';
+  if (document.getElementById('tResumeCurLabel')) tResumeCurLabel.textContent = t.resumeFile ? `ไฟล์เดิม: ${t.resumeFile.name}` : '';
+  if (document.getElementById('tIdCardCurLabel')) tIdCardCurLabel.textContent = t.idCardFile ? `ไฟล์เดิม: ${t.idCardFile.name}` : '';
+  if (document.getElementById('tExtraDocCurLabel')) tExtraDocCurLabel.textContent = t.extraDocFile ? `ไฟล์เดิม: ${t.extraDocFile.name}` : '';
+  document.getElementById('admin_tutors')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`โหลดประวัติและเอกสารของ ${t.nick} ขึ้นฟอร์มแก้ไขแล้ว`);
+}
+
+function readSingleDocFile(inputId) {
+  return new Promise((resolve) => {
+    const el = document.getElementById(inputId);
+    const f = el && el.files && el.files[0];
+    if (!f) return resolve(null);
+    if (f.size > 1.8 * 1024 * 1024) {
+      return resolve({ name: f.name, dataUrl: '', url: URL.createObjectURL(f) });
+    }
+    const r = new FileReader();
+    r.onload = (e) => resolve({ name: f.name, dataUrl: e.target.result });
+    r.readAsDataURL(f);
+  });
+}
+
+async function adminSaveTutor() {
+  const n = tNick.value.trim();
+  if (!n) return showToast('กรุณากรอกชื่อเล่นติวเตอร์');
+  const full = tFull.value.trim() || n;
+  const editId = (document.getElementById('tEditId')?.value || '').trim();
+  const existing = editId ? tutors.find((x) => x.id === editId) : null;
+
+  const [resumeNew, idCardNew, extraNew] = await Promise.all([
+    readSingleDocFile('tResumeFile'),
+    readSingleDocFile('tIdCardFile'),
+    readSingleDocFile('tExtraDocFile'),
+  ]);
+
+  const emailLine = (document.getElementById('tEmailLine')?.value || '').trim();
+  const tutorObj = {
+    id: existing ? existing.id : ('T' + Date.now().toString().slice(-4)),
+    nick: n,
+    full,
+    idCard: (document.getElementById('tIdCard')?.value || '').trim(),
+    dob: (document.getElementById('tDob')?.value || '').trim(),
+    phone: tPhone.value.trim(),
+    email: emailLine.includes('@') ? emailLine.split('/')[0].trim() : (existing?.email || ''),
+    lineId: emailLine.includes('/') ? emailLine.split('/')[1].trim() : emailLine,
+    address: (document.getElementById('tAddress')?.value || '').trim(),
+    emergencyContact: (document.getElementById('tEmergency')?.value || '').trim(),
+    spec: tSpec.value.trim(),
+    bio: tBio.value.trim(),
+    hourlyRate: Number(document.getElementById('tHourlyRate')?.value || 350),
+    bankName: (document.getElementById('tBankName')?.value || '').trim(),
+    bankAcc: (document.getElementById('tBankAcc')?.value || '').trim(),
+    basePay: Number(tBasePay.value || 3500),
+    threshold: Number(tThreshold.value || 4),
+    bonusPerHead: Number(tBonusPerHead.value || 250),
+    photo: _tutorPhotoDraftDataUrl || existing?.photo || makeStudentAvatar(n, '#e0e7ff', '#c7d2fe', '#39345c', false),
+    resumeFile: resumeNew || existing?.resumeFile || null,
+    idCardFile: idCardNew || existing?.idCardFile || null,
+    extraDocFile: extraNew || existing?.extraDocFile || null,
+    contractSigned: Boolean(document.getElementById('tContractSigned')?.checked),
+    contractDate: existing?.contractDate || nowStamp().slice(0, 10),
+  };
+
+  if (existing) {
+    Object.assign(existing, tutorObj);
+    logAudit('แอดมินเมย์', 'ติวเตอร์/ค่าตอบแทน', `แก้ไขประวัติ & เอกสารติวเตอร์ (${n})`, '-', `฿${tutorObj.hourlyRate}/ชม. • รูป/Resume/บัตร`);
+  } else {
+    tutors.push(tutorObj);
+    logAudit('แอดมินเมย์', 'ติวเตอร์/ค่าตอบแทน', `รับสมัครติวเตอร์ใหม่ (${n})`, '-', `฿${tutorObj.hourlyRate}/ชม. • Resume: ${tutorObj.resumeFile ? 'แนบแล้ว' : '-'} • บัตร ปชช.: ${tutorObj.idCardFile ? 'แนบแล้ว' : '-'}`);
+  }
+  persistTutors();
+  clearTutorForm();
+  renderAdminPortal();
+  if (typeof renderTutorPortal === 'function') renderTutorPortal();
+  if (typeof renderCurriculumTracker === 'function') renderCurriculumTracker();
+  showToast(`บันทึกประวัติ รูปถ่าย และเอกสารของ "${n}" เรียบร้อยแล้ว!`);
+}
+
+function openTutorDocFile(tutorId, docKey) {
+  const t = tutors.find((x) => x.id === tutorId);
+  const doc = t && t[docKey];
+  if (!doc) return showToast('ยังไม่ได้แนบเอกสารนี้ — กดปุ่ม "แก้ไข" เพื่ออัปโหลดไฟล์ได้เลย');
+  if (doc.dataUrl) {
+    if (doc.dataUrl.startsWith('data:image/')) {
+      docPrintModalTitle.textContent = `${doc.name} (${t.nick})`;
+      docPrintBody.innerHTML = `<div style="text-align:center;"><img src="${doc.dataUrl}" style="max-width:100%; max-height:70vh; border-radius:10px; border:1px solid #cbd5e1;"/></div>`;
+      docPrintModal.classList.add('open');
+    } else {
+      const a = document.createElement('a'); a.href = doc.dataUrl; a.download = doc.name; a.click();
+      showToast(`กำลังเปิด/ดาวน์โหลด "${doc.name}"`);
+    }
+  } else if (doc.url) {
+    window.open(doc.url, '_blank');
+  } else {
+    showToast(`ไฟล์ตัวอย่าง "${doc.name}" — กด "แก้ไข" เพื่ออัปโหลดไฟล์ PDF/รูปจริงของติวเตอร์ได้เลย`);
+  }
+}
+
+function generateTutorContractPDF(tutorIdOrDraft) {
+  let d;
+  if (tutorIdOrDraft === 'draft') {
+    d = {
+      nick: (document.getElementById('tNick')?.value || '').trim() || '..................',
+      full: (document.getElementById('tFull')?.value || '').trim() || 'นาย/นางสาว ................................................',
+      idCard: (document.getElementById('tIdCard')?.value || '').trim() || '........................................',
+      phone: (document.getElementById('tPhone')?.value || '').trim() || '........................',
+      address: (document.getElementById('tAddress')?.value || '').trim() || '................................................................................',
+      spec: (document.getElementById('tSpec')?.value || '').trim() || 'คณิตศาสตร์ / วิทยาศาสตร์',
+      hourlyRate: Number(document.getElementById('tHourlyRate')?.value || 350),
+      basePay: Number(document.getElementById('tBasePay')?.value || 3500),
+      bankName: (document.getElementById('tBankName')?.value || '').trim() || '........................',
+      bankAcc: (document.getElementById('tBankAcc')?.value || '').trim() || '........................',
+      photo: _tutorPhotoDraftDataUrl || '',
+      contractDate: nowStamp().slice(0, 10),
+    };
+  } else {
+    d = tutors.find((x) => x.id === tutorIdOrDraft) || tutors[0];
+  }
+  if (!d) return;
+  docPrintModalTitle.textContent = `หนังสือสัญญาจ้างสอนพิเศษ (ติวเตอร์) — ${d.nick} (พร้อมพิมพ์ PDF)`;
+  docPrintBody.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #39345c; padding-bottom:10px; margin-bottom:12px;">
+      <div>
+        <div style="font-size:1.22rem; font-weight:800; color:#39345c;">หนังสือสัญญาจ้างสอนพิเศษ (ติวเตอร์รายชั่วโมง)</div>
+        <div style="font-size:0.78rem; color:#4b5563;">เรียนชิว ติวเพลิน • ${contactInfo.address} • โทร ${contactInfo.phone}</div>
+        <div style="font-size:0.74rem; color:#6b7280; margin-top:2px;">วันที่ทำสัญญา: ${fmtThaiYMD(d.contractDate || nowStamp().slice(0, 10))}</div>
+      </div>
+      ${d.photo ? `<img src="${d.photo}" style="width:66px; height:82px; object-fit:cover; border:1px solid #94a3b8; border-radius:8px;"/>` : ''}
+    </div>
+    <table class="doc-print-table">
+      <tr><th style="width:24%;">ผู้รับจ้างสอน (ติวเตอร์)</th><td style="width:26%;"><strong>${escHtml(d.full)}</strong> (${escHtml(d.nick)})</td><th style="width:22%;">เลขบัตรประชาชน</th><td>${escHtml(d.idCard || '-')}</td></tr>
+      <tr><th>ที่อยู่ตามทะเบียน/ปัจจุบัน</th><td colspan="3">${escHtml(d.address || '-')} • โทร ${escHtml(d.phone || '-')}</td></tr>
+      <tr><th>วิชาที่รับผิดชอบสอน</th><td>${escHtml(d.spec || '-')}</td><th>อัตราค่าสอนรายชั่วโมง</th><td><strong style="color:#d03113;">${Number(d.hourlyRate || 350).toLocaleString()} บาท / ชั่วโมง</strong> (หรือเหมา ${fmtBaht(d.basePay || 3500)}/คอร์สตามตกลง)</td></tr>
+      <tr><th>บัญชีธนาคารรับค่าตอบแทน</th><td colspan="3">${escHtml(d.bankName || '-')} เลขที่บัญชี <strong>${escHtml(d.bankAcc || '-')}</strong></td></tr>
+    </table>
+    <div style="border:1.5px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin:12px 0; background:#fffaf4; font-size:0.75rem; line-height:1.62; color:#1f2937;">
+      <div style="font-weight:800; color:#39345c; font-size:0.83rem; margin-bottom:6px;">ข้อตกลงสัญญาจ้างสอนพิเศษ (เป็นธรรมทั้งสองฝ่ายตามประมวลกฎหมายแพ่งและพาณิชย์)</div>
+      <ol style="padding-left:18px; margin:0;">
+        <li style="margin-bottom:4px;"><strong>ลักษณะการจ้างและค่าตอบแทนรายชั่วโมง:</strong> ผู้ว่าจ้างตกลงว่าจ้างผู้รับจ้างทำหน้าที่สอนเสริมความรู้แบบกลุ่มเล็ก (ไม่เกิน 7 คน) ในอัตรา <strong>${Number(d.hourlyRate || 350).toLocaleString()} บาท/ชั่วโมง</strong> ตามชั่วโมงสอนจริง (หรืออัตราเหมา/โบนัสที่ตกลงเป็นลายลักษณ์อักษร) โดยผู้ว่าจ้างจะโอนค่าตอบแทนเข้าบัญชีธนาคารข้างต้นครบถ้วนตรงตามรอบการจ่ายทุกเดือน</li>
+        <li style="margin-bottom:4px;"><strong>มาตรฐานการสอนและสื่อการสอนส่วนกลาง:</strong> ผู้รับจ้างตกลงใช้ไฟล์ชีทสอนส่วนกลางที่ผู้บริหารจัดเตรียมและส่งมอบให้ เตรียมความพร้อมก่อนสอน เข้าสอนและเลิกสอนตรงเวลา ดูแลนักเรียนด้วยความสุภาพปลอดภัย และส่งรายงานพัฒนาการนักเรียนหลังสอนตามที่กำหนด</li>
+        <li style="margin-bottom:4px;"><strong>การลาสอน การมาสาย และความรับผิดชอบเมื่อผิดนัด:</strong> หากผู้รับจ้างจำเป็นต้องลาสอน ต้องแจ้งล่วงหน้าอย่างน้อย <strong>24 ชั่วโมง</strong> (เว้นแต่เจ็บป่วยกะทันหันหรือเหตุสุดวิสัยที่มีหลักฐาน) โดยจะไม่คิดค่าตอบแทนในคาบที่ไม่ได้สอน • กรณีขาดสอนโดยไม่แจ้งล่วงหน้า หรือมาสายเกิน 15 นาทีซ้ำซ้อนโดยไม่มีเหตุอันควร: (1) ตักเตือนเป็นลายลักษณ์อักษร (2) หักค่าตอบแทนตามสัดส่วนเวลาจริงหรือชดเชยส่วนลดที่ผู้ว่าจ้างต้องคืนนักเรียนตามจริง และ (3) หากผิดซ้ำเกิน 3 ครั้ง ผู้ว่าจ้างมีสิทธิ์บอกเลิกสัญญาได้ทันที</li>
+        <li style="margin-bottom:4px;"><strong>การรักษาความลับ ลิขสิทธิ์ชีท และข้อห้ามสำคัญ (Non-Disclosure &amp; Non-Solicitation):</strong>
+          (ก) ห้ามคัดลอก ส่งต่อ จำหน่าย หรือนำไฟล์ชีทสอนส่วนกลาง ข้อสอบ และข้อมูลนักเรียน/ผู้ปกครอง (ตาม พ.ร.บ. PDPA) ไปใช้เพื่อประโยชน์ส่วนตัวหรือบุคคลภายนอกโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร
+          (ข) ห้ามชักชวนหรือรับสอนนักเรียนในสังกัดของผู้ว่าจ้างเป็นการส่วนตัวลับหลังระหว่างมีสัญญาและภายใน 6 เดือนหลังสิ้นสุดสัญญา
+          (ค) ห้ามใช้ความรุนแรง ล่วงละเมิด หรือแสดงพฤติกรรมไม่เหมาะสมต่อนักเรียนโดยเด็ดขาด
+          <br/><strong>บทลงโทษตามระดับความผิด:</strong> หากฝ่าฝืนข้อ (ก)–(ค) ผู้ว่าจ้างมีสิทธิ์บอกเลิกสัญญาจ้างได้ทันที โดยชำระเฉพาะค่าชั่วโมงที่สอนจริงก่อนวันผิดสัญญา (หักความเสียหายตามจริงที่มีหลักฐาน) และสงวนสิทธิ์เรียกค่าเสียหายทางแพ่งหรือดำเนินคดีตามกฎหมายลิขสิทธิ์ / PDPA / กฎหมายอาญาแล้วแต่กรณี</li>
+        <li><strong>สิทธิ์ของติวเตอร์และการยุติสัญญาที่เป็นธรรม:</strong> ผู้รับจ้างมีสิทธิ์ได้รับค่าตอบแทนครบถ้วนตามชั่วโมงที่สอนจริง มีสิทธิ์ขอทราบผลการประเมินและปรับตารางล่วงหน้า สามารถขอยุติสัญญาได้โดยแจ้งล่วงหน้าอย่างน้อย <strong>15 วัน</strong> เพื่อไม่ให้กระทบการเรียนของนักเรียน และสามารถแจ้งขอลบสำเนาเอกสารส่วนบุคคล (Resume/สำเนาบัตร ปชช.) ได้เมื่อสิ้นสุดสัญญาและเคลียร์ยอดค้างชำระครบถ้วนแล้ว</li>
+      </ol>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:18px; text-align:center; font-size:0.75rem;">
+      <div><div style="height:40px;"></div><div>ลงชื่อ ....................................... ผู้รับจ้าง (ติวเตอร์)</div><div style="margin-top:4px;">( ${escHtml(d.full)} )</div><div style="margin-top:3px;">วันที่ ....... / ....... / ...........</div></div>
+      <div><div style="height:40px;"></div><div>ลงชื่อ ....................................... ผู้ว่าจ้าง</div><div style="margin-top:4px;">( เรียนชิว ติวเพลิน )</div><div style="margin-top:3px;">วันที่ ${fmtThaiYMD(nowStamp().slice(0, 10))}</div></div>
+      <div><div style="height:40px;"></div><div>ลงชื่อ ....................................... พยาน</div><div style="margin-top:4px;">( ................................................. )</div><div style="margin-top:3px;">วันที่ ....... / ....... / ...........</div></div>
+    </div>`;
+  docPrintModal.classList.add('open');
+  refreshIcons();
+}
 function deleteTutor(i) { const t = tutors.splice(i, 1)[0]; logAudit('แอดมินเมย์', 'ติวเตอร์/ค่าตอบแทน', 'นำติวเตอร์ออก', t.nick, 'ลบแล้ว'); renderAdminPortal(); }
 
 function openEditStudentModal(id) {
