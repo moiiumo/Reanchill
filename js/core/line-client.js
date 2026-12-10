@@ -7,7 +7,7 @@ let lineChatbotRules = [
     id: 'BOT_COURSES',
     title: 'สอบถามคอร์สเรียน & ราคา',
     keywords: ['คอร์ส', 'ราคา', 'ค่าเรียน', 'สมัคร', 'ป.6', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6', 'ราชการ', 'วิศวะ'],
-    replyText: 'สถาบันเรียนชิว ติวเพลิน เปิดสอนครบทั้งสายนักเรียน (ป.6–ม.6), สายสอบราชการ และสายสอบวิศวะ ทั้งเรียนสด On-site และ Online สามารถดูตารางราคาและสมัครผ่านหน้าเว็บได้เลยครับ',
+    replyText: 'เรียนชิว ติวเพลิน เปิดสอนครบทั้งสายนักเรียน (ป.6–ม.6), สายสอบราชการ และสายสอบวิศวะ ทั้งเรียนสด On-site และ Online สามารถดูตารางราคาและสมัครผ่านหน้าเว็บได้เลยครับ',
     actionLabel: 'ดูคอร์สทั้งหมด',
     actionUrl: '/#courses',
     active: true,
@@ -16,7 +16,7 @@ let lineChatbotRules = [
     id: 'BOT_BOOKS',
     title: 'สั่งซื้อหนังสือสรุป & คลังข้อสอบ',
     keywords: ['หนังสือ', 'ชีท', 'ข้อสอบ', 'สั่งซื้อ', 'รหัสหนังสือ'],
-    replyText: 'หนังสือสรุปพิมพ์สีของสถาบัน แถมสิทธิ์เข้าคลังข้อสอบออนไลน์ 20 ข้อ/ชุด นาน 3 เดือนเต็ม! สามารถดูตัวอย่างแนวตั้งและสั่งซื้อผ่านหน้าเว็บได้เลยครับ',
+    replyText: 'หนังสือสรุปพิมพ์สีของเรียนชิว ติวเพลิน แถมสิทธิ์เข้าคลังข้อสอบออนไลน์ 20 ข้อ/ชุด นาน 3 เดือนเต็ม! สามารถดูตัวอย่างแนวตั้งและสั่งซื้อผ่านหน้าเว็บได้เลยครับ',
     actionLabel: 'เปิดร้านหนังสือ',
     actionUrl: '/#books',
     active: true,
@@ -53,7 +53,7 @@ let lineBroadcastHistory = [
     time: '2026-12-08 17:30',
     badge: 'แจ้งเตือนตารางเรียน',
     title: 'แจ้งปิดเรียนวันรัฐธรรมนูญ 10 ธ.ค. & นัดชดเชยออนไลน์',
-    message: 'เรียนผู้ปกครองทุกท่าน สถาบันเรียนชิว ติวเพลิน ปิดทำการสอนสดวันพฤหัสบดีที่ 10 ธ.ค. 2026 นักเรียนสามารถเข้าทบทวนคลิปออนไลน์ได้ตามปกติครับ',
+    message: 'เรียนผู้ปกครองทุกท่าน เรียนชิว ติวเพลิน ปิดทำการสอนสดวันพฤหัสบดีที่ 10 ธ.ค. 2026 นักเรียนสามารถเข้าทบทวนคลิปออนไลน์ได้ตามปกติครับ',
     audience: 'all',
     audienceLabel: 'ผู้ติดตามทุกคนใน LINE OA',
     mode: 'demo',
@@ -286,7 +286,7 @@ function updateBroadcastFlexPreview() {
   const box = document.getElementById('bcLivePreview');
   if (!box) return;
   const badge = (document.getElementById('bcBadge')?.value || 'ประกาศสำคัญ').trim();
-  const title = (document.getElementById('bcTitle')?.value || 'หัวข้อประกาศจากสถาบัน').trim();
+  const title = (document.getElementById('bcTitle')?.value || 'หัวข้อประกาศจากเรียนชิว ติวเพลิน').trim();
   const msg = (document.getElementById('bcMessage')?.value || 'พิมพ์รายละเอียดประกาศที่ต้องการส่งหาผู้ปกครองและนักเรียนพร้อมกัน...').trim();
   const ctaLabel = (document.getElementById('bcCtaLabel')?.value || '').trim();
   const ctaUrl = (document.getElementById('bcCtaUrl')?.value || '').trim();

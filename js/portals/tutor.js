@@ -163,7 +163,7 @@ function buildOmrSheetHtml(setObj, sampleCode) {
     <div class="omr-fiducial tl"></div><div class="omr-fiducial tr"></div>
     <div class="omr-fiducial bl"></div><div class="omr-fiducial br"></div>
     <div style="text-align:center; border-bottom:1.5px solid #1e293b; padding-bottom:8px; margin:0 22px 10px;">
-      <div style="font-weight:700; font-size:0.95rem;">กระดาษคำตอบ OMR • สถาบันเรียนชิว ติวเพลิน</div>
+      <div style="font-weight:700; font-size:0.95rem;">กระดาษคำตอบ OMR • เรียนชิว ติวเพลิน</div>
       <div style="font-size:0.78rem; font-weight:600; color:#334155;">${escHtml(setObj.title)} (${escHtml(setObj.subject)})</div>
       <div style="font-size:0.7rem; color:#475569; margin-top:3px;">ชื่อ-สกุล ........................................................... ชั้น ............ วันที่ ......../......../........</div>
     </div>

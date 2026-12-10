@@ -51,8 +51,8 @@
 
         <!-- BIG PROMINENT COURSE BUTTON -->
         <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
-          <a href="#courses" class="btn-hero-big"><i data-lucide="book-open"></i> ดูคอร์สเรียนทั้งหมด</a>
-          <button class="btn btn-yellow" style="padding:15px 22px; font-size:0.98rem;" onclick="openRegisterModal()"><i data-lucide="file-pen-line"></i> สมัครเรียนเลย</button>
+          <a href="#courses" id="cmsHeroCtaPrimary" class="btn-hero-big"><i data-lucide="book-open"></i> ดูคอร์สเรียนทั้งหมด</a>
+          <button id="cmsHeroCtaSecondary" class="btn btn-yellow" style="padding:15px 22px; font-size:0.98rem;" onclick="openRegisterModal()"><i data-lucide="file-pen-line"></i> สมัครเรียนเลย</button>
         </div>
 
         <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.8rem; color:#e0e7ff;">
@@ -65,23 +65,25 @@
         <div class="hero-video-stage" id="heroVideoStage" style="padding:20px 18px;">
           <div style="display:flex; align-items:flex-end; justify-content:center; gap:14px; margin-bottom:10px;">
             <img data-mascot="happy" alt="มาสคอตเรียนชิว" class="mascot-happy-anim" style="height:122px; width:auto; object-fit:contain;" />
-            <div class="play-ring" onclick="playIntroVideo()" style="margin-bottom:22px;" title="เล่นคลิปแนะนำสถาบัน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
+            <div class="play-ring" onclick="playIntroVideo()" style="margin-bottom:22px;" title="เล่นคลิปแนะนำเรียนชิว ติวเพลิน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
             <img data-mascot="sci" alt="มาสคอตสายวิทย์วิศวะ" class="mascot-sci-anim" style="height:122px; width:auto; object-fit:contain;" />
           </div>
-          <h3 style="font-size:1.06rem;">วิดีโอแนะนำสถาบัน เรียนชิว ติวเพลิน</h3>
+          <h3 id="cmsHeroVideoTitle" style="font-size:1.06rem;">วิดีโอแนะนำ เรียนชิว ติวเพลิน</h3>
           <span class="badge" style="margin-top:6px; background:rgba(255,255,255,0.16); color:#fed190; border:1px solid rgba(254,209,144,0.35);">คลิกเพื่อชมบรรยากาศห้องเรียน &amp; ระบบติวออนไลน์</span>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- REORDERABLE HOMEPAGE SECTIONS CONTAINER (MANAGED BY ADMIN CMS LAYOUT MANAGER) -->
+  <div id="publicSectionsContainer">
   <!-- 2. PR & NEWS — WHITE -->
   <section id="news" class="pub-sec sec-white">
     <div class="container">
       <div class="sec-head">
         <div>
           <span class="badge b-red"><i data-lucide="megaphone"></i> ประชาสัมพันธ์ &amp; ข่าวสารล่าสุด</span>
-          <h2 class="sec-title" id="cmsNewsTitle" style="margin-top:6px;">ข่าวสารและกิจกรรมจากสถาบัน</h2>
+          <h2 class="sec-title" id="cmsNewsTitle" style="margin-top:6px;">ข่าวสารและกิจกรรมล่าสุด</h2>
           <p class="sec-sub" id="cmsNewsSub">ประกาศรอบเปิดรับสมัคร โปรโมชัน และคลิปกิจกรรมล่าสุด</p>
         </div>
       </div>
@@ -236,8 +238,8 @@
       <div class="sec-head">
         <div>
           <span class="badge b-blue"><i data-lucide="tv"></i> ช่องทางออนไลน์ของเรา</span>
-          <h2 class="sec-title" style="margin-top:6px;">ติดตามเพจ Facebook &amp; ช่อง YouTube เรียนชิว ติวเพลิน</h2>
-          <p class="sec-sub">อัปเดตบรรยากาศห้องเรียนและคลิปติวฟรีทุกสัปดาห์</p>
+          <h2 class="sec-title" id="cmsSocialTitle" style="margin-top:6px;">ติดตามเพจ Facebook &amp; ช่อง YouTube เรียนชิว ติวเพลิน</h2>
+          <p class="sec-sub" id="cmsSocialSub">อัปเดตบรรยากาศห้องเรียนและคลิปติวฟรีทุกสัปดาห์</p>
         </div>
       </div>
 
@@ -252,7 +254,7 @@
                 <div style="font-size:0.76rem; color:#dbeafe;">เพจทางการ • ผู้ติดตาม 12.4K คน • ใกล้ รร.สิรินธรราชวิทยาลัย</div>
               </div>
             </div>
-            <a href="https://www.facebook.com/profile.php?id=61592854474016" target="_blank" class="btn btn-sm" style="background:#fff; color:#1877f2;"><i data-lucide="external-link"></i> ไปที่เพจ Facebook</a>
+            <a id="cmsFbChannelBtn" href="https://www.facebook.com/profile.php?id=61592854474016" target="_blank" class="btn btn-sm" style="background:#fff; color:#1877f2;"><i data-lucide="external-link"></i> ไปที่เพจ Facebook</a>
           </div>
           <div style="padding:16px;" id="fbShowcaseFeed"></div>
         </div>
@@ -264,10 +266,10 @@
               <div style="width:46px; height:46px; border-radius:14px; background:#fff; color:#dc2626; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="youtube" style="width:26px; height:26px;"></i></div>
               <div>
                 <div style="font-weight:700; font-size:1rem;">เรียนชิว ติวเพลิน Official</div>
-                <div style="font-size:0.76rem; color:#fee2e2;">@reanchill • ติวฟรี ป.6–ม.6, สายสอบราชการ, สายสอบวิศวะ &amp; แนะแนวอาชีพ</div>
+                <div style="font-size:0.76rem; color:#fee2e2;">@เรียนชิวติวเพลิน • ติวฟรี ป.6–ม.6, สายสอบราชการ, สายสอบวิศวะ &amp; แนะแนวอาชีพ</div>
               </div>
             </div>
-            <a href="https://www.youtube.com/@reanchill" target="_blank" class="btn btn-sm" style="background:#fff; color:#dc2626;"><i data-lucide="external-link"></i> ไปที่ช่อง YouTube</a>
+            <a id="cmsYtChannelBtn" href="https://www.youtube.com/@%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%8A%E0%B8%B4%E0%B8%A7%E0%B8%95%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%B4%E0%B8%99" target="_blank" class="btn btn-sm" style="background:#fff; color:#dc2626;"><i data-lucide="external-link"></i> ไปที่ช่อง YouTube</a>
           </div>
           <div style="padding:16px;" id="ytShowcaseFeed"></div>
         </div>
@@ -278,7 +280,7 @@
         <div style="display:flex; align-items:flex-start; gap:12px; max-width:740px;">
           <div style="width:42px; height:42px; border-radius:12px; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="headset" style="width:22px; height:22px;"></i></div>
           <div>
-            <strong style="color:var(--blue-deep); font-size:0.95rem;">พบปัญหาในการใช้งาน การสมัครเรียน หรือการชำระเงิน?</strong>
+            <strong id="cmsSupportTitle" style="color:var(--blue-deep); font-size:0.95rem;">พบปัญหาในการใช้งาน การสมัครเรียน หรือการชำระเงิน?</strong>
             <p id="cmsSupportMsg" style="font-size:0.84rem; color:var(--gray-mid); margin-top:2px;">
               หากลูกค้าหรือนักเรียนท่านใดพบปัญหาใดๆ สามารถติดต่อสอบถามเจ้าหน้าที่ได้ทันทีที่ <strong>LINE OA</strong> หรือโทร <strong><a href="tel:0616200690" style="color:var(--blue); text-decoration:underline;">061-620-0690</a></strong> (เปิดให้บริการทุกวัน 09:00 – 20:00 น.)
             </p>
@@ -286,11 +288,12 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <a href="tel:0616200690" id="cmsSupportPhoneBtn" class="btn btn-sm btn-blue"><i data-lucide="phone"></i> โทร 061-620-0690</a>
-          <a href="https://line.me/R/ti/p/@reanchill" target="_blank" class="btn btn-sm btn-line"><i data-lucide="message-circle"></i> ติดต่อ LINE OA</a>
+          <a id="cmsLineOaSupportBtn" href="https://lin.ee/ntKWxmm" target="_blank" class="btn btn-sm btn-line"><i data-lucide="message-circle"></i> ติดต่อ LINE OA</a>
         </div>
       </div>
     </div>
   </section>
+  </div>
 
   <!-- 6. FOOTER -->
   <footer id="contact" style="background:var(--gray-dark); color:#e5e7eb; padding:40px 0 28px; border-top:4px solid var(--blue);">
@@ -298,7 +301,7 @@
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap;">
         <div style="max-width:460px;">
           <img src="assets/images/logo.png" alt="เรียนชิว ติวเพลิน" style="height:50px; background:#fff; border-radius:12px; padding:4px; margin-bottom:10px;" />
-          <p id="cmsFooterDesc" style="font-size:0.85rem; color:#9ca3af;">สถาบันติวเตอร์เรียนชิว ติวเพลิน อยู่ใกล้โรงเรียนสิรินธรราชวิทยาลัย จ.นครปฐม ปูพื้นฐานแน่น เน้นความเข้าใจ ครบสายนักเรียน ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะ</p>
+          <p id="cmsFooterDesc" style="font-size:0.85rem; color:#9ca3af;">เรียนชิว ติวเพลิน อยู่ใกล้โรงเรียนสิรินธรราชวิทยาลัย จ.นครปฐม ปูพื้นฐานแน่น เน้นความเข้าใจ ครบสายนักเรียน ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะ</p>
           <div style="margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); font-size:0.8rem; color:#e5e7eb;">
             <div style="font-weight:600; color:#fde68a; margin-bottom:3px;"><i data-lucide="phone-call" style="vertical-align:-3px;"></i> เบอร์โทรติดต่อ: <a href="tel:0616200690" id="cmsFooterPhone" style="color:#fff; text-decoration:underline;">061-620-0690</a> • ติดต่อผ่าน LINE OA</div>
             <div style="color:#d1d5db;">หากลูกค้าหรือนักเรียนท่านใดพบปัญหา สามารถติดต่อมาที่ LINE OA หรือเบอร์โทรศัพท์นี้ได้ตลอดเวลาทำการ</div>

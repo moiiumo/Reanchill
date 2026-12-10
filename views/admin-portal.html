@@ -86,6 +86,75 @@
         <div class="card"><div class="card-body"><div style="font-size:0.78rem; color:var(--gray-muted);">สลิปรอตรวจ</div><div style="font-size:1.55rem; font-weight:700; color:var(--red);" id="admKpiSlips">0</div></div></div>
         <div class="card"><div class="card-body"><div style="font-size:0.78rem; color:var(--gray-muted);">หนังสือทั้งหมด</div><div style="font-size:1.55rem; font-weight:700; color:var(--green);" id="admKpiBooks">0</div></div></div>
       </div>
+      <div class="card" style="margin-bottom:18px; border:1.5px solid #bbf7d0; background:linear-gradient(135deg,#f0fdf4,#ffffff);"><div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3 style="color:#065f46;"><i data-lucide="wallet" style="vertical-align:-3px;"></i> แอดมินลงบัญชี / บันทึกรับชำระเงินเอง (สำหรับคอร์สสดหน้าร้าน หรือลูกค้าที่ไม่ได้แนบสลิปผ่านเว็บ)</h3>
+            <p style="font-size:0.78rem; color:var(--gray-muted);">บันทึกเข้ารายรับ-รายจ่ายในสมุดบัญชีผู้บริหาร คำนวณภาษี ประวัติใบเสร็จ และ Audit Log อัตโนมัติทันทีโดยไม่ต้องรอสลิป</p>
+          </div>
+          <span class="badge b-green">ซิงค์เข้าบัญชีผู้บริหารทันที</span>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>ประเภทรายการ</label>
+            <select id="admManType" class="form-control">
+              <option value="income">รายรับ (รับชำระค่าเรียน / หนังสือ)</option>
+              <option value="expense">รายจ่ายหน้าร้าน / อุปกรณ์</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>หมวดธุรกิจ</label>
+            <select id="admManCat" class="form-control">
+              <option value="onsite">ติว On-site (เรียนสด)</option>
+              <option value="online">ติว Online / ราชการ / วิศวะ</option>
+              <option value="book">ขายหนังสือ &amp; ชีทเรียน</option>
+              <option value="general">ค่าใช้จ่ายกลาง / หน้าร้าน</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ช่องทางการชำระเงิน</label>
+            <select id="admManMethod" class="form-control">
+              <option value="รับชำระเงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)">เงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)</option>
+              <option value="โอนเงินหน้าร้าน / PromptPay (แอดมินลงบัญชีเอง)">โอนเงินหน้าร้าน / PromptPay (ไม่ต้องแนบสลิป)</option>
+              <option value="รับชำระผ่าน LINE OA (แอดมินลงบัญชีเอง)">รับชำระผ่าน LINE OA</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>เลือกนักเรียนในระบบ (หรือเว้นว่างเพื่อพิมพ์ชื่อเอง)</label>
+            <select id="admManStuPick" class="form-control" onchange="onPickManualLedgerStudent()">
+              <option value="">-- พิมพ์ชื่อลูกค้า/นักเรียนเอง --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ชื่อลูกค้า / นักเรียน</label>
+            <input id="admManCustomer" class="form-control" placeholder="เช่น น้องภูผา (ป.6 คอร์สสด)" />
+          </div>
+          <div class="form-group">
+            <label>วันที่รับชำระ</label>
+            <input type="date" id="admManDate" class="form-control" value="2026-12-10" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group" style="grid-column:span 2;">
+            <label>รายละเอียดรายการ</label>
+            <input id="admManTitle" class="form-control" placeholder="เช่น ค่าเรียนสด On-site คณิต ป.6 ประจำเดือน ธ.ค. (ชำระหน้าร้าน)" />
+          </div>
+          <div class="form-group">
+            <label>จำนวนเงิน (บาท)</label>
+            <input type="number" id="admManAmount" class="form-control" min="1" placeholder="1200" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.81rem; cursor:pointer;">
+            <input type="checkbox" id="admManIssueReceipt" checked /> ออกใบเสร็จรับเงินเข้าประวัติย้อนหลังทันที (กรณีรายรับ)
+          </label>
+          <button class="btn btn-green" onclick="adminRecordManualLedger()"><i data-lucide="plus-circle"></i> บันทึกลงบัญชีทันที (ไม่ต้องแนบสลิป)</button>
+        </div>
+        <div id="adminManualLedgerRecent" style="margin-top:12px; display:flex; flex-direction:column; gap:6px;"></div>
+      </div></div>
+
       <div class="card" style="margin-bottom:18px;"><div class="card-body">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <h3>คิวสลิปโอนเงินรอตรวจสอบ (กดดูรายละเอียด / อนุมัติ / ไม่อนุมัติ)</h3>
@@ -212,57 +281,95 @@
       </div>
     </div>
 
-    <!-- GROUPED TAB: HOMEPAGE CMS + NEWS/LINE OA + HALL OF FAME -->
+    <!-- GROUPED TAB: HOMEPAGE CMS + LAYOUT MANAGER + CAREERS + NEWS/LINE OA + HALL OF FAME -->
     <div id="admin_cms" class="admin-view fade-in" style="display:none;">
       <div class="subtabs">
-        <button class="subtab-btn active" id="cmsSubBtn_page" onclick="switchCmsSubTab('page', this)"><i data-lucide="pen-square"></i> แก้ไขข้อความหน้าเพจหลักทั้งหมด</button>
+        <button class="subtab-btn active" id="cmsSubBtn_page" onclick="switchCmsSubTab('page', this)"><i data-lucide="pen-square"></i> แก้ไขข้อความ &amp; ลิงก์หน้าหลัก</button>
+        <button class="subtab-btn" id="cmsSubBtn_layout" onclick="switchCmsSubTab('layout', this)"><i data-lucide="layout-list"></i> จัดเรียงหน้าจอ &amp; เปิด/ปิดบล็อก</button>
+        <button class="subtab-btn" id="cmsSubBtn_careers" onclick="switchCmsSubTab('careers', this)"><i data-lucide="compass"></i> จัดการแนะแนวอาชีพ (มหาลัย &amp; เกณฑ์)</button>
         <button class="subtab-btn" id="cmsSubBtn_hof" onclick="switchCmsSubTab('hof', this)"><i data-lucide="trophy"></i> อวดลูกศิษย์ (หมุนทีละ 3 รูป)</button>
         <button class="subtab-btn" id="cmsSubBtn_news" onclick="switchCmsSubTab('news', this)"><i data-lucide="megaphone"></i> ข่าวสาร &amp; ซิงค์ LINE OA</button>
       </div>
 
-      <!-- Sub-tab 1: Full Public Homepage Text CMS WITH LIVE VISUAL LOCATION PREVIEW -->
+      <!-- Sub-tab 1: Full Public Homepage Text & Social Links CMS WITH LIVE VISUAL LOCATION PREVIEW -->
       <div id="cmsSub_page" class="cms-sub-view">
         <div class="card"><div class="card-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <div>
-              <h3 style="color:var(--blue-deep);">แก้ไขข้อความหน้าเว็บหลัก (คลิกช่องไหน ฝั่งขวาจะไฮไลต์ตำแหน่งบนหน้าเว็บทันที!)</h3>
-              <p style="font-size:0.79rem; color:var(--gray-muted);">เห็นภาพจำลองหน้าเว็บหลักแบบเรียลไทม์ ไม่ต้องสลับหน้าไปมาให้สับสน และบันทึกค่าเดิม → ค่าใหม่ใน Audit Log</p>
+              <h3 style="color:var(--blue-deep);">แก้ไขข้อความ หัวข้อย่อย ปุ่ม และลิงก์หน้าเว็บหลักทั้งหมด</h3>
+              <p style="font-size:0.79rem; color:var(--gray-muted);">คลิกช่องไหน ฝั่งขวาจะไฮไลต์ตำแหน่งทันที • บันทึกถาวรลงเครื่องและเก็บประวัติใน Audit Log</p>
             </div>
             <button class="btn btn-blue" onclick="saveHomepageCms()"><i data-lucide="save"></i> บันทึกขึ้นหน้าเว็บหลักทั้งหมด</button>
           </div>
           <div class="cms-split">
             <div>
-              <div style="font-size:0.78rem; font-weight:700; color:var(--orange); margin-bottom:6px;">โซนที่ 1: แบนเนอร์ด้านบนสุด (Hero Section)</div>
+              <div style="font-size:0.78rem; font-weight:700; color:var(--orange); margin-bottom:6px;">โซนที่ 1: แท็บเบราว์เซอร์ &amp; แบนเนอร์ด้านบนสุด (Hero Section)</div>
+              <div class="form-group"><label>ชื่อแท็บเบราว์เซอร์ (Browser Title)</label><input id="edCmsPageTitle" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
               <div class="form-row">
                 <div class="form-group"><label>ป้าย Badge บนสุด</label><input id="edCmsHeroBadge" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
-                <div class="form-group"><label>ชื่อสถาบันหลัก (Hero Title)</label><input id="edCmsHeroTitle" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>ชื่อแบรนด์หลัก (Hero Title)</label><input id="edCmsHeroTitle" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
               </div>
               <div class="form-row">
                 <div class="form-group"><label>สโลแกน Hero</label><input id="edCmsHeroSlogan" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
-                <div class="form-group"><label>เบอร์โทรศัพท์ติดต่อหลัก</label><input id="edCmsPhone" class="form-control" onfocus="hlCmsZone('support')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>หัวข้อกล่องวิดีโอ Hero</label><input id="edCmsHeroVideoTitle" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
               </div>
               <div class="form-group"><label>คำอธิบายใต้สโลแกน Hero</label><textarea id="edCmsHeroDesc" class="form-control" rows="2" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()"></textarea></div>
+              <div class="form-row">
+                <div class="form-group"><label>ข้อความปุ่มหลัก Hero (สีส้ม)</label><input id="edCmsHeroCtaPrimary" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>ข้อความปุ่มรอง Hero (สีเหลือง)</label><input id="edCmsHeroCtaSecondary" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
+              </div>
               <div class="form-row">
                 <div class="form-group"><label>จุดเด่น 1 (ใต้ปุ่ม Hero)</label><input id="edCmsBullet1" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
                 <div class="form-group"><label>จุดเด่น 2 (ใต้ปุ่ม Hero)</label><input id="edCmsBullet2" class="form-control" onfocus="hlCmsZone('hero')" oninput="livePreviewCms()" /></div>
               </div>
-              <div style="font-size:0.78rem; font-weight:700; color:var(--orange); margin:8px 0 6px;">โซนที่ 2–7: หัวข้อหมวดต่างๆ &amp; คลิปแนะนำหนังสือ</div>
+
+              <div style="font-size:0.78rem; font-weight:700; color:var(--orange); margin:10px 0 6px;">โซนที่ 2–7: หัวข้อและคำอธิบายย่อยของทุกหมวด + คลิปแนะนำหนังสือ</div>
               <div class="form-row">
-                <div class="form-group"><label>โซน 2: หัวข้อหมวดข่าวสาร (พื้นขาว)</label><input id="edCmsNewsTitle" class="form-control" onfocus="hlCmsZone('news')" oninput="livePreviewCms()" /></div>
-                <div class="form-group"><label>โซน 3: หัวข้อหมวดอวดลูกศิษย์ (พื้นครีม Doodle)</label><input id="edCmsHofTitle" class="form-control" onfocus="hlCmsZone('hof')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 2: หัวข้อข่าวสาร</label><input id="edCmsNewsTitle" class="form-control" onfocus="hlCmsZone('news')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 2: คำอธิบายย่อยข่าวสาร</label><input id="edCmsNewsSub" class="form-control" onfocus="hlCmsZone('news')" oninput="livePreviewCms()" /></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>โซน 4: หัวข้อคอร์สเรียน (พื้นขาว)</label><input id="edCmsCoursesTitle" class="form-control" onfocus="hlCmsZone('courses')" oninput="livePreviewCms()" /></div>
-                <div class="form-group"><label>โซน 5: หัวข้อคลิปแนะนำหนังสือ (พื้นครีม Doodle)</label><input id="edCmsBookVidTitle" class="form-control" onfocus="hlCmsZone('bookvid')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 3: หัวข้ออวดลูกศิษย์</label><input id="edCmsHofTitle" class="form-control" onfocus="hlCmsZone('hof')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 3: คำอธิบายย่อยอวดลูกศิษย์</label><input id="edCmsHofSub" class="form-control" onfocus="hlCmsZone('hof')" oninput="livePreviewCms()" /></div>
               </div>
-              <div class="form-group"><label>โซน 5: ลิงก์คลิปวิดีโอแนะนำหนังสือ (YouTube URL / MP4)</label><input id="edCmsBookVidUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=... (วางลิงก์คลิปโฆษณาหนังสือและวิธีใช้งาน)" onfocus="hlCmsZone('bookvid')" oninput="livePreviewCms()" /></div>
               <div class="form-row">
-                <div class="form-group"><label>โซน 6: หัวข้อร้านหนังสือ (พื้นขาว)</label><input id="edCmsShopTitle" class="form-control" onfocus="hlCmsZone('shop')" oninput="livePreviewCms()" /></div>
-                <div class="form-group"><label>โซน 7: หัวข้อแนะแนวอาชีพ (พื้นครีม Doodle)</label><input id="edCmsCareersTitle" class="form-control" onfocus="hlCmsZone('careers')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 4: หัวข้อคอร์สเรียน</label><input id="edCmsCoursesTitle" class="form-control" onfocus="hlCmsZone('courses')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 4: คำอธิบายย่อยคอร์สเรียน</label><input id="edCmsCoursesSub" class="form-control" onfocus="hlCmsZone('courses')" oninput="livePreviewCms()" /></div>
               </div>
-              <div style="font-size:0.78rem; font-weight:700; color:var(--orange); margin:8px 0 6px;">โซนที่ 8–9: แถบแจ้งปัญหา &amp; ท้ายเว็บ (Footer)</div>
-              <div class="form-group"><label>โซน 8: ข้อความแจ้งปัญหา (Support Notice • พื้นขาว)</label><textarea id="edCmsSupportMsg" class="form-control" rows="2" onfocus="hlCmsZone('support')" oninput="livePreviewCms()"></textarea></div>
-              <div class="form-group"><label>โซน 9: คำอธิบายสถาบันท้ายเว็บ (Footer)</label><textarea id="edCmsFooterDesc" class="form-control" rows="2" onfocus="hlCmsZone('footer')" oninput="livePreviewCms()"></textarea></div>
+              <div class="form-row">
+                <div class="form-group"><label>โซน 5: หัวข้อคลิปแนะนำหนังสือ</label><input id="edCmsBookVidTitle" class="form-control" onfocus="hlCmsZone('bookvid')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 5: คำอธิบายย่อยคลิปหนังสือ</label><input id="edCmsBookVidSub" class="form-control" onfocus="hlCmsZone('bookvid')" oninput="livePreviewCms()" /></div>
+              </div>
+              <div class="form-group"><label>โซน 5: ลิงก์คลิปวิดีโอแนะนำหนังสือ (YouTube URL / MP4)</label><input id="edCmsBookVidUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." onfocus="hlCmsZone('bookvid')" oninput="livePreviewCms()" /></div>
+              <div class="form-row">
+                <div class="form-group"><label>โซน 6: หัวข้อร้านหนังสือ</label><input id="edCmsShopTitle" class="form-control" onfocus="hlCmsZone('shop')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 6: คำอธิบายย่อยร้านหนังสือ</label><input id="edCmsShopSub" class="form-control" onfocus="hlCmsZone('shop')" oninput="livePreviewCms()" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>โซน 7: หัวข้อแนะแนวอาชีพ</label><input id="edCmsCareersTitle" class="form-control" onfocus="hlCmsZone('careers')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 7: คำอธิบายย่อยแนะแนวอาชีพ</label><input id="edCmsCareersSub" class="form-control" onfocus="hlCmsZone('careers')" oninput="livePreviewCms()" /></div>
+              </div>
+
+              <div style="font-size:0.78rem; font-weight:700; color:var(--orange); margin:10px 0 6px;">โซนที่ 8–9: ช่องทางโซเชียล ลิงก์ติดต่อจริง &amp; ท้ายเว็บ (Footer)</div>
+              <div class="form-row">
+                <div class="form-group"><label>โซน 8: หัวข้อช่องทางออนไลน์</label><input id="edCmsSocialTitle" class="form-control" onfocus="hlCmsZone('support')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>โซน 8: คำอธิบายย่อยโซเชียล</label><input id="edCmsSocialSub" class="form-control" onfocus="hlCmsZone('support')" oninput="livePreviewCms()" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>หัวข้อแถบแจ้งปัญหา (Support Title)</label><input id="edCmsSupportTitle" class="form-control" onfocus="hlCmsZone('support')" oninput="livePreviewCms()" /></div>
+                <div class="form-group"><label>เบอร์โทรศัพท์ติดต่อหลัก</label><input id="edCmsPhone" class="form-control" onfocus="hlCmsZone('support')" oninput="livePreviewCms()" /></div>
+              </div>
+              <div class="form-group"><label>ข้อความแจ้งปัญหา (Support Notice)</label><textarea id="edCmsSupportMsg" class="form-control" rows="2" onfocus="hlCmsZone('support')" oninput="livePreviewCms()"></textarea></div>
+              <div class="form-row">
+                <div class="form-group"><label>ลิงก์ LINE OA</label><input id="edCmsLinkLine" class="form-control" onfocus="hlCmsZone('support')" /></div>
+                <div class="form-group"><label>ลิงก์ Facebook Page</label><input id="edCmsLinkFb" class="form-control" onfocus="hlCmsZone('support')" /></div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-group"><label>ลิงก์ YouTube</label><input id="edCmsLinkYt" class="form-control" onfocus="hlCmsZone('support')" /></div>
+                <div class="form-group"><label>ลิงก์ TikTok</label><input id="edCmsLinkTiktok" class="form-control" onfocus="hlCmsZone('support')" /></div>
+                <div class="form-group"><label>ลิงก์ Instagram</label><input id="edCmsLinkIg" class="form-control" onfocus="hlCmsZone('support')" /></div>
+              </div>
+              <div class="form-group"><label>โซน 9: คำอธิบายท้ายเว็บ (Footer)</label><textarea id="edCmsFooterDesc" class="form-control" rows="2" onfocus="hlCmsZone('footer')" oninput="livePreviewCms()"></textarea></div>
             </div>
 
             <!-- LIVE VISUAL MINI-MAP OF HOMEPAGE (STRICT ALTERNATING WHITE / CREAM DOODLE!) -->
@@ -316,7 +423,63 @@
         </div></div>
       </div>
 
-      <!-- Sub-tab 2: Student Achievements / Hall of Fame Manager -->
+      <!-- Sub-tab 2: Homepage Layout Order & Section Show/Hide Manager -->
+      <div id="cmsSub_layout" class="cms-sub-view" style="display:none;">
+        <div class="card"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <h3 style="color:var(--blue-deep);"><i data-lucide="layout-list" style="vertical-align:-3px; color:var(--orange);"></i> จัดเรียงลำดับหน้าจอหลัก &amp; เปิด/ปิดการแสดงผลแต่ละบล็อก</h3>
+              <p style="font-size:0.79rem; color:var(--gray-muted);">กดเลื่อนขึ้น/ลงเพื่อสลับตำแหน่งบล็อกบนหน้าเว็บจริงได้ทันที ระบบสลับพื้นหลังขาว-ครีม Doodle ให้อัตโนมัติไม่ให้สีชนกัน</p>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="resetHomepageLayout()"><i data-lucide="rotate-ccw"></i> รีเซ็ตลำดับเริ่มต้น</button>
+          </div>
+          <div id="cmsLayoutManagerList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div></div>
+      </div>
+
+      <!-- Sub-tab 3: Career Guide CRUD (Universities, Qualifications, Updated Timestamp) -->
+      <div id="cmsSub_careers" class="cms-sub-view" style="display:none;">
+        <div class="card" style="margin-bottom:16px;"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 style="color:var(--blue-deep);"><i data-lucide="compass" style="vertical-align:-3px; color:var(--orange);"></i> เพิ่ม / แก้ไขข้อมูลแนะแนวอาชีพ (มหาวิทยาลัย &amp; คุณสมบัติการคัดเลือก)</h3>
+              <p style="font-size:0.78rem; color:var(--gray-muted);">ทุกครั้งที่บันทึก ระบบจะลงวันและเวลาที่อัปเดตล่าสุดให้อัตโนมัติ เพื่อให้นักเรียนเห็นว่าข้อมูลทันสมัย</p>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="clearAdminCareerForm()">ล้างฟอร์มเพิ่มอาชีพใหม่</button>
+          </div>
+          <input type="hidden" id="admCareerEditId" value="" />
+          <div class="form-row-3">
+            <div class="form-group"><label>ชื่ออาชีพ</label><input id="admCareerTitle" class="form-control" placeholder="เช่น วิศวกรคอมพิวเตอร์และ AI" /></div>
+            <div class="form-group"><label>หมวดสายอาชีพ</label><input id="admCareerCat" class="form-control" placeholder="เช่น สายสอบวิศวะ / สายวิทย์สุขภาพ" /></div>
+            <div class="form-group">
+              <label>คอร์สที่แนะนำเมื่อกดดู</label>
+              <select id="admCareerTrack" class="form-control">
+                <option value="online">สายนักเรียน (Online ป.6–ม.6)</option>
+                <option value="ocsc">สายสอบราชการ</option>
+                <option value="special">สายสอบวิศวะ (คอร์สพิเศษ)</option>
+                <option value="onsite">เรียนสด On-site</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>คำอธิบายลักษณะงาน</label><textarea id="admCareerDesc" class="form-control" rows="2" placeholder="อธิบายอาชีพและจุดเด่น..."></textarea></div>
+            <div class="form-group"><label>วิชาพื้นฐานที่ควรปู</label><input id="admCareerSubjects" class="form-control" placeholder="เช่น คณิตศาสตร์, ฟิสิกส์, TPAT3" /><label style="margin-top:6px;">ลิงก์คลิป YouTube แนะแนว</label><input id="admCareerYt" class="form-control" placeholder="https://www.youtube.com/..." /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>มหาวิทยาลัยและคณะที่เปิดสอน (พิมพ์แยกบรรทัดละ 1 แห่ง)</label><textarea id="admCareerUnis" class="form-control" rows="4" placeholder="จุฬาลงกรณ์มหาวิทยาลัย — คณะวิศวกรรมศาสตร์&#10;มหาวิทยาลัยมหิดล — คณะวิศวกรรมศาสตร์"></textarea></div>
+            <div class="form-group"><label>คุณสมบัติและเกณฑ์การคัดเลือก TCAS (พิมพ์แยกบรรทัดละ 1 ข้อ)</label><textarea id="admCareerQuals" class="form-control" rows="4" placeholder="จบ ม.6 แผนวิทย์–คณิต&#10;ใช้คะแนน TGAT + TPAT3 + A-Level คณิต 1"></textarea></div>
+          </div>
+          <div class="form-group"><label>เส้นทางอาชีพและรายได้เริ่มต้น</label><input id="admCareerPath" class="form-control" placeholder="เช่น วิศวกรซอฟต์แวร์, AI Engineer • รายได้เริ่มต้น 30,000 – 60,000+ บ./เดือน" /></div>
+          <button class="btn btn-blue" onclick="saveAdminCareer()"><i data-lucide="save"></i> บันทึกข้อมูลอาชีพ &amp; อัปเดตวันเวลาทันที</button>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h4 style="color:var(--blue-deep); margin-bottom:10px;">รายการแนะแนวอาชีพทั้งหมดบนหน้าเว็บ</h4>
+          <div id="adminCareersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div></div>
+      </div>
+
+      <!-- Sub-tab 4: Student Achievements / Hall of Fame Manager -->
       <div id="cmsSub_hof" class="cms-sub-view" style="display:none;">
         <div class="card" style="margin-bottom:16px;"><div class="card-body">
           <h3 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="trophy" style="vertical-align:-3px; color:var(--yellow);"></i> เพิ่มผลงานความสำเร็จลูกศิษย์ (แสดงหมุนทีละ 3 รูปบนหน้าหลัก)</h3>
@@ -338,7 +501,7 @@
             <h3 style="margin-bottom:10px; color:var(--blue-deep);"><i data-lucide="megaphone" style="vertical-align:-3px;"></i> โพสต์ข่าวสารลงหน้าเว็บไซต์</h3>
             <div class="form-row">
               <div class="form-group"><label>หัวข้อข่าว</label><input id="admNewsTitle" class="form-control" placeholder="เช่น เปิดรับสมัครคอร์สปิดเทอม" /></div>
-              <div class="form-group"><label>ป้ายกำกับ (Tag)</label><input id="admNewsTag" class="form-control" value="ประกาศสถาบัน" /></div>
+              <div class="form-group"><label>ป้ายกำกับ (Tag)</label><input id="admNewsTag" class="form-control" value="ประกาศเรียนชิว ติวเพลิน" /></div>
             </div>
             <div class="form-group"><label>รายละเอียดข่าว</label><textarea id="admNewsBody" class="form-control" rows="2" placeholder="ระบุรายละเอียดข่าวสารหรือโปรโมชัน..."></textarea></div>
             <div class="form-group"><label>ลิงก์คลิป YouTube (ถ้ามี)</label><input id="admNewsVideo" class="form-control" placeholder="https://www.youtube.com/watch?v=..." /></div>
@@ -590,7 +753,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
             <h3 style="color:#047857; margin-bottom:4px;"><i data-lucide="message-circle" style="vertical-align:-3px;"></i> ศูนย์เชื่อมต่อ LINE Official Account (LINE OA)</h3>
-            <div style="font-size:0.8rem; color:var(--gray-mid);" id="lineConnStatusDetail">พร้อมเชื่อมต่อกับ LINE OA ของสถาบันผ่าน Cloudflare Pages Functions</div>
+            <div style="font-size:0.8rem; color:var(--gray-mid);" id="lineConnStatusDetail">พร้อมเชื่อมต่อกับ LINE OA ของเรียนชิว ติวเพลินผ่าน Cloudflare Pages Functions</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="badge b-orange" id="lineConnStatusBadge">ยังไม่ทดสอบการเชื่อมต่อ</span>

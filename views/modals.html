@@ -128,7 +128,7 @@
     <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 12px; margin-bottom:12px;">
       <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.79rem; font-weight:600; cursor:pointer; color:var(--blue-deep);">
         <input type="checkbox" id="boConsent" style="margin-top:3px;" />
-        <span>ยินยอมให้สถาบันใช้ชื่อ-ที่อยู่และเบอร์โทรเพื่อการจัดส่งหนังสือตามนโยบาย PDPA (ขอลบข้อมูลภายหลังได้ที่โทร 061-620-0690 หรือ LINE OA) *</span>
+        <span>ยินยอมให้เรียนชิว ติวเพลินใช้ชื่อ-ที่อยู่และเบอร์โทรเพื่อการจัดส่งหนังสือตามนโยบาย PDPA (ขอลบข้อมูลภายหลังได้ที่โทร 061-620-0690 หรือ LINE OA) *</span>
       </label>
     </div>
     <button class="btn btn-green" style="width:100%; padding:13px; font-size:0.95rem;" onclick="submitBookOrder()"><i data-lucide="check-circle"></i> ยืนยันสั่งซื้อหนังสือและส่งสลิปโอนเงิน</button>
@@ -265,7 +265,7 @@
     <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:13px; margin-bottom:12px;">
       <div style="font-weight:700; color:var(--blue-deep); font-size:0.84rem; margin-bottom:5px; display:flex; align-items:center; gap:6px;"><i data-lucide="shield-check" style="color:var(--blue);"></i> ข้อตกลงเงื่อนไขการเรียน &amp; นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)</div>
       <p style="font-size:0.76rem; color:var(--gray-mid); margin-bottom:8px; line-height:1.55;">
-        สถาบันเรียนชิว ติวเพลิน จัดเก็บข้อมูลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) เพื่อใช้ในการเรียนการสอนและประชาสัมพันธ์ของสถาบัน <strong>ท่านสามารถแจ้งขอลบข้อมูลส่วนบุคคล (PDPA) ได้หลังจากที่คอร์สเรียนของท่านหมดอายุแล้วและไม่ได้เรียนกับสถาบันต่อ</strong> รวมถึงหากไม่ประสงค์ให้เผยแพร่ภาพเพื่อการตลาด สามารถติดต่อภายหลังได้ที่โทร <strong>061-620-0690</strong> หรือช่องทาง <strong>LINE OA</strong>
+        เรียนชิว ติวเพลิน จัดเก็บข้อมูลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) เพื่อใช้ในการเรียนการสอนและประชาสัมพันธ์ของเรียนชิว ติวเพลิน <strong>ท่านสามารถแจ้งขอลบข้อมูลส่วนบุคคล (PDPA) ได้หลังจากที่คอร์สเรียนของท่านหมดอายุแล้วและไม่ได้เรียนกับเรียนชิว ติวเพลินต่อ</strong> รวมถึงหากไม่ประสงค์ให้เผยแพร่ภาพเพื่อการตลาด สามารถติดต่อภายหลังได้ที่โทร <strong>061-620-0690</strong> หรือช่องทาง <strong>LINE OA</strong>
       </p>
       <label style="display:flex; align-items:flex-start; gap:9px; font-size:0.82rem; font-weight:700; cursor:pointer; color:var(--blue-deep); background:#fff; border:1.5px solid var(--blue-soft); border-radius:10px; padding:10px 12px;">
         <input type="checkbox" id="regSingleConsent" style="margin-top:3px; width:16px; height:16px;" />
@@ -366,7 +366,7 @@
         <button type="button" class="star-btn lit" onclick="setParentFeedbackStars(5)">★</button>
       </div>
     </div>
-    <div class="form-group"><label>ความคิดเห็น / ข้อเสนอแนะเพิ่มเติมถึงสถาบัน</label><textarea id="pfComment" class="form-control" rows="3" placeholder="เช่น ครูอธิบายเข้าใจง่าย ใจเย็น แต่ขอให้เพิ่มแบบฝึกหัดท้ายคาบอีกนิด..."></textarea></div>
+    <div class="form-group"><label>ความคิดเห็น / ข้อเสนอแนะเพิ่มเติมถึงแอดมินเรียนชิว ติวเพลิน</label><textarea id="pfComment" class="form-control" rows="3" placeholder="เช่น ครูอธิบายเข้าใจง่าย ใจเย็น แต่ขอให้เพิ่มแบบฝึกหัดท้ายคาบอีกนิด..."></textarea></div>
     <button class="btn btn-line" style="width:100%;" onclick="submitParentFeedback()"><i data-lucide="send"></i> ส่งความเห็นผ่าน LINE OA (เฉพาะแอดมิน/ผู้บริหาร)</button>
   </div>
 </div>
@@ -422,6 +422,23 @@
       <button class="btn btn-sm btn-outline" onclick="closeModal('examAttemptReviewModal')"><i data-lucide="x"></i></button>
     </div>
     <div id="earBody"></div>
+  </div>
+</div>
+
+<!-- Career Guide Detail Modal (Universities, Qualifications, Updated Timestamp) -->
+<div id="careerDetailModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:720px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+          <span class="badge b-yellow" id="cdCatBadge">สายอาชีพ</span>
+          <span class="badge b-blue" id="cdUpdatedBadge"><i data-lucide="clock"></i> อัปเดตล่าสุด</span>
+        </div>
+        <h3 id="cdTitle" style="color:var(--blue-deep); font-size:1.15rem;">รายละเอียดสายอาชีพ</h3>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="closeModal('careerDetailModal')"><i data-lucide="x"></i></button>
+    </div>
+    <div id="cdBody"></div>
   </div>
 </div>
 

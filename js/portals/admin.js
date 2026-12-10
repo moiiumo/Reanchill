@@ -22,32 +22,370 @@ function livePreviewCms() {
   pvShopTitle.textContent = edCmsShopTitle.value; pvSupportMsg.textContent = edCmsSupportMsg.value;
   pvPhone.textContent = edCmsPhone.value; pvFooterDesc.textContent = edCmsFooterDesc.value;
 }
+function fmtThaiDateTimeNow() {
+  const d = new Date();
+  const thM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  return `${d.getDate()} ${thM[d.getMonth()]} ${d.getFullYear()} เวลา ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`;
+}
+
 function loadCmsEditorValues() {
   if (!document.getElementById('edCmsHeroBadge')) return;
-  edCmsHeroBadge.value = homepageCms.heroBadge; edCmsHeroTitle.value = homepageCms.heroTitle;
-  edCmsHeroSlogan.value = homepageCms.heroSlogan; edCmsPhone.value = homepageCms.phone;
-  edCmsHeroDesc.value = homepageCms.heroDesc; edCmsBullet1.value = homepageCms.bullet1; edCmsBullet2.value = homepageCms.bullet2;
-  edCmsNewsTitle.value = homepageCms.newsTitle; edCmsHofTitle.value = homepageCms.hofTitle;
-  edCmsCoursesTitle.value = homepageCms.coursesTitle;
-  if (document.getElementById('edCmsBookVidTitle')) edCmsBookVidTitle.value = homepageCms.bookVidTitle;
-  if (document.getElementById('edCmsBookVidUrl')) edCmsBookVidUrl.value = homepageCms.bookVidUrl || '';
-  edCmsCareersTitle.value = homepageCms.careersTitle; edCmsShopTitle.value = homepageCms.shopTitle;
-  edCmsSupportMsg.value = homepageCms.supportMsg; edCmsFooterDesc.value = homepageCms.footerDesc;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  setVal('edCmsPageTitle', homepageCms.pageTitle || document.title);
+  setVal('edCmsHeroBadge', homepageCms.heroBadge);
+  setVal('edCmsHeroTitle', homepageCms.heroTitle);
+  setVal('edCmsHeroSlogan', homepageCms.heroSlogan);
+  setVal('edCmsHeroVideoTitle', homepageCms.heroVideoTitle);
+  setVal('edCmsHeroDesc', homepageCms.heroDesc);
+  setVal('edCmsHeroCtaPrimary', homepageCms.heroCtaPrimary);
+  setVal('edCmsHeroCtaSecondary', homepageCms.heroCtaSecondary);
+  setVal('edCmsBullet1', homepageCms.bullet1);
+  setVal('edCmsBullet2', homepageCms.bullet2);
+  setVal('edCmsNewsTitle', homepageCms.newsTitle);
+  setVal('edCmsNewsSub', homepageCms.newsSub);
+  setVal('edCmsHofTitle', homepageCms.hofTitle);
+  setVal('edCmsHofSub', homepageCms.hofSub);
+  setVal('edCmsCoursesTitle', homepageCms.coursesTitle);
+  setVal('edCmsCoursesSub', homepageCms.coursesSub);
+  setVal('edCmsBookVidTitle', homepageCms.bookVidTitle);
+  setVal('edCmsBookVidSub', homepageCms.bookVidSub);
+  setVal('edCmsBookVidUrl', homepageCms.bookVidUrl);
+  setVal('edCmsShopTitle', homepageCms.shopTitle);
+  setVal('edCmsShopSub', homepageCms.shopSub);
+  setVal('edCmsCareersTitle', homepageCms.careersTitle);
+  setVal('edCmsCareersSub', homepageCms.careersSub);
+  setVal('edCmsSocialTitle', homepageCms.socialTitle);
+  setVal('edCmsSocialSub', homepageCms.socialSub);
+  setVal('edCmsSupportTitle', homepageCms.supportTitle);
+  setVal('edCmsPhone', homepageCms.phone);
+  setVal('edCmsSupportMsg', homepageCms.supportMsg);
+  setVal('edCmsFooterDesc', homepageCms.footerDesc);
+  setVal('edCmsLinkLine', socialLinks.line);
+  setVal('edCmsLinkFb', socialLinks.fb);
+  setVal('edCmsLinkYt', socialLinks.yt);
+  setVal('edCmsLinkTiktok', socialLinks.tiktok);
+  setVal('edCmsLinkIg', socialLinks.ig);
   livePreviewCms();
 }
+
 function saveHomepageCms() {
   const oldSummary = `${homepageCms.heroTitle} • โทร ${homepageCms.phone}`;
-  homepageCms.heroBadge = edCmsHeroBadge.value.trim(); homepageCms.heroTitle = edCmsHeroTitle.value.trim();
-  homepageCms.heroSlogan = edCmsHeroSlogan.value.trim(); homepageCms.phone = edCmsPhone.value.trim() || '061-620-0690';
-  homepageCms.heroDesc = edCmsHeroDesc.value.trim(); homepageCms.bullet1 = edCmsBullet1.value.trim(); homepageCms.bullet2 = edCmsBullet2.value.trim();
-  homepageCms.newsTitle = edCmsNewsTitle.value.trim(); homepageCms.hofTitle = edCmsHofTitle.value.trim();
-  homepageCms.coursesTitle = edCmsCoursesTitle.value.trim();
-  if (document.getElementById('edCmsBookVidTitle')) homepageCms.bookVidTitle = edCmsBookVidTitle.value.trim();
-  if (document.getElementById('edCmsBookVidUrl')) homepageCms.bookVidUrl = edCmsBookVidUrl.value.trim();
-  homepageCms.careersTitle = edCmsCareersTitle.value.trim(); homepageCms.shopTitle = edCmsShopTitle.value.trim();
-  homepageCms.supportMsg = edCmsSupportMsg.value.trim(); homepageCms.footerDesc = edCmsFooterDesc.value.trim();
-  logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'แก้ไขข้อความหน้าเพจหลัก (CMS)', oldSummary, `${homepageCms.heroTitle} • โทร ${homepageCms.phone}`);
-  applyHomepageCms(); renderAdminPortal(); showToast('อัปเดตข้อความหน้าเว็บหลักทั้งหมดและบันทึกประวัติแล้ว!');
+  const getVal = (id, fallback) => { const el = document.getElementById(id); return el ? el.value.trim() : fallback; };
+  homepageCms.pageTitle = getVal('edCmsPageTitle', homepageCms.pageTitle);
+  homepageCms.heroBadge = getVal('edCmsHeroBadge', homepageCms.heroBadge);
+  homepageCms.heroTitle = getVal('edCmsHeroTitle', homepageCms.heroTitle);
+  homepageCms.heroSlogan = getVal('edCmsHeroSlogan', homepageCms.heroSlogan);
+  homepageCms.heroVideoTitle = getVal('edCmsHeroVideoTitle', homepageCms.heroVideoTitle);
+  homepageCms.heroDesc = getVal('edCmsHeroDesc', homepageCms.heroDesc);
+  homepageCms.heroCtaPrimary = getVal('edCmsHeroCtaPrimary', homepageCms.heroCtaPrimary);
+  homepageCms.heroCtaSecondary = getVal('edCmsHeroCtaSecondary', homepageCms.heroCtaSecondary);
+  homepageCms.bullet1 = getVal('edCmsBullet1', homepageCms.bullet1);
+  homepageCms.bullet2 = getVal('edCmsBullet2', homepageCms.bullet2);
+  homepageCms.newsTitle = getVal('edCmsNewsTitle', homepageCms.newsTitle);
+  homepageCms.newsSub = getVal('edCmsNewsSub', homepageCms.newsSub);
+  homepageCms.hofTitle = getVal('edCmsHofTitle', homepageCms.hofTitle);
+  homepageCms.hofSub = getVal('edCmsHofSub', homepageCms.hofSub);
+  homepageCms.coursesTitle = getVal('edCmsCoursesTitle', homepageCms.coursesTitle);
+  homepageCms.coursesSub = getVal('edCmsCoursesSub', homepageCms.coursesSub);
+  homepageCms.bookVidTitle = getVal('edCmsBookVidTitle', homepageCms.bookVidTitle);
+  homepageCms.bookVidSub = getVal('edCmsBookVidSub', homepageCms.bookVidSub);
+  homepageCms.bookVidUrl = getVal('edCmsBookVidUrl', homepageCms.bookVidUrl);
+  homepageCms.shopTitle = getVal('edCmsShopTitle', homepageCms.shopTitle);
+  homepageCms.shopSub = getVal('edCmsShopSub', homepageCms.shopSub);
+  homepageCms.careersTitle = getVal('edCmsCareersTitle', homepageCms.careersTitle);
+  homepageCms.careersSub = getVal('edCmsCareersSub', homepageCms.careersSub);
+  homepageCms.socialTitle = getVal('edCmsSocialTitle', homepageCms.socialTitle);
+  homepageCms.socialSub = getVal('edCmsSocialSub', homepageCms.socialSub);
+  homepageCms.supportTitle = getVal('edCmsSupportTitle', homepageCms.supportTitle);
+  homepageCms.phone = getVal('edCmsPhone', homepageCms.phone) || '061-620-0690';
+  homepageCms.supportMsg = getVal('edCmsSupportMsg', homepageCms.supportMsg);
+  homepageCms.footerDesc = getVal('edCmsFooterDesc', homepageCms.footerDesc);
+  socialLinks.line = getVal('edCmsLinkLine', socialLinks.line) || socialLinks.line;
+  socialLinks.fb = getVal('edCmsLinkFb', socialLinks.fb) || socialLinks.fb;
+  socialLinks.yt = getVal('edCmsLinkYt', socialLinks.yt) || socialLinks.yt;
+  socialLinks.tiktok = getVal('edCmsLinkTiktok', socialLinks.tiktok) || socialLinks.tiktok;
+  socialLinks.ig = getVal('edCmsLinkIg', socialLinks.ig) || socialLinks.ig;
+  if (typeof persistHomepageCms === 'function') persistHomepageCms();
+  logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'แก้ไขข้อความและลิงก์หน้าเพจหลัก (CMS)', oldSummary, `${homepageCms.heroTitle} • โทร ${homepageCms.phone}`);
+  applyHomepageCms(); renderAdminPortal(); showToast('อัปเดตข้อความและลิงก์หน้าเว็บหลักทั้งหมดเรียบร้อยแล้ว!');
+}
+
+const CMS_SECTION_LABELS = {
+  news: { name: 'ประชาสัมพันธ์ & ข่าวสารล่าสุด', desc: 'ประกาศรอบรับสมัคร โปรโมชัน และข่าวจาก LINE OA' },
+  halloffame: { name: 'อวดลูกศิษย์ (ความสำเร็จของลูกศิษย์)', desc: 'การ์ดผลงานสอบติดหมุนทีละ 3 รูป' },
+  courses: { name: 'หลักสูตรคอร์สเรียน & ตารางราคา', desc: 'สายนักเรียน ป.6–ม.6, สายสอบราชการ, สายสอบวิศวะ, เรียนสด On-site' },
+  'book-video': { name: 'คลิปแนะนำหนังสือ & วิธีใช้รหัสสอบ', desc: 'วิดีโอแนะนำหนังสือสรุปพิมพ์สีและขั้นตอน 3 ขั้น' },
+  shop: { name: 'ร้านหนังสือสรุปพิมพ์สี', desc: 'พรีวิวแนวตั้ง + ปุ่มสั่งซื้อหนังสือ' },
+  careers: { name: 'แนะแนวอาชีพ (มหาลัย & เกณฑ์คัดเลือก)', desc: 'ข้อมูลอาชีพ มหาวิทยาลัยที่เปิดสอน คุณสมบัติ TCAS และวันเวลาอัปเดต' },
+  'social-showcase': { name: 'ช่องทางโซเชียล (Facebook / YouTube) & แถบติดต่อ', desc: 'ฟีดเพจ Facebook, คลิป YouTube และแถบแจ้งปัญหา LINE OA / โทรศัพท์' }
+};
+
+function renderCmsLayoutManager() {
+  const box = document.getElementById('cmsLayoutManagerList');
+  if (!box) return;
+  const order = Array.isArray(homepageCms.sectionOrder) && homepageCms.sectionOrder.length
+    ? homepageCms.sectionOrder
+    : ['news', 'halloffame', 'courses', 'book-video', 'shop', 'careers', 'social-showcase'];
+  homepageCms.sectionOrder = order;
+  const hidden = homepageCms.hiddenSections || {};
+  box.innerHTML = order.map((secId, idx) => {
+    const meta = CMS_SECTION_LABELS[secId] || { name: secId, desc: '' };
+    const isHidden = Boolean(hidden[secId]);
+    return `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:11px 14px; border-radius:12px; border:1.5px solid ${isHidden ? '#e5e7eb' : '#c7d2fe'}; background:${isHidden ? '#f9fafb' : '#ffffff'}; opacity:${isHidden ? '0.68' : '1'};">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="badge ${isHidden ? 'b-gray' : 'b-blue'}" style="min-width:28px; justify-content:center;">${idx + 1}</span>
+        <div>
+          <strong style="color:var(--blue-deep);">${escHtml(meta.name)}</strong>
+          <div style="font-size:0.75rem; color:var(--gray-muted);">${escHtml(meta.desc)}</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-outline" ${idx === 0 ? 'disabled' : ''} onclick="moveHomepageSection('${secId}', -1)"><i data-lucide="arrow-up"></i> เลื่อนขึ้น</button>
+        <button class="btn btn-sm btn-outline" ${idx === order.length - 1 ? 'disabled' : ''} onclick="moveHomepageSection('${secId}', 1)"><i data-lucide="arrow-down"></i> เลื่อนลง</button>
+        <button class="btn btn-sm ${isHidden ? 'btn-green' : 'btn-orange'}" onclick="toggleHomepageSection('${secId}')">${isHidden ? 'เปิดแสดง' : 'ซ่อนบล็อกนี้'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  refreshIcons();
+}
+
+function moveHomepageSection(secId, delta) {
+  const order = [...(homepageCms.sectionOrder || ['news', 'halloffame', 'courses', 'book-video', 'shop', 'careers', 'social-showcase'])];
+  const idx = order.indexOf(secId);
+  const next = idx + delta;
+  if (idx < 0 || next < 0 || next >= order.length) return;
+  [order[idx], order[next]] = [order[next], order[idx]];
+  homepageCms.sectionOrder = order;
+  if (typeof persistHomepageCms === 'function') persistHomepageCms();
+  applyHomepageLayout();
+  renderCmsLayoutManager();
+  logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'จัดเรียงลำดับบล็อกหน้าเว็บหลัก', '-', order.join(' → '));
+  showToast('สลับตำแหน่งบล็อกบนหน้าเว็บหลักเรียบร้อยแล้ว!');
+}
+
+function toggleHomepageSection(secId) {
+  homepageCms.hiddenSections = homepageCms.hiddenSections || {};
+  homepageCms.hiddenSections[secId] = !homepageCms.hiddenSections[secId];
+  if (typeof persistHomepageCms === 'function') persistHomepageCms();
+  applyHomepageLayout();
+  renderCmsLayoutManager();
+  const stateLabel = homepageCms.hiddenSections[secId] ? 'ซ่อนชั่วคราว' : 'เปิดแสดง';
+  logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', `เปลี่ยนสถานะบล็อกหน้าหลัก (${secId})`, '-', stateLabel);
+  showToast(`ตั้งค่าบล็อกนี้เป็น "${stateLabel}" เรียบร้อย!`);
+}
+
+function resetHomepageLayout() {
+  homepageCms.sectionOrder = ['news', 'halloffame', 'courses', 'book-video', 'shop', 'careers', 'social-showcase'];
+  homepageCms.hiddenSections = {};
+  if (typeof persistHomepageCms === 'function') persistHomepageCms();
+  applyHomepageLayout();
+  renderCmsLayoutManager();
+  showToast('รีเซ็ตลำดับหน้าจอหลักกลับเป็นค่าเริ่มต้นแล้ว');
+}
+
+function clearAdminCareerForm() {
+  if (!document.getElementById('admCareerEditId')) return;
+  admCareerEditId.value = '';
+  admCareerTitle.value = '';
+  admCareerCat.value = '';
+  admCareerTrack.value = 'online';
+  admCareerDesc.value = '';
+  admCareerSubjects.value = '';
+  admCareerYt.value = socialLinks.yt || '';
+  admCareerUnis.value = '';
+  admCareerQuals.value = '';
+  admCareerPath.value = '';
+}
+
+function editAdminCareer(id) {
+  const cr = careers.find((x, i) => (x.id || ('CR_' + i)) === id);
+  if (!cr) return;
+  admCareerEditId.value = cr.id || id;
+  admCareerTitle.value = cr.title || '';
+  admCareerCat.value = cr.category || '';
+  admCareerTrack.value = cr.recommendedTrack || 'online';
+  admCareerDesc.value = cr.desc || '';
+  admCareerSubjects.value = cr.subjects || '';
+  admCareerYt.value = cr.yt || '';
+  admCareerUnis.value = (cr.universities || []).join('\n');
+  admCareerQuals.value = (cr.qualifications || []).join('\n');
+  admCareerPath.value = cr.careerPath || '';
+  showToast(`โหลดข้อมูล "${cr.title}" ขึ้นฟอร์มแก้ไขแล้ว`);
+}
+
+function saveAdminCareer() {
+  const title = admCareerTitle.value.trim();
+  if (!title) return showToast('กรุณากรอกชื่ออาชีพก่อนบันทึก');
+  const category = admCareerCat.value.trim() || 'แนะแนวอาชีพ';
+  const recommendedTrack = admCareerTrack.value || 'online';
+  const desc = admCareerDesc.value.trim() || 'ข้อมูลแนะแนวเส้นทางอาชีพและสาขาที่เกี่ยวข้อง';
+  const subjects = admCareerSubjects.value.trim() || 'คณิตศาสตร์, วิทยาศาสตร์, ภาษาอังกฤษ';
+  const yt = admCareerYt.value.trim() || socialLinks.yt;
+  const universities = admCareerUnis.value.split('\n').map(s => s.trim()).filter(Boolean);
+  const qualifications = admCareerQuals.value.split('\n').map(s => s.trim()).filter(Boolean);
+  const careerPath = admCareerPath.value.trim();
+  const updatedAt = fmtThaiDateTimeNow();
+  const editId = admCareerEditId.value.trim();
+
+  if (editId) {
+    const idx = careers.findIndex((x, i) => (x.id || ('CR_' + i)) === editId);
+    if (idx >= 0) {
+      careers[idx] = { ...careers[idx], id: editId, title, category, recommendedTrack, desc, subjects, yt, universities, qualifications, careerPath, updatedAt };
+      logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', `แก้ไขข้อมูลแนะแนวอาชีพ: ${title}`, '-', `อัปเดตเมื่อ ${updatedAt} (${universities.length} มหาลัย)`);
+    }
+  } else {
+    const newId = 'CR' + Date.now().toString().slice(-4);
+    careers.unshift({
+      id: newId, title, category, recommendedTrack, desc, subjects, yt, universities, qualifications, careerPath, updatedAt,
+      img: makeCover(title.slice(0, 18), category, '#39345c', '#d77e00')
+    });
+    logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', `เพิ่มแนะแนวอาชีพใหม่: ${title}`, '-', `อัปเดตเมื่อ ${updatedAt}`);
+  }
+  if (typeof persistHomepageCms === 'function') persistHomepageCms();
+  clearAdminCareerForm();
+  renderPublicCareers();
+  renderAdminCareersManager();
+  showToast(`บันทึกข้อมูลอาชีพ "${title}" พร้อมลงเวลาอัปเดต (${updatedAt}) แล้ว!`);
+}
+
+function deleteAdminCareer(id) {
+  const idx = careers.findIndex((x, i) => (x.id || ('CR_' + i)) === id);
+  if (idx < 0) return;
+  const removed = careers.splice(idx, 1)[0];
+  if (typeof persistHomepageCms === 'function') persistHomepageCms();
+  logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'ลบข้อมูลแนะแนวอาชีพ', removed.title, 'ลบแล้ว');
+  renderPublicCareers();
+  renderAdminCareersManager();
+  showToast('ลบรายการแนะแนวอาชีพแล้ว');
+}
+
+function renderAdminCareersManager() {
+  const box = document.getElementById('adminCareersList');
+  if (!box) return;
+  box.innerHTML = careers.map((cr, idx) => {
+    const cid = cr.id || ('CR_' + idx);
+    return `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; padding:11px 14px; border:1px solid #e6e7ef; border-radius:12px; background:#fff;">
+      <div style="flex:1; min-width:220px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:4px;">
+          <span class="badge b-yellow">${escHtml(cr.category || 'แนะแนวอาชีพ')}</span>
+          <strong style="color:var(--blue-deep);">${escHtml(cr.title)}</strong>
+        </div>
+        <div style="font-size:0.78rem; color:var(--gray-mid);">มหาลัยที่ระบุ: ${(cr.universities || []).length} แห่ง • เกณฑ์คัดเลือก: ${(cr.qualifications || []).length} ข้อ • <strong style="color:var(--blue);">อัปเดต: ${escHtml(cr.updatedAt || '-')}</strong></div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm btn-yellow" onclick="editAdminCareer('${cid}')">แก้ไข</button>
+        <button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteAdminCareer('${cid}')">ลบ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onPickManualLedgerStudent() {
+  const sel = document.getElementById('admManStuPick');
+  if (!sel || !sel.value) return;
+  const s = students.find(x => x.id === sel.value);
+  if (!s) return;
+  if (document.getElementById('admManCustomer')) admManCustomer.value = `${s.nick} (${s.full} • ${s.grade})`;
+  if (document.getElementById('admManCat')) admManCat.value = s.mode === 'onsite' ? 'onsite' : 'online';
+}
+
+function adminRecordManualLedger() {
+  const type = admManType.value;
+  const bizCat = admManCat.value;
+  const method = admManMethod.value;
+  const customer = admManCustomer.value.trim() || 'ลูกค้าหน้าร้าน (Walk-in)';
+  const date = admManDate.value || nowStamp().slice(0, 10);
+  const title = admManTitle.value.trim();
+  const amount = Number(admManAmount.value || 0);
+  const issueReceipt = Boolean(admManIssueReceipt && admManIssueReceipt.checked);
+  if (!title || amount <= 0) return showToast('กรุณากรอกรายละเอียดรายการและจำนวนเงินที่ถูกต้อง');
+
+  const m = bizCatMeta[bizCat] || bizCatMeta.onsite;
+  const txId = 'TXM' + Date.now().toString().slice(-5);
+  const fullTitle = `${customer}: ${title}`;
+  ledger.unshift({
+    id: txId,
+    date,
+    type,
+    bizCat,
+    taxTag: type === 'income' ? m.taxTag : ('expense_' + bizCat),
+    title: fullTitle,
+    amount,
+    method,
+    billImg: ''
+  });
+
+  accountingEditHistory.unshift({
+    id: 'AE' + Date.now(),
+    time: nowStamp(),
+    actor: 'แอดมินเมย์',
+    txId,
+    reason: 'แอดมินลงบัญชีรับชำระหน้าร้าน/คอร์สสดด้วยตนเอง (ไม่ต้องแนบสลิป)',
+    oldVal: '-',
+    newVal: `${type === 'income' ? '+' : '-'}${fmtBaht(amount)} (${m.short} • ${method})`
+  });
+
+  if (type === 'income') {
+    pendingSlips.unshift({
+      id: 'MAN-' + Date.now().toString().slice(-4),
+      stuNick: customer,
+      stuFull: customer,
+      username: '-',
+      parentInfo: method,
+      item: title,
+      bizCat,
+      slipDate: date,
+      slipTime: nowStamp().slice(11, 16),
+      amount,
+      status: 'approved',
+      rejectReason: '',
+      pdpaAccepted: true,
+      reviewedBy: 'แอดมินเมย์ (ลงบัญชีเอง • ไม่แนบสลิป)',
+      reviewedAt: nowStamp(),
+      slipImg: makeCover('รับชำระหน้าร้าน', `${customer} • ${fmtBaht(amount)}`, '#059669', '#39345c')
+    });
+    if (issueReceipt) {
+      receiptCounter++;
+      receiptHistory.unshift({
+        no: `RC-2026-${receiptCounter}`,
+        date,
+        payer: customer,
+        item: title,
+        bizCat,
+        amount,
+        discount: 0,
+        net: amount,
+        method,
+        note: 'แอดมินลงบัญชีรับชำระหน้าร้าน (ไม่ต้องแนบสลิป)'
+      });
+    }
+  }
+
+  logAudit('แอดมินเมย์', 'สลิป/การเงิน', `แอดมินลงบัญชีเอง (${type === 'income' ? 'รายรับ' : 'รายจ่าย'})`, '-', `${fullTitle} • ${fmtBaht(amount)} (${method})`);
+  admManTitle.value = '';
+  admManAmount.value = '';
+  renderAdminPortal();
+  if (typeof renderExecPortal === 'function') renderExecPortal();
+  showToast(`บันทึกลงบัญชี ${fmtBaht(amount)} เรียบร้อยแล้ว (ซิงค์เข้าบัญชีผู้บริหาร${type === 'income' && issueReceipt ? 'และประวัติใบเสร็จ' : ''}ทันที!)`);
+}
+
+function renderAdminManualLedgerList() {
+  const pick = document.getElementById('admManStuPick');
+  if (pick) {
+    const prev = pick.value;
+    pick.innerHTML = '<option value="">-- พิมพ์ชื่อลูกค้า/นักเรียนเอง --</option>' +
+      students.map(s => `<option value="${s.id}">${escHtml(s.nick)} — ${escHtml(s.full)} (${escHtml(s.grade)} • ${s.mode === 'onsite' ? 'เรียนสด' : 'Online'})</option>`).join('');
+    pick.value = prev;
+  }
+  const box = document.getElementById('adminManualLedgerRecent');
+  if (!box) return;
+  const recent = ledger.filter(tx => String(tx.id).startsWith('TXM') || String(tx.method || '').includes('เคาน์เตอร์') || String(tx.method || '').includes('แอดมิน')).slice(0, 4);
+  if (!recent.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div style="font-size:0.75rem; font-weight:700; color:#065f46; margin-top:4px;">รายการที่แอดมินลงบัญชีล่าสุด:</div>` +
+    recent.map(tx => `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.78rem; padding:7px 10px; border-radius:8px; background:#fff; border:1px solid #d1fae5;">
+      <div><strong>${escHtml(tx.title)}</strong> <span style="color:var(--gray-muted);">• ${fmtThaiYMD(tx.date)} • ${escHtml(tx.method)}</span></div>
+      <strong style="color:${tx.type === 'income' ? 'var(--green)' : 'var(--red)'};">${tx.type === 'income' ? '+' : '-'}${fmtBaht(tx.amount)}</strong>
+    </div>`).join('');
 }
 
 function adminSaveHof() {
@@ -289,7 +627,7 @@ function renderAdminPortal() {
     recStuSelect.innerHTML = students.map(s => `<option value="${s.id}">${escHtml(s.nick)} (${escHtml(s.grade)})</option>`).join('');
     appFormStuSelect.innerHTML = students.filter(s => s.mode === 'onsite').map(s => `<option value="${s.id}">${escHtml(s.nick)} — ${escHtml(s.full)} (${escHtml(s.grade)})</option>`).join('');
   }
-  renderReceiptHistoryTable(); renderParentFeedbackLists(); renderAuditLogs(); renderGoogleCalendar('adminGcalContainer', true); renderCalendarHistory(); if (typeof renderAdminLineOaHub === 'function') renderAdminLineOaHub(); refreshIcons();
+  renderAdminManualLedgerList(); renderCmsLayoutManager(); renderAdminCareersManager(); renderReceiptHistoryTable(); renderParentFeedbackLists(); renderAuditLogs(); renderGoogleCalendar('adminGcalContainer', true); renderCalendarHistory(); if (typeof renderAdminLineOaHub === 'function') renderAdminLineOaHub(); refreshIcons();
 }
 
 function onSelectReceiptStudent() { const s = students.find(x => x.id === recStuSelect.value); if (!s) return; const credit = tutorAbsenceCredits.find(c => c.actionType === 'discount_next_month' && c.affectedStudents.includes(s.id)); if (credit) { recDiscount.value = credit.amountPerStu; recNote.value = `หักส่วนลดกรณี ${credit.tutorNick} ลาสอนวันที่ ${credit.date}`; } else { recDiscount.value = 0; recNote.value = ''; } }
@@ -361,7 +699,7 @@ function adminSaveCourse() {
       logAudit('แอดมินเมย์', 'คอร์ส/ราคา', 'แก้ไขข้อมูลคอร์ส', oldV, `${n} (${admCPrice.value})`);
     } else {
       savedId = 'C' + Date.now();
-      courses.unshift({ id: savedId, cat: admCCat.value, gradeTag: admCCat.value === 'ocsc' ? 'สายสอบราชการ' : (admCCat.value === 'special' ? 'สายสอบวิศวะ' : 'ม.1'), name: n, price: admCPrice.value || '1,600 บ.', schedule: admCSchedule.value || 'เรียนออนไลน์ 365 วัน', desc: admCDesc.value || 'คอร์สเรียนใหม่จากสถาบัน', img: img || makeCover(n.slice(0, 18), admCPrice.value || 'คอร์สใหม่', '#39345c', '#d77e00') });
+      courses.unshift({ id: savedId, cat: admCCat.value, gradeTag: admCCat.value === 'ocsc' ? 'สายสอบราชการ' : (admCCat.value === 'special' ? 'สายสอบวิศวะ' : 'ม.1'), name: n, price: admCPrice.value || '1,600 บ.', schedule: admCSchedule.value || 'เรียนออนไลน์ 365 วัน', desc: admCDesc.value || 'คอร์สเรียนใหม่จากเรียนชิว ติวเพลิน', img: img || makeCover(n.slice(0, 18), admCPrice.value || 'คอร์สใหม่', '#39345c', '#d77e00') });
       courseVideoLibrary[savedId] = { intro: introText || `คำอธิบายคอร์ส "${n}" — เรียนครบทุกพาร์ทตามลำดับ พร้อมทบทวนได้ไม่จำกัด`, parts: [] };
       logAudit('แอดมินเมย์', 'คอร์ส/ราคา', 'สร้างคอร์สเรียนใหม่', '-', `${n} (${admCPrice.value})`);
     }
@@ -509,7 +847,7 @@ function markBookOutOfStock(bookId) {
   showToast(`อัปเดต "${b.name}" เป็น "หนังสือหมดแล้ว" บนหน้าร้านเรียบร้อย`);
 }
 function deleteBook(i) { const b = shopBooks.splice(i, 1)[0]; logAudit('แอดมินเมย์', 'หนังสือ/ออเดอร์', 'ลบหนังสือ', b.name, 'ลบแล้ว'); renderShop('publicShopGrid'); renderAdminPortal(); }
-function adminPublishNews(via) { let title, body, tag, videoUrl, source; if (via === 'lineoa') { const raw = lineOaNewsInput.value.trim(); if (!raw) return showToast('กรุณากรอกข้อความประกาศจาก LINE OA'); const clean = raw.replace(/^#ประกาศ\s*/i, ''); title = clean.slice(0, 46) + (clean.length > 46 ? '...' : ''); body = clean; tag = 'ประกาศ LINE OA'; videoUrl = ''; source = 'LINE OA'; lineOaNewsInput.value = ''; } else { title = admNewsTitle.value.trim(); if (!title) return showToast('กรุณากรอกหัวข้อข่าว'); body = admNewsBody.value.trim() || '-'; tag = admNewsTag.value.trim() || 'ประกาศสถาบัน'; videoUrl = admNewsVideo.value.trim(); source = 'เว็บ'; admNewsTitle.value = ''; admNewsBody.value = ''; admNewsVideo.value = ''; } newsItems.unshift({ id: 'N' + Date.now(), date: nowStamp().slice(0, 10), tag, source, title, body, img: makeCover(title.slice(0, 20), source === 'LINE OA' ? 'ซิงค์จาก LINE OA อัตโนมัติ' : tag, source === 'LINE OA' ? '#059669' : '#39345c', '#d77e00'), videoUrl }); logAudit(source === 'LINE OA' ? 'LINE OA Bot' : 'แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', `เผยแพร่ข่าวสาร (${source})`, '-', title); renderPublicNews(); renderAdminPortal(); showToast(via === 'lineoa' ? 'ซิงค์ประกาศจาก LINE OA ขึ้นหน้าเว็บหลักเรียบร้อย!' : 'เผยแพร่ข่าวขึ้นหน้าเว็บหลักแล้ว'); }
+function adminPublishNews(via) { let title, body, tag, videoUrl, source; if (via === 'lineoa') { const raw = lineOaNewsInput.value.trim(); if (!raw) return showToast('กรุณากรอกข้อความประกาศจาก LINE OA'); const clean = raw.replace(/^#ประกาศ\s*/i, ''); title = clean.slice(0, 46) + (clean.length > 46 ? '...' : ''); body = clean; tag = 'ประกาศ LINE OA'; videoUrl = ''; source = 'LINE OA'; lineOaNewsInput.value = ''; } else { title = admNewsTitle.value.trim(); if (!title) return showToast('กรุณากรอกหัวข้อข่าว'); body = admNewsBody.value.trim() || '-'; tag = admNewsTag.value.trim() || 'ประกาศเรียนชิว ติวเพลิน'; videoUrl = admNewsVideo.value.trim(); source = 'เว็บ'; admNewsTitle.value = ''; admNewsBody.value = ''; admNewsVideo.value = ''; } newsItems.unshift({ id: 'N' + Date.now(), date: nowStamp().slice(0, 10), tag, source, title, body, img: makeCover(title.slice(0, 20), source === 'LINE OA' ? 'ซิงค์จาก LINE OA อัตโนมัติ' : tag, source === 'LINE OA' ? '#059669' : '#39345c', '#d77e00'), videoUrl }); logAudit(source === 'LINE OA' ? 'LINE OA Bot' : 'แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', `เผยแพร่ข่าวสาร (${source})`, '-', title); renderPublicNews(); renderAdminPortal(); showToast(via === 'lineoa' ? 'ซิงค์ประกาศจาก LINE OA ขึ้นหน้าเว็บหลักเรียบร้อย!' : 'เผยแพร่ข่าวขึ้นหน้าเว็บหลักแล้ว'); }
 function deleteNews(i) { const n = newsItems.splice(i, 1)[0]; logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'ลบข่าวสาร', n.title, 'ลบแล้ว'); renderPublicNews(); renderAdminPortal(); }
 function adminSaveTutor() { const n = tNick.value.trim(); if (!n) return showToast('กรอกชื่อติวเตอร์'); tutors.push({ id: 'T' + Date.now(), nick: n, full: tFull.value, phone: tPhone.value, spec: tSpec.value, bio: tBio.value, basePay: Number(tBasePay.value || 3500), threshold: Number(tThreshold.value || 4), bonusPerHead: Number(tBonusPerHead.value || 250) }); logAudit('แอดมินเมย์', 'ติวเตอร์/ค่าตอบแทน', 'เพิ่มติวเตอร์ On-site', '-', `${n} (เหมา ${fmtBaht(tBasePay.value)})`); tNick.value = ''; renderAdminPortal(); showToast('เพิ่มติวเตอร์แล้ว'); }
 function deleteTutor(i) { const t = tutors.splice(i, 1)[0]; logAudit('แอดมินเมย์', 'ติวเตอร์/ค่าตอบแทน', 'นำติวเตอร์ออก', t.nick, 'ลบแล้ว'); renderAdminPortal(); }

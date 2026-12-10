@@ -157,7 +157,7 @@ function openOnsiteApplicationDoc(d) {
   docPrintBody.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #39345c; padding-bottom:12px; margin-bottom:14px;">
       <div>
-        <div style="font-size:1.25rem; font-weight:700; color:#39345c;">สถาบันติวเตอร์ เรียนชิว ติวเพลิน</div>
+        <div style="font-size:1.25rem; font-weight:700; color:#39345c;">เรียนชิว ติวเพลิน</div>
         <div style="font-size:0.78rem; color:#666666;">${contactInfo.address} • โทร ${contactInfo.phone} • ติดต่อ LINE OA</div>
       </div>
       <div style="display:flex; gap:12px; align-items:center;">
@@ -180,7 +180,7 @@ function openOnsiteApplicationDoc(d) {
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:24px; text-align:center; font-size:0.8rem;">
       <div>${d.sigImg ? `<img src="${d.sigImg}" style="height:56px; max-width:220px; object-fit:contain; display:block; margin:0 auto 4px;"/>` : '<div style="height:44px;"></div>'}<div>ลงชื่อ ................................................................ ผู้ปกครอง</div><div style="margin-top:4px;">( ................................................................ )</div><div style="margin-top:4px;">วันที่ ........ / ........ / ............</div></div>
-      <div><div style="height:44px;"></div><div>ลงชื่อ ................................................................ เจ้าหน้าที่รับสมัคร</div><div style="margin-top:4px;">( สถาบันเรียนชิว ติวเพลิน )</div><div style="margin-top:4px;">วันที่ ${fmtThaiYMD(nowStamp().slice(0, 10))}</div></div>
+      <div><div style="height:44px;"></div><div>ลงชื่อ ................................................................ เจ้าหน้าที่รับสมัคร</div><div style="margin-top:4px;">( เรียนชิว ติวเพลิน )</div><div style="margin-top:4px;">วันที่ ${fmtThaiYMD(nowStamp().slice(0, 10))}</div></div>
     </div>`;
   docPrintModal.classList.add('open'); refreshIcons();
 }
@@ -207,7 +207,7 @@ function openReceiptDoc(r) {
   docPrintModalTitle.textContent = `ใบเสร็จรับเงินเลขที่ ${r.no} (พร้อมพิมพ์ PDF)`;
   docPrintBody.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #39345c; padding-bottom:12px; margin-bottom:14px;">
-      <div><div style="font-size:1.25rem; font-weight:700; color:#39345c;">สถาบันติวเตอร์ เรียนชิว ติวเพลิน</div><div style="font-size:0.78rem; color:#666666;">${contactInfo.address}</div><div style="font-size:0.78rem; color:#666666;">โทร: ${contactInfo.phone} • ติดต่อผ่าน LINE OA</div></div>
+      <div><div style="font-size:1.25rem; font-weight:700; color:#39345c;">เรียนชิว ติวเพลิน</div><div style="font-size:0.78rem; color:#666666;">${contactInfo.address}</div><div style="font-size:0.78rem; color:#666666;">โทร: ${contactInfo.phone} • ติดต่อผ่าน LINE OA</div></div>
       <div style="text-align:right;"><div style="font-size:1.1rem; font-weight:700; color:#39345c;">ใบเสร็จรับเงิน / RECEIPT</div><div style="font-size:0.8rem;">เลขที่: <strong>${escHtml(r.no)}</strong></div><div style="font-size:0.8rem;">วันที่: ${fmtThaiYMD(r.date)}</div></div>
     </div>
     <div style="margin-bottom:10px; font-size:0.84rem;"><div><strong>ได้รับเงินจาก:</strong> ${escHtml(r.payer)}</div><div><strong>หมวดหมู่บริการ:</strong> ${escHtml(catLabel)} • <strong>ช่องทางชำระเงิน:</strong> ${escHtml(r.method)}</div></div>
@@ -221,6 +221,6 @@ function openReceiptDoc(r) {
     </table>
     ${r.note ? `<div style="font-size:0.79rem; color:#666666; margin-bottom:14px;"><strong>หมายเหตุ:</strong> ${escHtml(r.note)}</div>` : ''}
     <div style="font-size:0.74rem; color:#666666; border-top:1px dashed #cbd5e1; padding-top:8px; margin-top:10px;">* หากพบปัญหาในการเรียนหรือสอบถามข้อมูลใบเสร็จ กรุณาติดต่อ LINE OA หรือโทร ${contactInfo.phone}</div>
-    <div style="display:flex; justify-content:flex-end; margin-top:24px; text-align:center; font-size:0.8rem;"><div><div style="height:36px;"></div><div>ลงชื่อ ............................................................ ผู้รับเงิน</div><div style="margin-top:4px;">( เจ้าหน้าที่สถาบันเรียนชิว ติวเพลิน )</div></div></div>`;
+    <div style="display:flex; justify-content:flex-end; margin-top:24px; text-align:center; font-size:0.8rem;"><div><div style="height:36px;"></div><div>ลงชื่อ ............................................................ ผู้รับเงิน</div><div style="margin-top:4px;">( เจ้าหน้าที่เรียนชิว ติวเพลิน )</div></div></div>`;
   docPrintModal.classList.add('open'); refreshIcons();
 }

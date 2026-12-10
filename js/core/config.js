@@ -1,5 +1,5 @@
 // ==================== RUNTIME CONFIGURATION (CLOUDFLARE PAGES + SUPABASE) ====================
-// ค่าเริ่มต้นชี้ไปยัง Supabase Project ของสถาบัน และดึงค่า Publishable/Anon Key
+// ค่าเริ่มต้นชี้ไปยัง Supabase Project ของเรียนชิว ติวเพลิน และดึงค่า Publishable/Anon Key
 // อัตโนมัติจาก Cloudflare Pages Function (/api/config) เพื่อไม่ให้ฝังคีย์ลับไว้ใน Git
 
 const REANCHILL_CONFIG = {

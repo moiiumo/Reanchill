@@ -5,28 +5,97 @@ function jumpToCourseTrack(cat) {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+const HOMEPAGE_CMS_STORAGE_KEY = 'reanchill_homepage_cms_v1';
+let _cmsHydratedFromStorage = false;
+
+function loadSavedHomepageCmsOnce() {
+  if (_cmsHydratedFromStorage) return;
+  _cmsHydratedFromStorage = true;
+  try {
+    const raw = localStorage.getItem(HOMEPAGE_CMS_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && saved.homepageCms) Object.assign(homepageCms, saved.homepageCms);
+    if (saved && saved.socialLinks) Object.assign(socialLinks, saved.socialLinks);
+    if (saved && Array.isArray(saved.careers) && saved.careers.length) careers = saved.careers;
+  } catch (_) {}
+}
+
+function persistHomepageCms() {
+  try {
+    localStorage.setItem(HOMEPAGE_CMS_STORAGE_KEY, JSON.stringify({ homepageCms, socialLinks, careers }));
+  } catch (_) {}
+}
+
+function applyHomepageLayout() {
+  const container = document.getElementById('publicSectionsContainer');
+  if (!container) return;
+  const defaultOrder = ['news', 'halloffame', 'courses', 'book-video', 'shop', 'careers', 'social-showcase'];
+  const order = Array.isArray(homepageCms.sectionOrder) && homepageCms.sectionOrder.length ? homepageCms.sectionOrder : defaultOrder;
+  const hidden = homepageCms.hiddenSections || {};
+  let visibleIdx = 0;
+  order.forEach((secId) => {
+    const el = document.getElementById(secId);
+    if (!el) return;
+    container.appendChild(el);
+    if (hidden[secId]) {
+      el.style.display = 'none';
+    } else {
+      el.style.display = '';
+      el.classList.remove('sec-white', 'sec-cream');
+      el.classList.add(visibleIdx % 2 === 0 ? 'sec-white' : 'sec-cream');
+      visibleIdx++;
+    }
+  });
+}
+
 function applyHomepageCms() {
+  loadSavedHomepageCmsOnce();
+  if (homepageCms.pageTitle) document.title = homepageCms.pageTitle;
   contactInfo.phone = homepageCms.phone;
   contactInfo.phoneRaw = homepageCms.phone.replace(/[^0-9]/g, '');
   cmsHeroBadge.innerHTML = `<i data-lucide="sparkles"></i> ${escHtml(homepageCms.heroBadge)}`;
   cmsHeroTitle.textContent = homepageCms.heroTitle;
   cmsHeroSlogan.textContent = homepageCms.heroSlogan;
   cmsHeroDesc.textContent = homepageCms.heroDesc;
+  if (document.getElementById('cmsHeroCtaPrimary') && homepageCms.heroCtaPrimary) {
+    cmsHeroCtaPrimary.innerHTML = `<i data-lucide="book-open"></i> ${escHtml(homepageCms.heroCtaPrimary)}`;
+  }
+  if (document.getElementById('cmsHeroCtaSecondary') && homepageCms.heroCtaSecondary) {
+    cmsHeroCtaSecondary.innerHTML = `<i data-lucide="file-pen-line"></i> ${escHtml(homepageCms.heroCtaSecondary)}`;
+  }
+  if (document.getElementById('cmsHeroVideoTitle') && homepageCms.heroVideoTitle) {
+    cmsHeroVideoTitle.textContent = homepageCms.heroVideoTitle;
+  }
   cmsHeroBullet1.textContent = homepageCms.bullet1;
   cmsHeroBullet2.textContent = homepageCms.bullet2;
   cmsNewsTitle.textContent = homepageCms.newsTitle;
+  if (document.getElementById('cmsNewsSub') && homepageCms.newsSub) cmsNewsSub.textContent = homepageCms.newsSub;
   cmsHofTitle.textContent = homepageCms.hofTitle;
+  if (document.getElementById('cmsHofSub') && homepageCms.hofSub) cmsHofSub.textContent = homepageCms.hofSub;
   cmsCoursesTitle.textContent = homepageCms.coursesTitle;
+  if (document.getElementById('cmsCoursesSub') && homepageCms.coursesSub) cmsCoursesSub.textContent = homepageCms.coursesSub;
   if (document.getElementById('cmsBookVidTitle')) cmsBookVidTitle.textContent = homepageCms.bookVidTitle;
+  if (document.getElementById('cmsBookVidSub') && homepageCms.bookVidSub) cmsBookVidSub.textContent = homepageCms.bookVidSub;
   cmsCareersTitle.textContent = homepageCms.careersTitle;
+  if (document.getElementById('cmsCareersSub') && homepageCms.careersSub) cmsCareersSub.textContent = homepageCms.careersSub;
   cmsShopTitle.textContent = homepageCms.shopTitle;
+  if (document.getElementById('cmsShopSub') && homepageCms.shopSub) cmsShopSub.textContent = homepageCms.shopSub;
+  if (document.getElementById('cmsSocialTitle') && homepageCms.socialTitle) cmsSocialTitle.textContent = homepageCms.socialTitle;
+  if (document.getElementById('cmsSocialSub') && homepageCms.socialSub) cmsSocialSub.textContent = homepageCms.socialSub;
+  if (document.getElementById('cmsSupportTitle') && homepageCms.supportTitle) cmsSupportTitle.textContent = homepageCms.supportTitle;
   cmsSupportMsg.textContent = homepageCms.supportMsg;
   cmsSupportPhoneBtn.href = 'tel:' + contactInfo.phoneRaw;
   cmsSupportPhoneBtn.innerHTML = `<i data-lucide="phone"></i> โทร ${escHtml(contactInfo.phone)}`;
+  if (document.getElementById('cmsFbChannelBtn')) cmsFbChannelBtn.href = socialLinks.fb;
+  if (document.getElementById('cmsYtChannelBtn')) cmsYtChannelBtn.href = socialLinks.yt;
+  if (document.getElementById('cmsLineOaSupportBtn')) cmsLineOaSupportBtn.href = socialLinks.line;
   cmsFooterDesc.textContent = homepageCms.footerDesc;
   cmsFooterPhone.href = 'tel:' + contactInfo.phoneRaw;
   cmsFooterPhone.textContent = contactInfo.phone;
+  applyHomepageLayout();
   renderSocialLinks();
+  renderSocialShowcase();
   refreshIcons();
 }
 
@@ -51,7 +120,7 @@ function startHofAutoRotate() { if (hofTimer) clearInterval(hofTimer); hofTimer 
 
 // ==================== PUBLIC RENDERERS ====================
 function playIntroVideo() {
-  heroVideoStage.innerHTML = `<div style="padding:18px;"><span class="badge b-yellow" style="margin-bottom:8px;">กำลังเล่นคลิปแนะนำสถาบัน</span><h3>ยินดีต้อนรับสู่ ${escHtml(homepageCms.heroTitle)}</h3><p style="font-size:0.82rem; color:#fed190; margin:8px 0 12px;">ครบทั้งสายนักเรียน ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะ พร้อมระบบออนไลน์ปักหมุดเวลาได้</p><a href="#courses" class="btn btn-orange btn-sm">ดูคอร์สเรียนทั้งหมด</a></div>`;
+  heroVideoStage.innerHTML = `<div style="padding:18px;"><span class="badge b-yellow" style="margin-bottom:8px;">กำลังเล่นคลิปแนะนำเรียนชิว ติวเพลิน</span><h3>ยินดีต้อนรับสู่ ${escHtml(homepageCms.heroTitle)}</h3><p style="font-size:0.82rem; color:#fed190; margin:8px 0 12px;">ครบทั้งสายนักเรียน ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะ พร้อมระบบออนไลน์ปักหมุดเวลาได้</p><a href="#courses" class="btn btn-orange btn-sm">ดูคอร์สเรียนทั้งหมด</a></div>`;
 }
 function playBookPromoVideo() {
   const url = (homepageCms.bookVidUrl || '').trim();
@@ -125,7 +194,68 @@ function setCourseCat(cat, gradeFilter) {
 }
 
 function renderPublicCareers() {
-  publicCareerGrid.innerHTML = careers.map(cr => `<div class="card"><div style="position:relative;"><img src="${cr.img}" class="card-cover"/><a href="${cr.yt}" target="_blank" style="position:absolute; bottom:10px; right:10px; background:var(--red); color:#fff; padding:5px 12px; border-radius:999px; font-size:0.75rem; font-weight:600; display:inline-flex; align-items:center; gap:5px;"><i data-lucide="youtube"></i> ดูคลิป</a></div><div class="card-body"><h3 style="font-size:0.98rem; margin-bottom:5px;">${escHtml(cr.title)}</h3><p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:8px;">${escHtml(cr.desc)}</p><div style="font-size:0.78rem; background:var(--gray-bg); padding:7px 10px; border-radius:10px;"><strong>วิชาพื้นฐานแนะนำ:</strong> ${escHtml(cr.subjects)}</div></div></div>`).join('');
+  publicCareerGrid.innerHTML = careers.map((cr, idx) => {
+    const cid = cr.id || ('CR_' + idx);
+    const uniCnt = Array.isArray(cr.universities) ? cr.universities.length : 0;
+    const qualCnt = Array.isArray(cr.qualifications) ? cr.qualifications.length : 0;
+    return `<div class="card" style="display:flex; flex-direction:column;">
+      <div style="position:relative; cursor:pointer;" onclick="openCareerDetailModal('${cid}')">
+        <img src="${cr.img}" class="card-cover"/>
+        <span class="badge b-yellow" style="position:absolute; top:10px; left:10px; box-shadow:0 2px 8px rgba(0,0,0,0.18);">${escHtml(cr.category || 'แนะแนวอาชีพ')}</span>
+        ${cr.yt ? `<a href="${cr.yt}" target="_blank" onclick="event.stopPropagation()" style="position:absolute; bottom:10px; right:10px; background:var(--red); color:#fff; padding:5px 12px; border-radius:999px; font-size:0.75rem; font-weight:600; display:inline-flex; align-items:center; gap:5px;"><i data-lucide="youtube"></i> ดูคลิป</a>` : ''}
+      </div>
+      <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; font-size:0.72rem; color:var(--gray-muted);">
+          <span style="display:inline-flex; align-items:center; gap:4px; color:var(--blue); font-weight:600;"><i data-lucide="clock" style="width:13px; height:13px;"></i> อัปเดต: ${escHtml(cr.updatedAt || '10 ธ.ค. 2026')}</span>
+          ${uniCnt ? `<span class="badge b-blue" style="font-size:0.68rem;">${uniCnt} มหาลัย • ${qualCnt} เกณฑ์คัดเลือก</span>` : ''}
+        </div>
+        <h3 style="font-size:0.98rem; margin-bottom:5px; cursor:pointer; color:var(--blue-deep);" onclick="openCareerDetailModal('${cid}')">${escHtml(cr.title)}</h3>
+        <p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:8px;">${escHtml(cr.desc)}</p>
+        <div style="font-size:0.78rem; background:var(--gray-bg); padding:7px 10px; border-radius:10px; margin-bottom:10px;"><strong>วิชาพื้นฐานแนะนำ:</strong> ${escHtml(cr.subjects)}</div>
+        <div style="margin-top:auto; display:flex; gap:8px;">
+          <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="openCareerDetailModal('${cid}')"><i data-lucide="graduation-cap"></i> ดูมหาลัย &amp; คุณสมบัติคัดเลือก</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  refreshIcons();
+}
+
+function openCareerDetailModal(cid) {
+  const cr = careers.find((x, i) => (x.id || ('CR_' + i)) === cid) || careers[0];
+  if (!cr) return;
+  cdCatBadge.textContent = cr.category || 'แนะแนวอาชีพ';
+  cdUpdatedBadge.innerHTML = `<i data-lucide="clock"></i> อัปเดตล่าสุด: ${escHtml(cr.updatedAt || '10 ธ.ค. 2026')}`;
+  cdTitle.textContent = cr.title;
+  const unis = Array.isArray(cr.universities) && cr.universities.length ? cr.universities : ['เปิดสอนในมหาวิทยาลัยชั้นนำทั่วประเทศ (สอบถามเพิ่มเติมผ่านแอดมิน)'];
+  const quals = Array.isArray(cr.qualifications) && cr.qualifications.length ? cr.qualifications : ['ติดตามเกณฑ์ TCAS ประจำปีของแต่ละคณะและมหาวิทยาลัย'];
+  const recTrack = cr.recommendedTrack || 'online';
+  cdBody.innerHTML = `
+    <div style="background:var(--gray-bg); border-radius:12px; padding:12px 14px; margin-bottom:12px; font-size:0.84rem; color:var(--gray-dark); line-height:1.6;">
+      ${escHtml(cr.desc)}
+      <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #d1d5db; font-size:0.8rem;">
+        <strong style="color:var(--blue-deep);">วิชาที่ควรปูพื้นฐาน:</strong> ${escHtml(cr.subjects || '-')}
+      </div>
+    </div>
+    <div style="border:1.5px solid #dbeafe; background:#f8fbff; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+      <h4 style="color:var(--blue-deep); font-size:0.92rem; margin-bottom:8px; display:flex; align-items:center; gap:6px;"><i data-lucide="school" style="color:var(--blue);"></i> มหาวิทยาลัยและคณะที่เปิดสอน</h4>
+      <ul style="margin:0 0 0 18px; padding:0; font-size:0.82rem; color:var(--gray-dark); line-height:1.7;">
+        ${unis.map((u) => `<li>${escHtml(u)}</li>`).join('')}
+      </ul>
+    </div>
+    <div style="border:1.5px solid #fde68a; background:#fffdf5; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+      <h4 style="color:#92400e; font-size:0.92rem; margin-bottom:8px; display:flex; align-items:center; gap:6px;"><i data-lucide="clipboard-check" style="color:var(--orange);"></i> คุณสมบัติและเกณฑ์การคัดเลือก (TCAS / วิชาสอบ)</h4>
+      <ul style="margin:0 0 0 18px; padding:0; font-size:0.82rem; color:var(--gray-dark); line-height:1.7;">
+        ${quals.map((q) => `<li>${escHtml(q)}</li>`).join('')}
+      </ul>
+    </div>
+    ${cr.careerPath ? `<div style="border:1px solid #bbf7d0; background:#f0fdf4; border-radius:12px; padding:10px 14px; margin-bottom:14px; font-size:0.82rem; color:#065f46;"><strong>เส้นทางอาชีพ &amp; รายได้เริ่มต้น:</strong> ${escHtml(cr.careerPath)}</div>` : ''}
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      ${cr.yt ? `<a href="${cr.yt}" target="_blank" class="btn btn-red btn-sm" style="flex:1;"><i data-lucide="youtube"></i> ดูคลิปแนะแนวบน YouTube</a>` : ''}
+      <button type="button" class="btn btn-orange btn-sm" style="flex:1;" onclick="closeModal('careerDetailModal'); jumpToCourseTrack('${recTrack}');"><i data-lucide="book-open"></i> ดูคอร์สที่เหมาะกับสายนี้</button>
+      <a href="${socialLinks.line}" target="_blank" class="btn btn-line btn-sm"><i data-lucide="message-circle"></i> ปรึกษาแอดมินทาง LINE OA</a>
+    </div>`;
+  careerDetailModal.classList.add('open');
   refreshIcons();
 }
 function renderShop(targetId) {
