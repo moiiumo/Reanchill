@@ -532,5 +532,203 @@ function renderAdminLineOaHub() {
       </div>`).join('');
   }
 
+  renderLineOaE2EPanel();
   refreshIcons();
+}
+
+// ==================== 3-WAY INTERACTIVE LINE OA END-TO-END TEST SIMULATOR ====================
+let lineE2EPhoneMessages = [
+  {
+    kind: 'system',
+    text: 'พร้อมทดสอบระบบ LINE OA ครบวงจร! กดปุ่มทีละขั้นทางซ้าย หรือกด "รันเทสครบ 3 ขั้นตอนอัตโนมัติ" เพื่อดูการทำงานจริง',
+  },
+];
+let lineE2EStepDone = { 1: false, 2: false, 3: false };
+
+function renderLineOaE2EPanel() {
+  const phone = document.getElementById('e2eParentPhoneChat');
+  if (phone) {
+    phone.innerHTML = lineE2EPhoneMessages.map((m) => {
+      if (m.kind === 'system') {
+        return `<div style="text-align:center;"><span style="display:inline-block; background:rgba(15,23,42,0.35); color:#fff; font-size:0.71rem; padding:4px 12px; border-radius:999px;">${escHtml(m.text)}</span></div>`;
+      }
+      if (m.kind === 'parent') {
+        return `<div style="display:flex; justify-content:flex-end;">
+          <div style="max-width:82%; background:#9de69b; color:#1f2937; padding:9px 12px; border-radius:14px 14px 4px 14px; font-size:0.8rem; line-height:1.5; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size:0.68rem; font-weight:700; color:#166534; margin-bottom:2px;">คุณแม่ต้นกล้า (ผู้ปกครอง)</div>
+            <div>${escHtml(m.text)}</div>
+            <div style="font-size:0.65rem; color:#4b5563; text-align:right; margin-top:3px;">อ่านแล้ว • ${m.time}</div>
+          </div>
+        </div>`;
+      }
+      if (m.kind === 'promo_flex') {
+        return `<div style="max-width:90%;">
+          <div style="font-size:0.69rem; color:#f1f5f9; margin-bottom:3px; font-weight:600;">📣 แอดมินส่งประกาศโฆษณาผ่าน LINE OA • ${m.time}</div>
+          <div style="background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.16);">
+            <div style="background:#39345c; color:#fff; padding:10px 13px;">
+              <div style="font-size:0.68rem; color:#ffd166; font-weight:700;">โปรโมชัน &amp; ข่าวสาร • เรียนชิว ติวเพลิน</div>
+              <div style="font-size:0.9rem; font-weight:700; margin-top:2px;">${escHtml(m.title)}</div>
+            </div>
+            <div style="padding:11px 13px; font-size:0.8rem; color:#333042; line-height:1.55;">
+              ${escHtml(m.text)}
+              <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0; display:flex; justify-content:space-between; font-size:0.7rem; color:#64748b;">
+                <span>โทร 061-620-0690</span>
+                <span style="color:#059669; font-weight:700;">LINE OA @382fdhff</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (m.kind === 'tutor_flex') {
+        return `<div style="max-width:92%;">
+          <div style="font-size:0.69rem; color:#f1f5f9; margin-bottom:3px; font-weight:600;">⭐ ติวเตอร์ส่งรายงานพัฒนาการลูกผ่าน LINE OA • ${m.time}</div>
+          <div style="background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.16);">
+            <div style="background:#06c755; color:#fff; padding:9px 13px; font-weight:700; font-size:0.83rem;">รายงานพัฒนาการเรียน • เรียนชิว ติวเพลิน</div>
+            <div style="padding:11px 13px; font-size:0.8rem; color:#333042;">
+              <div style="font-weight:700; color:#39345c; font-size:0.9rem;">น้องต้นกล้า (ป.6 คณิตศาสตร์ ห้อง A)</div>
+              <div style="color:#d77e00; font-size:0.92rem; font-weight:700; margin:3px 0;">★★★★★ (เข้าใจดีมาก)</div>
+              <div style="background:#fff8f1; border-radius:8px; padding:8px 10px; margin:6px 0;">"${escHtml(m.text)}"</div>
+              <div style="font-size:0.7rem; color:#6b7280; margin-bottom:8px;">ส่งโดย ครูพี่บอส • ระบบส่งตรงเข้า LINE ผู้ปกครอง</div>
+              <div style="border-top:1px dashed #cbd5e1; padding-top:8px;">
+                <div style="font-size:0.72rem; font-weight:700; color:#39345c; margin-bottom:6px;">ผู้ปกครองกดให้คะแนนติวเตอร์ (ส่งลับตรงถึงแอดมิน ติวเตอร์ไม่เห็น):</div>
+                <div style="display:flex; gap:4px;">
+                  ${[5, 4, 3, 2, 1].map((s) => `<button type="button" onclick="tapLineE2EPhoneStar(${s})" style="flex:1; border:none; border-radius:8px; padding:6px 4px; font-weight:700; font-size:0.74rem; cursor:pointer; background:${s === 5 ? '#06c755' : '#e2e8f0'}; color:${s === 5 ? '#fff' : '#334155'};">${s}★</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }
+      return `<div style="display:flex; justify-content:flex-start;">
+        <div style="max-width:85%; background:#ffffff; color:#1f2937; padding:9px 12px; border-radius:14px 14px 14px 4px; font-size:0.79rem; line-height:1.5; white-space:pre-line; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+          <div style="font-size:0.68rem; font-weight:700; color:#047857; margin-bottom:2px;">🤖 LINE OA Bot (ดูแลโดย Admin)</div>
+          <div>${escHtml(m.text)}</div>
+          <div style="font-size:0.65rem; color:#6b7280; text-align:right; margin-top:3px;">${m.time}</div>
+        </div>
+      </div>`;
+    }).join('');
+    phone.scrollTop = phone.scrollHeight;
+  }
+
+  [1, 2, 3].forEach((n) => {
+    const b = document.getElementById('e2eBadgeStep' + n);
+    if (!b) return;
+    if (lineE2EStepDone[n]) {
+      b.className = 'badge b-green';
+      b.textContent = '✓ ทดสอบผ่านแล้ว';
+    } else {
+      b.className = n === 1 ? 'badge b-blue' : n === 2 ? 'badge b-yellow' : 'badge b-red';
+      b.textContent = 'รอทดสอบ';
+    }
+  });
+
+  const inbox = document.getElementById('e2eAdminSecretInbox');
+  const cnt = document.getElementById('e2eAdminInboxCount');
+  if (cnt && typeof parentFeedbacks !== 'undefined') cnt.textContent = `${parentFeedbacks.length} รายการ`;
+  if (inbox && typeof parentFeedbacks !== 'undefined') {
+    inbox.innerHTML = parentFeedbacks.slice(0, 6).map((f) => `
+      <div style="border:1px solid #fecaca; background:#fff; border-radius:10px; padding:8px 10px; font-size:0.78rem;">
+        <div style="display:flex; justify-content:space-between; gap:6px;">
+          <strong style="color:var(--blue-deep);">${escHtml(f.tutorName)}</strong>
+          <span style="color:#d77e00; font-weight:700;">${'★'.repeat(f.stars)}${'☆'.repeat(5 - f.stars)}</span>
+        </div>
+        <div style="color:#334155; margin:3px 0;">"${escHtml(f.comment)}"</div>
+        <div style="font-size:0.69rem; color:var(--gray-muted);">จาก: ${escHtml(f.parentName)} • ${f.date} • <strong style="color:var(--red);">แอดมินเห็นเท่านั้น</strong></div>
+      </div>`).join('');
+  }
+}
+
+async function runLineE2EStep1AdminPromo() {
+  const txt = (document.getElementById('e2ePromoText')?.value || 'โปรโมชันคอร์สใหม่และหนังสือสรุปพิมพ์สี').trim();
+  const t = nowStamp().slice(11, 16);
+  await LineOAClient.sendBroadcast({ audience: 'all', badge: 'โฆษณา / โปรโมชัน', title: 'ข่าวดีจาก เรียนชิว ติวเพลิน!', message: txt, sentBy: 'แอดมินเมย์ (ทดสอบ E2E)' });
+  lineBroadcastHistory.unshift({
+    id: 'BC' + Date.now().toString().slice(-4),
+    time: nowStamp(),
+    badge: 'โฆษณา / โปรโมชัน',
+    title: 'ข่าวดีจาก เรียนชิว ติวเพลิน!',
+    message: txt,
+    audience: 'all',
+    audienceLabel: 'ผู้ติดตามทุกคน (ทดสอบ E2E)',
+    mode: 'demo',
+    status: 'ทดสอบส่งเข้า LINE ผู้ปกครองแล้ว',
+    sentBy: 'แอดมินเมย์',
+  });
+  lineE2EPhoneMessages.push({ kind: 'promo_flex', time: t, title: 'ข่าวดีจาก เรียนชิว ติวเพลิน!', text: txt });
+  lineE2EStepDone[1] = true;
+  logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'ทดสอบ LINE OA ขั้นที่ 1: แอดมินส่งโฆษณา Broadcast', '-', txt.slice(0, 60));
+  renderAdminLineOaHub();
+  showToast('ขั้นที่ 1 ผ่าน! การ์ดโฆษณาจากแอดมินเด้งเข้ามือถือ LINE ผู้ปกครองแล้ว');
+}
+
+async function runLineE2EStep2TutorReport() {
+  const note = (document.getElementById('e2eTutorNote')?.value || 'น้องตั้งใจเรียนดีมากครับ').trim();
+  const t = nowStamp().slice(11, 16);
+  await LineOAClient.sendTutorReview({ stuId: 'S01', studentName: 'น้องต้นกล้า', roomLabel: 'ป.6 คณิตศาสตร์ (ห้อง A)', tutorId: 'T1', tutorName: 'ครูพี่บอส', rating: 5, understanding: 'เข้าใจดีมาก', behaviorFlag: false, comment: note });
+  lineE2EPhoneMessages.push({ kind: 'tutor_flex', time: t, text: note });
+  lineE2EStepDone[2] = true;
+  logAudit('ครูพี่บอส', 'นักเรียน/ชดเชย', 'ทดสอบ LINE OA ขั้นที่ 2: ติวเตอร์ส่งประเมินลูกเข้า LINE ผู้ปกครอง', '-', note.slice(0, 60));
+  renderAdminLineOaHub();
+  showToast('ขั้นที่ 2 ผ่าน! การ์ดรายงานจากติวเตอร์พร้อมปุ่มดาว 1–5 เด้งเข้ามือถือผู้ปกครองแล้ว');
+}
+
+function runLineE2EStep3ParentFeedback(overrideStars) {
+  const stars = Number(overrideStars || document.getElementById('e2eParentStars')?.value || 5);
+  const txt = (document.getElementById('e2eParentReviewText')?.value || 'ครูสอนดีเข้าใจง่ายมากค่ะ').trim();
+  const t = nowStamp().slice(11, 16);
+  lineE2EPhoneMessages.push({ kind: 'parent', time: t, text: `ให้คะแนนครูพี่บอส ${stars}★ — รีวิว: ${txt}` });
+  if (typeof parentFeedbacks !== 'undefined') {
+    parentFeedbacks.unshift({
+      id: 'PF' + Date.now(),
+      date: nowStamp(),
+      tutorId: 'T1',
+      tutorName: 'ครูพี่บอส (รีวิวผ่าน LINE OA)',
+      parentName: 'คุณแม่ต้นกล้า • LINE OA',
+      stars,
+      comment: txt,
+    });
+    if (typeof renderParentFeedbackLists === 'function') renderParentFeedbackLists();
+  }
+  lineE2EPhoneMessages.push({
+    kind: 'bot',
+    time: t,
+    text: `ขอบพระคุณคุณแม่ต้นกล้าครับ! ระบบบันทึกคะแนน ${'★'.repeat(stars)} (${stars}/5) และคำแนะนำส่งตรงถึงแอดมินและผู้บริหารเรียบร้อยแล้วครับ (ติวเตอร์ไม่สามารถเห็นข้อความนี้ได้ครับ 🙏)`,
+  });
+  lineE2EStepDone[3] = true;
+  logAudit('LINE OA Webhook', 'ติวเตอร์/ค่าตอบแทน', 'ทดสอบ LINE OA ขั้นที่ 3: รับรีวิวลับจากผู้ปกครองเข้าหน้า Admin', '-', `${stars}★ • ${txt.slice(0, 60)}`);
+  renderAdminLineOaHub();
+  showToast('ขั้นที่ 3 ผ่าน! รีวิวลับของผู้ปกครองเด้งเข้ากล่อง Admin แล้ว (ติวเตอร์ไม่เห็น)');
+}
+
+function tapLineE2EPhoneStar(stars) {
+  if (document.getElementById('e2eParentStars')) e2eParentStars.value = String(stars);
+  runLineE2EStep3ParentFeedback(stars);
+}
+
+function sendLineE2EPhoneCustomMsg() {
+  const inp = document.getElementById('e2ePhoneReplyInput');
+  const txt = (inp ? inp.value : '').trim();
+  if (!txt) return;
+  inp.value = '';
+  const t = nowStamp().slice(11, 16);
+  lineE2EPhoneMessages.push({ kind: 'parent', time: t, text: txt });
+  const res = LineOAClient.simulateChatbot(txt, 'คุณแม่ต้นกล้า');
+  if (res) {
+    lineE2EPhoneMessages.push({ kind: 'bot', time: t, text: res.reply });
+    if (res.type === 'feedback') lineE2EStepDone[3] = true;
+  }
+  renderAdminLineOaHub();
+}
+
+function resetLineOaE2EPhone() {
+  lineE2EPhoneMessages = [{ kind: 'system', text: 'รีเซ็ตหน้าจอทดสอบแล้ว — พร้อมเริ่มทดสอบใหม่ทั้ง 3 ขั้นตอน' }];
+  lineE2EStepDone = { 1: false, 2: false, 3: false };
+  renderAdminLineOaHub();
+}
+
+function runFullLineOaE2ETest() {
+  resetLineOaE2EPhone();
+  setTimeout(() => runLineE2EStep1AdminPromo(), 250);
+  setTimeout(() => runLineE2EStep2TutorReport(), 1100);
+  setTimeout(() => runLineE2EStep3ParentFeedback(), 2000);
 }

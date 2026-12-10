@@ -844,14 +844,102 @@
       </div></div>
 
       <div class="subtabs-bar" style="margin-bottom:14px;">
-        <button class="subtab-btn active" onclick="switchLineOaSubTab('setup', this)"><i data-lucide="plug"></i> 1. ตั้งค่าเชื่อมต่อ &amp; คู่มือ</button>
+        <button class="subtab-btn active" onclick="switchLineOaSubTab('e2etest', this)"><i data-lucide="play-circle"></i> 🧪 ทดสอบระบบ LINE OA ครบวงจร (3 ขั้นตอน)</button>
+        <button class="subtab-btn" onclick="switchLineOaSubTab('setup', this)"><i data-lucide="plug"></i> 1. ตั้งค่าเชื่อมต่อ &amp; คู่มือ</button>
         <button class="subtab-btn" onclick="switchLineOaSubTab('broadcast', this)"><i data-lucide="megaphone"></i> 2. แจ้งเตือนหลายคนพร้อมกัน (Broadcast)</button>
         <button class="subtab-btn" onclick="switchLineOaSubTab('chatbot', this)"><i data-lucide="bot"></i> 3. แชทบอทตอบอัตโนมัติ &amp; ทดสอบแชต</button>
         <button class="subtab-btn" onclick="switchLineOaSubTab('parents', this)"><i data-lucide="link"></i> 4. ผูก LINE ผู้ปกครอง &amp; Feedback ลับ</button>
       </div>
 
+      <!-- SUB-TAB 0: END-TO-END 3-WAY INTERACTIVE LINE OA TEST SIMULATOR -->
+      <div id="lineSub_e2etest" class="lineoa-sub-view">
+        <div class="grid-2" style="align-items:start;">
+          <!-- Left: 3 Step Controls + Admin Secret Feedback Inbox -->
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card" style="border:1.5px solid #86efac;"><div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div>
+                  <span class="badge b-green">ควบคุม &amp; ดูแลผ่าน LINE OA โดย Admin</span>
+                  <h4 style="color:var(--blue-deep); margin-top:4px;">ลองเทสการเชื่อมต่อ LINE OA ครบ 1 รอบ (3 ขั้นตอน)</h4>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm btn-line" onclick="runFullLineOaE2ETest()"><i data-lucide="zap"></i> รันเทสครบ 3 ขั้นตอนอัตโนมัติ</button>
+                  <button type="button" class="btn btn-sm btn-outline" onclick="resetLineOaE2EPhone()">รีเซ็ตหน้าจอ</button>
+                </div>
+              </div>
+
+              <!-- Step 1: Admin Promo Broadcast -->
+              <div style="border:1px solid #dbeafe; background:#f8fbff; border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="font-size:0.84rem; color:var(--blue-deep);">ขั้นที่ 1: แอดมินส่งข้อความโฆษณา / โปรโมชัน (Broadcast)</strong>
+                  <span class="badge b-blue" id="e2eBadgeStep1">รอทดสอบ</span>
+                </div>
+                <input id="e2ePromoText" class="form-control" style="font-size:0.79rem; margin-bottom:7px;" value="โปรโมชันพิเศษ! เปิดรับสมัครคอร์สสดกลุ่มเล็กไม่เกิน 7 คน & หนังสือสรุปพิมพ์สีแถมคลังข้อสอบฟรี 3 เดือน สมัครวันนี้รับสิทธิ์ทันทีครับ" />
+                <button type="button" class="btn btn-sm btn-blue" style="width:100%;" onclick="runLineE2EStep1AdminPromo()"><i data-lucide="megaphone"></i> กดจำลอง: แอดมินส่งโฆษณาเข้า LINE ผู้ปกครอง</button>
+              </div>
+
+              <!-- Step 2: Tutor Evaluation -> Parent LINE -->
+              <div style="border:1px solid #fde68a; background:#fffdf5; border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="font-size:0.84rem; color:#92400e;">ขั้นที่ 2: ติวเตอร์ส่งผลประเมินลูกเข้า LINE ผู้ปกครอง</strong>
+                  <span class="badge b-yellow" id="e2eBadgeStep2">รอทดสอบ</span>
+                </div>
+                <input id="e2eTutorNote" class="form-control" style="font-size:0.79rem; margin-bottom:7px;" value="น้องต้นกล้าตั้งใจเรียนเรื่องสมการมากครับ ทำโจทย์แบบฝึกหัดถูก 9/10 ข้อ พัฒนาการดีเยี่ยม!" />
+                <button type="button" class="btn btn-sm btn-orange" style="width:100%;" onclick="runLineE2EStep2TutorReport()"><i data-lucide="star"></i> กดจำลอง: ครูพี่บอสส่งรายงานลูกเข้า LINE ผู้ปกครอง</button>
+              </div>
+
+              <!-- Step 3: Parent Secret Review -> Admin Inbox -->
+              <div style="border:1px solid #fecaca; background:#fef2f2; border-radius:12px; padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="font-size:0.84rem; color:var(--red);">ขั้นที่ 3: ผู้ปกครองรีวิวติวเตอร์กลับเข้ากล่องลับ Admin (ติวเตอร์ไม่เห็น)</strong>
+                  <span class="badge b-red" id="e2eBadgeStep3">รอทดสอบ</span>
+                </div>
+                <div style="display:flex; gap:6px; margin-bottom:7px;">
+                  <select id="e2eParentStars" class="form-control" style="width:auto; font-size:0.79rem;">
+                    <option value="5">⭐⭐⭐⭐⭐ 5 ดาว</option>
+                    <option value="4">⭐⭐⭐⭐ 4 ดาว</option>
+                    <option value="3">⭐⭐⭐ 3 ดาว</option>
+                    <option value="2">⭐⭐ 2 ดาว</option>
+                    <option value="1">⭐ 1 ดาว</option>
+                  </select>
+                  <input id="e2eParentReviewText" class="form-control" style="font-size:0.79rem;" value="ครูพี่บอสสอนเข้าใจง่าย ใจดีมากค่ะ น้องกลับบ้านมาทำโจทย์เองได้คล่องขึ้นเยอะเลย" />
+                </div>
+                <button type="button" class="btn btn-sm btn-red" style="width:100%;" onclick="runLineE2EStep3ParentFeedback()"><i data-lucide="shield-check"></i> กดจำลอง: ผู้ปกครองส่งรีวิวลับกลับเข้าหน้าแอดมินผ่าน LINE OA</button>
+              </div>
+            </div></div>
+
+            <!-- Live Admin Secret Inbox Preview -->
+            <div class="card" style="border:1.5px solid #fecaca;"><div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong style="color:var(--red); font-size:0.88rem;"><i data-lucide="eye-off" style="vertical-align:-3px;"></i> กล่องรับรีวิวลับที่แอดมินได้รับจาก LINE OA (ติวเตอร์ไม่เห็น)</strong>
+                <span class="badge b-red" id="e2eAdminInboxCount">0 รายการ</span>
+              </div>
+              <div id="e2eAdminSecretInbox" style="display:flex; flex-direction:column; gap:7px; max-height:220px; overflow-y:auto;"></div>
+            </div></div>
+          </div>
+
+          <!-- Right: Interactive Parent LINE Phone Mockup -->
+          <div class="card" style="overflow:hidden; border:2px solid #39345c; border-radius:22px;">
+            <div style="background:#2b3a4a; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <img src="assets/images/logo.png" style="width:34px; height:34px; border-radius:50%; background:#fff; padding:2px; object-fit:contain;" />
+                <div>
+                  <div style="font-weight:700; font-size:0.9rem;">เรียนชิว ติวเพลิน (LINE OA @382fdhff)</div>
+                  <div style="font-size:0.7rem; color:#86efac;">● มุมมองหน้าจอแชต LINE ของผู้ปกครอง (กดปุ่มดาวในแชตได้จริง!)</div>
+                </div>
+              </div>
+            </div>
+            <div id="e2eParentPhoneChat" style="background:#849ebf; padding:14px; height:520px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;"></div>
+            <div style="background:#fff; padding:10px 12px; border-top:1px solid #e2e8f0; display:flex; gap:8px;">
+              <input id="e2ePhoneReplyInput" class="form-control" style="font-size:0.8rem;" placeholder="ลองพิมพ์ในฐานะผู้ปกครอง เช่น รีวิว ครูสอนดีมาก หรือ สอบถามคอร์ส..." onkeydown="if(event.key==='Enter'){sendLineE2EPhoneCustomMsg();}" />
+              <button type="button" class="btn btn-sm btn-line" onclick="sendLineE2EPhoneCustomMsg()"><i data-lucide="send"></i> ส่ง</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- SUB-TAB 1: SETUP WIZARD -->
-      <div id="lineSub_setup" class="lineoa-sub-view">
+      <div id="lineSub_setup" class="lineoa-sub-view" style="display:none;">
         <div class="grid-2">
           <div class="card"><div class="card-body">
             <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="link-2" style="vertical-align:-3px; color:#06c755;"></i> Webhook URL ของระบบ (นำไปวางใน LINE Developers)</h4>
