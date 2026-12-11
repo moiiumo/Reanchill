@@ -5,9 +5,10 @@
 const SupabaseAPI = (() => {
   function getHeaders(extra = {}) {
     const key = REANCHILL_CONFIG.supabaseAnonKey;
+    const isOpaqueKey = String(key || '').startsWith('sb_');
     return {
       apikey: key,
-      Authorization: `Bearer ${key}`,
+      ...(isOpaqueKey ? {} : { Authorization: `Bearer ${key}` }),
       'Content-Type': 'application/json',
       ...extra,
     };
