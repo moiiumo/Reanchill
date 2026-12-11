@@ -117,7 +117,11 @@ function renderHallOfFame() {
 }
 function stepHofSlide(d) { hofSlideIdx += d; renderHallOfFame(); }
 function goHofSlide(i) { hofSlideIdx = i; renderHallOfFame(); }
-function startHofAutoRotate() { if (hofTimer) clearInterval(hofTimer); hofTimer = setInterval(() => { if (publicSite.style.display !== 'none') stepHofSlide(1); }, 5500); }
+function startHofAutoRotate() {
+  if (hofTimer) clearInterval(hofTimer);
+  hofTimer = setInterval(() => { if (publicSite.style.display !== 'none') stepHofSlide(1); }, 5500);
+  if (typeof startPeekMascotLoop === 'function') startPeekMascotLoop();
+}
 
 // ==================== PUBLIC RENDERERS ====================
 function extractYoutubeVideoId(rawUrl) {
@@ -132,26 +136,57 @@ function renderHeroVideoStage() {
   if (!stage) return;
   const url = (homepageCms.heroVideoUrl || '').trim();
   const ytId = extractYoutubeVideoId(url);
-  stage.style.padding = '20px 18px';
-  stage.style.minHeight = '';
+
+  // หากมีลิงก์ YouTube หรือ MP4 -> เล่นอัตโนมัติทันทีเมื่อเปิดเว็บ (ไม่มีมาสคอตบังคลิป!)
+  if (ytId) {
+    stage.onclick = null;
+    stage.style.cursor = 'default';
+    stage.style.padding = '0';
+    stage.style.minHeight = '300px';
+    stage.style.backgroundImage = '';
+    stage.style.position = 'relative';
+    stage.innerHTML = `
+      <iframe id="heroYtIframe"
+        src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0&modestbranding=1"
+        style="width:100%; height:100%; min-height:300px; border:none; display:block;"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen></iframe>
+      <button type="button" id="heroUnmuteBtn" class="hero-unmute-pill" onclick="unmuteHeroIntroVideo('${ytId}')">
+        🔊 เปิดเสียงคลิป
+      </button>`;
+    return;
+  }
+
+  if (url && /\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
+    stage.onclick = null;
+    stage.style.cursor = 'default';
+    stage.style.padding = '0';
+    stage.style.minHeight = '300px';
+    stage.style.backgroundImage = '';
+    stage.innerHTML = `<video src="${escHtml(url)}" autoplay muted loop playsinline controls style="width:100%; height:100%; min-height:300px; object-fit:cover; display:block;"></video>`;
+    return;
+  }
+
+  // กรณียังไม่ได้ใส่ลิงก์คลิป -> แสดงกล่องสะอาดตาพร้อมปุ่ม Play (ไม่มีมาสคอตบัง)
+  stage.style.padding = '24px 18px';
+  stage.style.minHeight = '290px';
+  stage.style.backgroundImage = '';
   stage.style.cursor = 'pointer';
   stage.onclick = () => playIntroVideo();
-  if (ytId) {
-    stage.style.backgroundImage = `linear-gradient(135deg, rgba(19,27,68,0.72), rgba(140,34,26,0.68)), url('https://img.youtube.com/vi/${ytId}/hqdefault.jpg')`;
-    stage.style.backgroundSize = 'cover';
-    stage.style.backgroundPosition = 'center';
-  } else {
-    stage.style.backgroundImage = '';
-  }
   stage.innerHTML = `
-    <div style="display:flex; align-items:flex-end; justify-content:center; gap:14px; margin-bottom:10px;">
-      <img src="assets/images/mascot-happy.png" alt="มาสคอตเรียนชิว" class="mascot-happy-anim" style="height:122px; width:auto; object-fit:contain;" />
-      <div class="play-ring" style="margin-bottom:22px;" title="เล่นคลิปแนะนำเรียนชิว ติวเพลิน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
-      <img src="assets/images/mascot-sci.png" alt="มาสคอตสายวิทย์วิศวะ" class="mascot-sci-anim" style="height:122px; width:auto; object-fit:contain;" />
-    </div>
+    <div class="play-ring" style="margin-bottom:14px;" title="เล่นคลิปแนะนำเรียนชิว ติวเพลิน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
     <h3 id="cmsHeroVideoTitle" style="font-size:1.06rem;">${escHtml(homepageCms.heroVideoTitle || 'วิดีโอแนะนำ เรียนชิว ติวเพลิน')}</h3>
-    <span class="badge" style="margin-top:6px; background:rgba(255,255,255,0.18); color:#fed190; border:1px solid rgba(254,209,144,0.38);">${ytId ? '▶ คลิกเพื่อเล่นคลิป YouTube ทันที' : 'คลิกเพื่อชมบรรยากาศห้องเรียน & ระบบติวออนไลน์'}</span>`;
+    <span class="badge" style="margin-top:6px; background:rgba(255,255,255,0.18); color:#fed190; border:1px solid rgba(254,209,144,0.38);">คลิกเพื่อชมบรรยากาศห้องเรียน &amp; ระบบติวออนไลน์</span>`;
   refreshIcons();
+}
+
+function unmuteHeroIntroVideo(ytId) {
+  const frame = document.getElementById('heroYtIframe');
+  const btn = document.getElementById('heroUnmuteBtn');
+  if (frame && ytId) {
+    frame.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=0&loop=1&playlist=${ytId}&playsinline=1&rel=0&modestbranding=1`;
+  }
+  if (btn) btn.remove();
 }
 
 function playIntroVideo() {
@@ -162,7 +197,7 @@ function playIntroVideo() {
     heroVideoStage.style.cursor = 'default';
     heroVideoStage.style.padding = '0';
     heroVideoStage.style.minHeight = '300px';
-    heroVideoStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" style="width:100%; height:100%; min-height:300px; border:none; display:block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    heroVideoStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=0&loop=1&playlist=${ytId}&playsinline=1&rel=0" style="width:100%; height:100%; min-height:300px; border:none; display:block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   } else if (url && /\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
     heroVideoStage.onclick = null;
     heroVideoStage.style.cursor = 'default';
@@ -172,6 +207,93 @@ function playIntroVideo() {
   } else {
     heroVideoStage.innerHTML = `<div style="padding:18px;"><span class="badge b-yellow" style="margin-bottom:8px;">ยังไม่ได้แปะลิงก์คลิป YouTube</span><h3>ยินดีต้อนรับสู่ ${escHtml(homepageCms.heroTitle)}</h3><p style="font-size:0.82rem; color:#fed190; margin:8px 0 12px;">แอดมินสามารถแปะลิงก์ YouTube ของคลิปนี้ได้ที่: แอดมิน → หน้าเว็บ (CMS) ข่าว &amp; ลูกศิษย์ → โซนที่ 1 Hero</p><a href="#courses" class="btn btn-orange btn-sm">ดูคอร์สเรียนทั้งหมด</a></div>`;
   }
+}
+
+// ==================== PLAYFUL PEEK-A-BOO MASCOTS CONTROLLER ====================
+let _peekMascotTimer = null;
+let _peekHideTimer = null;
+let _peekNextSide = 'left';
+let _peekDismissed = false;
+const PEEK_LINES_LEFT = [
+  'จ๊ะเอ๋! วันนี้ติววิชาอะไรดี? ✨',
+  'สู้ๆ นะคนเก่ง! มาเรียนชิวกัน 💪',
+  'มีข้อสอบฟรีในหนังสือด้วยนะ 📘',
+  'จิ้มเราเล่นได้นะ ฮิฮิ 😆',
+  'เรียนสดกลุ่มเล็กไม่เกิน 7 คน! 🏫'
+];
+const PEEK_LINES_RIGHT = [
+  'จ๊ะเอ๋! พร้อมตะลุยโจทย์ยัง? 🚀',
+  'สายวิทย์–วิศวะ เจอกันในคอร์ส! ⚡',
+  'ทำโจทย์เสร็จอย่าลืมจิบน้ำนะ 🧃',
+  'คิดไม่ออกมาถามพี่ๆ ได้เลย! 💡',
+  'ติวสนุก เข้าใจลึก สอบติดแน่! 🏆'
+];
+const PEEK_TAP_CHEERS = [
+  'เย้! จับตัวได้แล้ว! 🎉',
+  'เก่งมาก! กดโดนด้วย 😆',
+  'ขอให้สอบติดทุกคนเลยนะ! 🏆',
+  'ฮ่าๆ จั๊กจี้นะ! สู้ๆ จ้า ✨'
+];
+
+function startPeekMascotLoop() {
+  if (_peekMascotTimer || _peekDismissed) return;
+  const scheduleNext = (delayMs) => {
+    _peekMascotTimer = setTimeout(() => {
+      _peekMascotTimer = null;
+      if (_peekDismissed) return;
+      const pub = document.getElementById('publicSite');
+      if (!pub || pub.style.display === 'none') {
+        scheduleNext(4000);
+        return;
+      }
+      const side = _peekNextSide;
+      _peekNextSide = side === 'left' ? 'right' : 'left';
+      showPeekMascot(side);
+      scheduleNext(9200);
+    }, delayMs);
+  };
+  scheduleNext(2200);
+}
+
+function showPeekMascot(side) {
+  const leftEl = document.getElementById('peekMascotLeft');
+  const rightEl = document.getElementById('peekMascotRight');
+  if (!leftEl || !rightEl) return;
+  leftEl.classList.remove('peek-visible', 'peek-giggle');
+  rightEl.classList.remove('peek-visible', 'peek-giggle');
+
+  const el = side === 'left' ? leftEl : rightEl;
+  const bub = document.getElementById(side === 'left' ? 'peekBubbleLeft' : 'peekBubbleRight');
+  const lines = side === 'left' ? PEEK_LINES_LEFT : PEEK_LINES_RIGHT;
+  if (bub) bub.textContent = lines[Math.floor(Math.random() * lines.length)];
+
+  el.classList.add('peek-visible');
+  if (_peekHideTimer) clearTimeout(_peekHideTimer);
+  _peekHideTimer = setTimeout(() => {
+    el.classList.remove('peek-visible', 'peek-giggle');
+  }, 4800);
+}
+
+function tapPeekMascot(side) {
+  const el = document.getElementById(side === 'left' ? 'peekMascotLeft' : 'peekMascotRight');
+  const bub = document.getElementById(side === 'left' ? 'peekBubbleLeft' : 'peekBubbleRight');
+  if (!el) return;
+  el.classList.remove('peek-giggle');
+  void el.offsetWidth;
+  el.classList.add('peek-giggle');
+  if (bub) bub.textContent = PEEK_TAP_CHEERS[Math.floor(Math.random() * PEEK_TAP_CHEERS.length)];
+  if (_peekHideTimer) clearTimeout(_peekHideTimer);
+  _peekHideTimer = setTimeout(() => {
+    el.classList.remove('peek-visible', 'peek-giggle');
+  }, 2100);
+}
+
+function dismissPeekMascots() {
+  _peekDismissed = true;
+  if (_peekMascotTimer) { clearTimeout(_peekMascotTimer); _peekMascotTimer = null; }
+  if (_peekHideTimer) { clearTimeout(_peekHideTimer); _peekHideTimer = null; }
+  const stage = document.getElementById('peekMascotStage');
+  if (stage) stage.style.display = 'none';
 }
 function playBookPromoVideo() {
   const url = (homepageCms.bookVidUrl || '').trim();

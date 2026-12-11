@@ -62,12 +62,8 @@
       </div>
 
       <div class="hero-video-box" style="position:relative;">
-        <div class="hero-video-stage" id="heroVideoStage" style="padding:20px 18px;">
-          <div style="display:flex; align-items:flex-end; justify-content:center; gap:14px; margin-bottom:10px;">
-            <img data-mascot="happy" alt="มาสคอตเรียนชิว" class="mascot-happy-anim" style="height:122px; width:auto; object-fit:contain;" />
-            <div class="play-ring" onclick="playIntroVideo()" style="margin-bottom:22px;" title="เล่นคลิปแนะนำเรียนชิว ติวเพลิน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
-            <img data-mascot="sci" alt="มาสคอตสายวิทย์วิศวะ" class="mascot-sci-anim" style="height:122px; width:auto; object-fit:contain;" />
-          </div>
+        <div class="hero-video-stage" id="heroVideoStage" style="padding:24px 18px; min-height:290px;">
+          <div class="play-ring" onclick="playIntroVideo()" style="margin-bottom:14px;" title="เล่นคลิปแนะนำเรียนชิว ติวเพลิน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
           <h3 id="cmsHeroVideoTitle" style="font-size:1.06rem;">วิดีโอแนะนำ เรียนชิว ติวเพลิน</h3>
           <span class="badge" style="margin-top:6px; background:rgba(255,255,255,0.16); color:#fed190; border:1px solid rgba(254,209,144,0.35);">คลิกเพื่อชมบรรยากาศห้องเรียน &amp; ระบบติวออนไลน์</span>
         </div>
@@ -330,4 +326,18 @@
       </div>
     </div>
   </footer>
+
+  <!-- PLAYFUL PEEK-A-BOO MASCOTS (HOMEPAGE ONLY — NEVER BLOCKS VIDEO OR PORTALS!) -->
+  <div id="peekMascotStage" class="peek-mascot-stage" aria-live="polite">
+    <div id="peekMascotLeft" class="peek-mascot peek-left" onclick="tapPeekMascot('left')" title="จิ้มเล่นกับน้องเรียนชิวได้เลย!">
+      <div class="peek-bubble" id="peekBubbleLeft">จ๊ะเอ๋! วันนี้ติววิชาอะไรดี? ✨</div>
+      <img data-mascot="happy" src="assets/images/mascot-happy.webp" alt="น้องเรียนชิว" class="peek-img" />
+      <button type="button" class="peek-close-btn" onclick="event.stopPropagation(); dismissPeekMascots();" title="ซ่อนมาสคอตชั่วคราว">×</button>
+    </div>
+    <div id="peekMascotRight" class="peek-mascot peek-right" onclick="tapPeekMascot('right')" title="จิ้มเล่นกับพี่วิทย์วิศวะได้เลย!">
+      <div class="peek-bubble" id="peekBubbleRight">จ๊ะเอ๋! พร้อมตะลุยโจทย์ยัง? 🚀</div>
+      <img data-mascot="sci" src="assets/images/mascot-sci.webp" alt="พี่วิทย์วิศวะ" class="peek-img" />
+      <button type="button" class="peek-close-btn" onclick="event.stopPropagation(); dismissPeekMascots();" title="ซ่อนมาสคอตชั่วคราว">×</button>
+    </div>
+  </div>
 </div>

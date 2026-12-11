@@ -131,6 +131,145 @@
   font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px;
   border: 1.5px solid #fed7aa; box-shadow: 0 6px 16px rgba(57,52,92,0.1);
 }
+
+/* ==================== PLAYFUL PEEK-A-BOO MASCOTS (HOMEPAGE EDGE ANIMATION) ==================== */
+.peek-mascot-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  overflow: hidden;
+}
+.peek-mascot {
+  position: fixed;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+  opacity: 0;
+}
+.peek-left {
+  left: -12px;
+  transform: translateX(-145%) rotate(-18deg);
+}
+.peek-right {
+  right: -12px;
+  transform: translateX(145%) rotate(18deg);
+}
+.peek-left.peek-visible {
+  transform: translateX(12px) rotate(6deg);
+  opacity: 1;
+}
+.peek-right.peek-visible {
+  transform: translateX(-12px) rotate(-6deg);
+  opacity: 1;
+}
+.peek-img {
+  height: 112px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(57, 52, 92, 0.28));
+  transition: transform 0.22s ease;
+}
+.peek-mascot.peek-visible .peek-img {
+  animation: peekWiggle 2.2s ease-in-out infinite;
+}
+.peek-mascot.peek-giggle .peek-img {
+  animation: peekHappyJump 0.55s ease-in-out 2 !important;
+}
+.peek-bubble {
+  background: #ffffff;
+  color: var(--blue-deep);
+  border: 2px solid #f59e0b;
+  border-radius: 16px;
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(57, 52, 92, 0.16);
+  margin-bottom: 4px;
+  position: relative;
+  animation: peekBubblePop 0.35s ease-out;
+}
+.peek-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-right: 2px solid #f59e0b;
+  border-bottom: 2px solid #f59e0b;
+}
+.peek-close-btn {
+  position: absolute;
+  top: 26px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.9);
+  color: #64748b;
+  font-size: 0.72rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.peek-mascot:hover .peek-close-btn {
+  opacity: 1;
+}
+.hero-unmute-pill {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  border: 1.5px solid rgba(254, 209, 144, 0.7);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  transition: transform 0.16s, background 0.16s;
+}
+.hero-unmute-pill:hover {
+  background: #d77e00;
+  transform: scale(1.04);
+}
+@keyframes peekWiggle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+@keyframes peekHappyJump {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  40% { transform: translateY(-18px) scale(1.12) rotate(-8deg); }
+  70% { transform: translateY(-6px) scale(1.05) rotate(8deg); }
+}
+@keyframes peekBubblePop {
+  0% { transform: scale(0.75) translateY(6px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@media (max-width: 640px) {
+  .peek-img { height: 84px; }
+  .peek-bubble { font-size: 0.68rem; padding: 5px 9px; }
+}
 .hero-chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 22px; }
 .hero-chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
