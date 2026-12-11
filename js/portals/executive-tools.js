@@ -406,6 +406,24 @@ function updateCurriculumInlineField(id, field, val) {
   saveCurriculumSheets();
 }
 
+function toggleCurriculumEditorDrawer(forceOpen) {
+  const drawer = document.getElementById('curInlineEditorDrawer');
+  const btn = document.getElementById('curToggleEditorBtn');
+  if (!drawer) return;
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : (drawer.style.display === 'none' || !drawer.style.display);
+  drawer.style.display = shouldOpen ? 'block' : 'none';
+  if (btn) {
+    btn.innerHTML = shouldOpen
+      ? '<i data-lucide="chevron-up"></i> ซ่อนฟอร์มเพิ่ม/แก้ไข'
+      : '<i data-lucide="plus-circle"></i> เพิ่มบทเรียน / วิชาใหม่';
+  }
+  if (shouldOpen) {
+    syncCurFormShareTutorOptions();
+    renderCurForm5Slots();
+  }
+  refreshIcons();
+}
+
 function clearCurriculumForm() {
   if (!document.getElementById('curEditId')) return;
   _curFormDraftSlots = { mainSheet: null, pretest: null, posttest: null, quiz: null, homework: null };
@@ -416,7 +434,10 @@ function clearCurriculumForm() {
   curTermInp.value = '';
   curNoteInp.value = '';
   if (document.getElementById('curFormShareSelect')) curFormShareSelect.value = 'private';
+  const titleEl = document.getElementById('curDrawerTitle');
+  if (titleEl) titleEl.innerHTML = '<i data-lucide="plus-circle" style="vertical-align:-3px; color:var(--green);"></i> เพิ่มบทเรียน วิชา หรือหมวดหมู่ใหม่ (ตรงตามตาราง Excel)';
   renderCurForm5Slots();
+  refreshIcons();
 }
 
 function editCurriculumRow(id) {
@@ -440,9 +461,12 @@ function editCurriculumRow(id) {
   if (document.getElementById('curFormShareSelect')) {
     curFormShareSelect.value = r.sharedWithTutors ? (r.sharedTo || 'all') : 'private';
   }
+  const titleEl = document.getElementById('curDrawerTitle');
+  if (titleEl) titleEl.innerHTML = `<i data-lucide="pencil" style="vertical-align:-3px; color:var(--orange);"></i> กำลังแก้ไขบทเรียน: ${escHtml(r.topic)}`;
+  toggleCurriculumEditorDrawer(true);
   renderCurForm5Slots();
-  document.getElementById('curFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  showToast(`โหลดบทเรียน "${r.topic.slice(0, 26)}..." และไฟล์ทั้ง 5 ช่องขึ้นฟอร์มแล้ว`);
+  document.getElementById('curUnifiedCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`โหลดบทเรียน "${r.topic.slice(0, 26)}..." และไฟล์ทั้ง 5 ช่องขึ้นมาแก้ไขแล้ว`);
 }
 
 function saveCurriculumRow() {
@@ -497,6 +521,7 @@ function saveCurriculumRow() {
   }
   saveCurriculumSheets();
   clearCurriculumForm();
+  toggleCurriculumEditorDrawer(false);
   renderCurriculumTracker();
   if (typeof renderTutorSharedSheets === 'function') renderTutorSharedSheets();
   showToast(`บันทึก "${topic.slice(0, 26)}" (${fCount}/5 ไฟล์ • ${sharedWithTutors ? 'ส่งให้ติวเตอร์แล้ว' : 'เก็บเฉพาะผู้บริหาร'}) เรียบร้อย!`);

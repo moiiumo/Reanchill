@@ -67,6 +67,7 @@ function applyHomepageCms() {
   if (document.getElementById('cmsHeroVideoTitle') && homepageCms.heroVideoTitle) {
     cmsHeroVideoTitle.textContent = homepageCms.heroVideoTitle;
   }
+  if (typeof renderHeroVideoStage === 'function') renderHeroVideoStage();
   cmsHeroBullet1.textContent = homepageCms.bullet1;
   cmsHeroBullet2.textContent = homepageCms.bullet2;
   cmsNewsTitle.textContent = homepageCms.newsTitle;
@@ -119,15 +120,65 @@ function goHofSlide(i) { hofSlideIdx = i; renderHallOfFame(); }
 function startHofAutoRotate() { if (hofTimer) clearInterval(hofTimer); hofTimer = setInterval(() => { if (publicSite.style.display !== 'none') stepHofSlide(1); }, 5500); }
 
 // ==================== PUBLIC RENDERERS ====================
+function extractYoutubeVideoId(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return '';
+  const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : '';
+}
+
+function renderHeroVideoStage() {
+  const stage = document.getElementById('heroVideoStage');
+  if (!stage) return;
+  const url = (homepageCms.heroVideoUrl || '').trim();
+  const ytId = extractYoutubeVideoId(url);
+  stage.style.padding = '20px 18px';
+  stage.style.minHeight = '';
+  stage.style.cursor = 'pointer';
+  stage.onclick = () => playIntroVideo();
+  if (ytId) {
+    stage.style.backgroundImage = `linear-gradient(135deg, rgba(19,27,68,0.72), rgba(140,34,26,0.68)), url('https://img.youtube.com/vi/${ytId}/hqdefault.jpg')`;
+    stage.style.backgroundSize = 'cover';
+    stage.style.backgroundPosition = 'center';
+  } else {
+    stage.style.backgroundImage = '';
+  }
+  stage.innerHTML = `
+    <div style="display:flex; align-items:flex-end; justify-content:center; gap:14px; margin-bottom:10px;">
+      <img src="assets/images/mascot-happy.png" alt="มาสคอตเรียนชิว" class="mascot-happy-anim" style="height:122px; width:auto; object-fit:contain;" />
+      <div class="play-ring" style="margin-bottom:22px;" title="เล่นคลิปแนะนำเรียนชิว ติวเพลิน"><i data-lucide="play" style="width:28px; height:28px;"></i></div>
+      <img src="assets/images/mascot-sci.png" alt="มาสคอตสายวิทย์วิศวะ" class="mascot-sci-anim" style="height:122px; width:auto; object-fit:contain;" />
+    </div>
+    <h3 id="cmsHeroVideoTitle" style="font-size:1.06rem;">${escHtml(homepageCms.heroVideoTitle || 'วิดีโอแนะนำ เรียนชิว ติวเพลิน')}</h3>
+    <span class="badge" style="margin-top:6px; background:rgba(255,255,255,0.18); color:#fed190; border:1px solid rgba(254,209,144,0.38);">${ytId ? '▶ คลิกเพื่อเล่นคลิป YouTube ทันที' : 'คลิกเพื่อชมบรรยากาศห้องเรียน & ระบบติวออนไลน์'}</span>`;
+  refreshIcons();
+}
+
 function playIntroVideo() {
-  heroVideoStage.innerHTML = `<div style="padding:18px;"><span class="badge b-yellow" style="margin-bottom:8px;">กำลังเล่นคลิปแนะนำเรียนชิว ติวเพลิน</span><h3>ยินดีต้อนรับสู่ ${escHtml(homepageCms.heroTitle)}</h3><p style="font-size:0.82rem; color:#fed190; margin:8px 0 12px;">ครบทั้งสายนักเรียน ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะ พร้อมระบบออนไลน์ปักหมุดเวลาได้</p><a href="#courses" class="btn btn-orange btn-sm">ดูคอร์สเรียนทั้งหมด</a></div>`;
+  const url = (homepageCms.heroVideoUrl || '').trim();
+  const ytId = extractYoutubeVideoId(url);
+  if (ytId) {
+    heroVideoStage.onclick = null;
+    heroVideoStage.style.cursor = 'default';
+    heroVideoStage.style.padding = '0';
+    heroVideoStage.style.minHeight = '300px';
+    heroVideoStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" style="width:100%; height:100%; min-height:300px; border:none; display:block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  } else if (url && /\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
+    heroVideoStage.onclick = null;
+    heroVideoStage.style.cursor = 'default';
+    heroVideoStage.style.padding = '0';
+    heroVideoStage.style.minHeight = '300px';
+    heroVideoStage.innerHTML = `<video src="${escHtml(url)}" controls autoplay style="width:100%; height:100%; min-height:300px; object-fit:cover; display:block;"></video>`;
+  } else {
+    heroVideoStage.innerHTML = `<div style="padding:18px;"><span class="badge b-yellow" style="margin-bottom:8px;">ยังไม่ได้แปะลิงก์คลิป YouTube</span><h3>ยินดีต้อนรับสู่ ${escHtml(homepageCms.heroTitle)}</h3><p style="font-size:0.82rem; color:#fed190; margin:8px 0 12px;">แอดมินสามารถแปะลิงก์ YouTube ของคลิปนี้ได้ที่: แอดมิน → หน้าเว็บ (CMS) ข่าว &amp; ลูกศิษย์ → โซนที่ 1 Hero</p><a href="#courses" class="btn btn-orange btn-sm">ดูคอร์สเรียนทั้งหมด</a></div>`;
+  }
 }
 function playBookPromoVideo() {
   const url = (homepageCms.bookVidUrl || '').trim();
-  const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-  if (ytMatch) {
+  const ytId = extractYoutubeVideoId(url);
+  if (ytId) {
     bookPromoVideoStage.style.padding = '0';
-    bookPromoVideoStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1" style="width:100%; height:100%; border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    bookPromoVideoStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" style="width:100%; height:100%; border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   } else if (url && /\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
     bookPromoVideoStage.style.padding = '0';
     bookPromoVideoStage.innerHTML = `<video src="${escHtml(url)}" controls autoplay style="width:100%; height:100%; object-fit:cover;"></video>`;

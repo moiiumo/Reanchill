@@ -36,6 +36,7 @@ function loadCmsEditorValues() {
   setVal('edCmsHeroTitle', homepageCms.heroTitle);
   setVal('edCmsHeroSlogan', homepageCms.heroSlogan);
   setVal('edCmsHeroVideoTitle', homepageCms.heroVideoTitle);
+  setVal('edCmsHeroVideoUrl', homepageCms.heroVideoUrl);
   setVal('edCmsHeroDesc', homepageCms.heroDesc);
   setVal('edCmsHeroCtaPrimary', homepageCms.heroCtaPrimary);
   setVal('edCmsHeroCtaSecondary', homepageCms.heroCtaSecondary);
@@ -76,6 +77,7 @@ function saveHomepageCms() {
   homepageCms.heroTitle = getVal('edCmsHeroTitle', homepageCms.heroTitle);
   homepageCms.heroSlogan = getVal('edCmsHeroSlogan', homepageCms.heroSlogan);
   homepageCms.heroVideoTitle = getVal('edCmsHeroVideoTitle', homepageCms.heroVideoTitle);
+  homepageCms.heroVideoUrl = getVal('edCmsHeroVideoUrl', homepageCms.heroVideoUrl);
   homepageCms.heroDesc = getVal('edCmsHeroDesc', homepageCms.heroDesc);
   homepageCms.heroCtaPrimary = getVal('edCmsHeroCtaPrimary', homepageCms.heroCtaPrimary);
   homepageCms.heroCtaSecondary = getVal('edCmsHeroCtaSecondary', homepageCms.heroCtaSecondary);

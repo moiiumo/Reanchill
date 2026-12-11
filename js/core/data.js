@@ -10,6 +10,7 @@ let homepageCms = {
   heroCtaPrimary: 'ดูคอร์สเรียนทั้งหมด',
   heroCtaSecondary: 'สมัครเรียนเลย',
   heroVideoTitle: 'วิดีโอแนะนำ เรียนชิว ติวเพลิน',
+  heroVideoUrl: '',
   bullet1: 'ขาดเรียนสดดูชดเชยออนไลน์ 14 วัน',
   bullet2: 'ตรวจสลิปเปิดระบบไม่เกิน 1 วัน',
   newsTitle: 'ข่าวสารและกิจกรรมล่าสุด',

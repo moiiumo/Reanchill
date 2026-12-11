@@ -184,67 +184,76 @@
         <button class="subtab-btn" onclick="switchExecSheetsSubTab('stock', this)"><i data-lucide="package"></i> คลังสต็อกชีทพิมพ์เป็นเล่ม &amp; ยอดขาย</button>
       </div>
 
-      <!-- SUB-TAB 1: 155-ROW EXCEL CURRICULUM SHEET TRACKER -->
+      <!-- SUB-TAB 1: 155-ROW EXCEL CURRICULUM SHEET TRACKER (UNIFIED SINGLE WORKSPACE!) -->
       <div id="execSheetsSub_curriculum" class="exec-sheets-sub">
         <div class="grid-4" id="curTrackerKpis" style="margin-bottom:14px;"></div>
 
-        <div class="card" id="curFormCard" style="margin-bottom:14px; border:1.5px solid #c7d2fe;"><div class="card-body">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div class="card" id="curUnifiedCard" style="border:1.5px solid #c7d2fe;"><div class="card-body">
+          <!-- Unified Header + Quick Actions -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div>
-              <h3 style="color:var(--blue-deep);"><i data-lucide="plus-circle" style="vertical-align:-3px; color:var(--green);"></i> เพิ่ม / แก้ไขบทเรียน วิชา หรือหมวดหมู่ใหม่ (ตรงตามตาราง Excel)</h3>
-              <p style="font-size:0.78rem; color:var(--gray-muted);">สามารถพิมพ์ชื่อวิชา ระดับชั้น หรือเทอม/พาร์ตใหม่เองได้ทันที (หรือเลือกจากรายการที่มีอยู่)</p>
+              <h3 style="color:var(--blue-deep); margin-bottom:2px;"><i data-lucide="table-2" style="vertical-align:-3px; color:var(--orange);"></i> ตารางติดตามการเตรียมชีทสอน &amp; ข้อสอบ (คลิกป้ายสถานะเพื่อสลับ ⬜ → 🟡 → ✅)</h3>
+              <p style="font-size:0.78rem; color:var(--gray-muted);">เพิ่ม/แก้ไขบทเรียน อัปโหลดไฟล์คู่สถานะทั้ง 5 ช่อง และเลือกส่งให้ติวเตอร์ได้จบในหน้าเดียว</p>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-outline" onclick="clearCurriculumForm()">ล้างฟอร์ม</button>
+              <button type="button" class="btn btn-sm btn-orange" id="curToggleEditorBtn" onclick="toggleCurriculumEditorDrawer()"><i data-lucide="plus-circle"></i> เพิ่มบทเรียน / วิชาใหม่</button>
               <button type="button" class="btn btn-sm btn-green" onclick="exportCurriculumCSV()"><i data-lucide="download"></i> ส่งออก Excel (CSV)</button>
               <label class="btn btn-sm btn-blue" style="cursor:pointer; margin:0;"><i data-lucide="upload"></i> นำเข้า CSV
                 <input type="file" accept=".csv,text/csv" style="display:none;" onchange="importCurriculumCSV(this)" />
               </label>
             </div>
           </div>
-          <input type="hidden" id="curEditId" value="" />
-          <datalist id="curLevelsDatalist"></datalist>
-          <datalist id="curSubjectsDatalist"></datalist>
-          <datalist id="curTermsDatalist"></datalist>
-          <div class="form-row-3">
-            <div class="form-group" style="grid-column:span 2;"><label>ชื่อบทเรียน / หัวข้อ *</label><input id="curTopicInp" class="form-control" placeholder="เช่น ห.ร.ม. และ ค.ร.น. (โจทย์ปัญหาประยุกต์)" /></div>
-            <div class="form-group"><label>ระดับชั้น / เนื้อหาพิเศษ</label><input id="curLevelInp" list="curLevelsDatalist" class="form-control" placeholder="เช่น เตรียมสอบเข้า ม.1 / ม.2 / ม.ปลาย" /></div>
-          </div>
-          <div class="form-row-3">
-            <div class="form-group"><label>ชื่อวิชา</label><input id="curSubjectInp" list="curSubjectsDatalist" class="form-control" placeholder="เช่น คณิตศาสตร์ / ฟิสิกส์ / ภาษาอังกฤษ" /></div>
-            <div class="form-group"><label>เทอม / พาร์ต / หมวด</label><input id="curTermInp" list="curTermsDatalist" class="form-control" placeholder="เช่น เทอม 1 / PART 1 / กลศาสตร์" /></div>
-            <div class="form-group">
-              <label>ส่งไฟล์ชุดนี้ให้ติวเตอร์</label>
-              <select id="curFormShareSelect" class="form-control">
-                <option value="private">🔒 เก็บเฉพาะผู้บริหาร (ยังไม่ส่งให้ติวเตอร์)</option>
-                <option value="all">📤 ส่งให้ติวเตอร์ทุกคน</option>
-                <option value="ครูพี่บอส">📤 ส่งให้ ครูพี่บอส</option>
-                <option value="ครูพี่มิ้นท์">📤 ส่งให้ ครูพี่มิ้นท์</option>
-              </select>
-            </div>
-          </div>
 
-          <!-- 5 DEDICATED FILE UPLOAD SLOTS (MAIN SHEET, PRE-TEST, POST-TEST, QUIZ, HOMEWORK) -->
-          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+          <!-- Collapsible Inline Add / Edit Drawer (opens smoothly inside the same card!) -->
+          <div id="curInlineEditorDrawer" style="display:none; background:#f8faff; border:1.5px solid #93c5fd; border-radius:14px; padding:14px 16px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <strong style="color:var(--blue-deep); font-size:0.86rem;"><i data-lucide="folder-up" style="vertical-align:-3px; color:var(--orange);"></i> อัปโหลดไฟล์ส่วนกลางแยกครบทั้ง 5 ประเภท (อัปโหลดช่องไหน สถานะช่องนั้นขึ้น ✅ อัตโนมัติ)</strong>
-              <span class="badge b-blue">รองรับ PDF, Word, PPT, รูปภาพ หรือแนบลิงก์</span>
+              <div>
+                <strong id="curDrawerTitle" style="color:var(--blue-deep); font-size:0.92rem;"><i data-lucide="plus-circle" style="vertical-align:-3px; color:var(--green);"></i> เพิ่มบทเรียน วิชา หรือหมวดหมู่ใหม่ (ตรงตามตาราง Excel)</strong>
+                <div style="font-size:0.75rem; color:var(--gray-muted);">พิมพ์ชื่อวิชา ระดับชั้น หรือเทอม/พาร์ตใหม่เองได้ทันที (หรือเลือกจากรายการที่มีอยู่)</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-outline" onclick="clearCurriculumForm()">ล้างฟอร์ม</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="toggleCurriculumEditorDrawer(false)"><i data-lucide="x"></i> ซ่อนฟอร์ม</button>
+              </div>
             </div>
-            <div id="curForm5SlotsGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px;"></div>
+            <input type="hidden" id="curEditId" value="" />
+            <datalist id="curLevelsDatalist"></datalist>
+            <datalist id="curSubjectsDatalist"></datalist>
+            <datalist id="curTermsDatalist"></datalist>
+            <div class="form-row-3">
+              <div class="form-group" style="grid-column:span 2;"><label>ชื่อบทเรียน / หัวข้อ *</label><input id="curTopicInp" class="form-control" placeholder="เช่น ห.ร.ม. และ ค.ร.น. (โจทย์ปัญหาประยุกต์)" /></div>
+              <div class="form-group"><label>ระดับชั้น / เนื้อหาพิเศษ</label><input id="curLevelInp" list="curLevelsDatalist" class="form-control" placeholder="เช่น เตรียมสอบเข้า ม.1 / ม.2 / ม.ปลาย" /></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label>ชื่อวิชา</label><input id="curSubjectInp" list="curSubjectsDatalist" class="form-control" placeholder="เช่น คณิตศาสตร์ / ฟิสิกส์ / ภาษาอังกฤษ" /></div>
+              <div class="form-group"><label>เทอม / พาร์ต / หมวด</label><input id="curTermInp" list="curTermsDatalist" class="form-control" placeholder="เช่น เทอม 1 / PART 1 / กลศาสตร์" /></div>
+              <div class="form-group">
+                <label>ส่งไฟล์ชุดนี้ให้ติวเตอร์</label>
+                <select id="curFormShareSelect" class="form-control">
+                  <option value="private">🔒 เก็บเฉพาะผู้บริหาร (ยังไม่ส่งให้ติวเตอร์)</option>
+                  <option value="all">📤 ส่งให้ติวเตอร์ทุกคน</option>
+                  <option value="ครูพี่บอส">📤 ส่งให้ ครูพี่บอส</option>
+                  <option value="ครูพี่มิ้นท์">📤 ส่งให้ ครูพี่มิ้นท์</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 5 DEDICATED FILE UPLOAD SLOTS (MAIN SHEET, PRE-TEST, POST-TEST, QUIZ, HOMEWORK) -->
+            <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <strong style="color:var(--blue-deep); font-size:0.84rem;"><i data-lucide="folder-up" style="vertical-align:-3px; color:var(--orange);"></i> อัปโหลดไฟล์ส่วนกลางแยกครบทั้ง 5 ประเภท (อัปโหลดช่องไหน สถานะช่องนั้นขึ้น ✅ อัตโนมัติ)</strong>
+                <span class="badge b-blue">รองรับ PDF, Word, PPT, รูปภาพ หรือแนบลิงก์</span>
+              </div>
+              <div id="curForm5SlotsGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px;"></div>
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+              <div class="form-group" style="flex:1; margin-bottom:0;"><label>หมายเหตุถึงติวเตอร์ / บันทึกเพิ่มเติม</label><input id="curNoteInp" class="form-control" placeholder="เช่น เน้นทำ Pre-test ก่อนเริ่มบท 10 นาที / เฉลยอยู่ท้ายไฟล์" /></div>
+              <button type="button" class="btn btn-blue" onclick="saveCurriculumRow()"><i data-lucide="save"></i> บันทึกบทเรียน &amp; ไฟล์ทั้ง 5 ช่อง</button>
+            </div>
           </div>
 
-          <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
-            <div class="form-group" style="flex:1; margin-bottom:0;"><label>หมายเหตุถึงติวเตอร์ / บันทึกเพิ่มเติม</label><input id="curNoteInp" class="form-control" placeholder="เช่น เน้นทำ Pre-test ก่อนเริ่มบท 10 นาที / เฉลยอยู่ท้ายไฟล์" /></div>
-            <button type="button" class="btn btn-blue" onclick="saveCurriculumRow()"><i data-lucide="save"></i> บันทึกบทเรียน &amp; ไฟล์ทั้ง 5 ช่อง</button>
-          </div>
-        </div></div>
-
-        <div class="card"><div class="card-body">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <div>
-              <h3 style="color:var(--blue-deep);">ตารางติดตามการเตรียมชีทสอน &amp; ข้อสอบ (คลิกที่ป้ายสถานะเพื่อสลับ ⬜ → 🟡 → ✅)</h3>
-            </div>
-          </div>
+          <!-- Filter Bar + Unified Table -->
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
             <select id="curFilterLevel" class="form-control" style="width:auto; min-width:170px;" onchange="renderCurriculumTracker()"></select>
             <select id="curFilterSubject" class="form-control" style="width:auto; min-width:150px;" onchange="renderCurriculumTracker()"></select>
@@ -257,9 +266,9 @@
               <option value="has_wip">กำลังจัดทำ (WIP)</option>
               <option value="not_done">ยังไม่ครบทุกช่อง</option>
             </select>
-            <input id="curFilterSearch" class="form-control" style="flex:1; min-width:180px;" placeholder="ค้นหาชื่อบทเรียน / ผู้สอน / หมายเหตุ..." oninput="renderCurriculumTracker()" />
+            <input id="curFilterSearch" class="form-control" style="flex:1; min-width:180px;" placeholder="ค้นหาชื่อบทเรียน / ติวเตอร์ / หมายเหตุ..." oninput="renderCurriculumTracker()" />
           </div>
-          <div class="table-scroll" style="max-height:560px; overflow:auto;">
+          <div class="table-scroll" style="max-height:580px; overflow:auto;">
             <table class="rate-table" style="min-width:1280px;">
               <thead>
                 <tr>
