@@ -105,11 +105,18 @@ function renderOmrSavedSets() {
 }
 
 function renderOmrSheetSelectors() {
-  const opts = omrExamSets.map(s => `<option value="${s.id}">${escHtml(s.title)} (${s.mcCount} ปรนัย${s.numCount > 0 ? ' + ' + s.numCount + ' ฝนเลข' : ''})</option>`).join('');
+  const opts = omrExamSets.map(s => `<option value="${s.id}">${escHtml(s.title)} (${s.mcCount} ปรนัย${s.numCount > 0 ? ' + ' + s.numCount + ' ฝนเลข 0–9' : ''})</option>`).join('');
   if (document.getElementById('omrSheetSetSelect')) {
     const prev = omrSheetSetSelect.value;
     omrSheetSetSelect.innerHTML = opts;
     if (omrExamSets.some(s => s.id === prev)) omrSheetSetSelect.value = prev;
+  }
+  if (document.getElementById('omrSheetStudentSelect')) {
+    const prevSheetStu = omrSheetStudentSelect.value;
+    const stuList = students.filter(s => s.status === 'active');
+    omrSheetStudentSelect.innerHTML = `<option value="">ใบเปล่ามาตรฐาน A4 (ให้นักเรียนเขียนชื่อ &amp; ฝนรหัสสอบเอง)</option>` +
+      stuList.map(s => `<option value="${s.id}">พิมพ์ระบุตัว: [${s.examCode || '0000'}] ${escHtml(s.nick)} — ${escHtml(s.full)} (${escHtml(s.grade)})</option>`).join('');
+    if (stuList.some(s => s.id === prevSheetStu)) omrSheetStudentSelect.value = prevSheetStu;
   }
   if (document.getElementById('omrScanSetSelect')) {
     const prev2 = omrScanSetSelect.value;
@@ -125,73 +132,214 @@ function renderOmrSheetSelectors() {
   }
 }
 
-function buildOmrSheetHtml(setObj, sampleCode) {
-  const choices = ['ก', 'ข', 'ค', 'ง'];
-  const half = Math.ceil(setObj.mcCount / 2);
-  const col1 = Array.from({ length: half }, (_, i) => i);
-  const col2 = Array.from({ length: setObj.mcCount - half }, (_, i) => i + half);
-  const renderMcCol = (idxs) => idxs.map(i => `<div style="display:flex; align-items:center; justify-content:space-between; gap:3px; padding:3px 4px; border-bottom:1px dotted #e2e8f0; font-size:0.7rem;">
-    <strong style="min-width:21px;">${i + 1}.</strong>
-    <div style="display:flex; gap:3px;">${choices.map(c => `<span class="omr-print-bubble">${c}</span>`).join('')}</div>
-  </div>`).join('');
+// Pure-JS Machine-Readable Code 39 Vector SVG Barcode Generator (Zero External Dependencies)
+const CODE39_TABLE = {
+  '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
+  '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw',
+  '8': 'wnnwnnwnn', '9': 'nnwwnnwnn', 'A': 'wnnnnwnnw', 'B': 'nnwnnwnnw',
+  'C': 'wnwnnwnnn', 'D': 'nnnnwwnnw', 'E': 'wnnnwwnnn', 'F': 'nnwnwwnnn',
+  'G': 'nnnnnwwnw', 'H': 'wnnnnwwnn', 'I': 'nnwnnwwnn', 'J': 'nnnnwwwnn',
+  'K': 'wnnnnnnww', 'L': 'nnwnnnnww', 'M': 'wnwnnnnwn', 'N': 'nnnnwnnww',
+  'O': 'wnnnwnnwn', 'P': 'nnwnwnnwn', 'Q': 'nnnnnnwww', 'R': 'wnnnnnwwn',
+  'S': 'nnwnnnwwn', 'T': 'nnnnwnwwn', 'U': 'wwnnnnnnw', 'V': 'nwwnnnnnw',
+  'W': 'wwwnnnnnn', 'X': 'nwnnwnnnw', 'Y': 'wwnnwnnnn', 'Z': 'nwwnwnnnn',
+  '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '$': 'nwnwnwnnn',
+  '/': 'nwnwnnnwn', '+': 'nwnnnwnwn', '%': 'nnnwnwnwn', '*': 'nwnnwnwnn'
+};
 
-  const codeDigits = String(sampleCode || '    ').padEnd(4, ' ').slice(0, 4);
-  const idGridHtml = `<div style="border:1.5px solid #1e293b; border-radius:6px; padding:6px; background:#f8fafc;">
-    <div style="font-size:0.66rem; font-weight:700; text-align:center; margin-bottom:4px; color:#1e293b;">รหัสสอบ (4 หลัก)</div>
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin-bottom:4px;">
-      ${[0,1,2,3].map(ci => `<div style="border:1.4px solid #334155; height:20px; display:flex; align-items:center; justify-content:center; font-family:monospace; font-weight:700; font-size:0.75rem; background:#fff;">${codeDigits[ci] === ' ' ? '' : codeDigits[ci]}</div>`).join('')}
+function buildCode39BarcodeSvg(rawValue, barHeight = 38) {
+  const clean = String(rawValue || 'RC-OMR-0000').toUpperCase().replace(/[^0-9A-Z\-. $/+%]/g, '');
+  const encoded = `*${clean}*`;
+  const narrow = 1.35;
+  const wide = 3.4;
+  const gap = 1.35;
+  const quiet = 10;
+  let x = quiet;
+  const rects = [];
+
+  for (let i = 0; i < encoded.length; i++) {
+    const pattern = CODE39_TABLE[encoded[i]] || CODE39_TABLE['-'];
+    for (let j = 0; j < pattern.length; j++) {
+      const w = pattern[j] === 'w' ? wide : narrow;
+      if (j % 2 === 0) {
+        rects.push(`<rect x="${x.toFixed(2)}" y="0" width="${w.toFixed(2)}" height="${barHeight}" fill="#000000"/>`);
+      }
+      x += w;
+    }
+    x += gap;
+  }
+  const totalW = Math.ceil(x + quiet);
+  return `<svg class="omr-barcode-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${barHeight}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="OMR Barcode ${escHtml(clean)}">
+    <rect width="${totalW}" height="${barHeight}" fill="#ffffff"/>
+    ${rects.join('')}
+  </svg>`;
+}
+
+function buildOmrSheetHtml(setObj, stuOrCode) {
+  const choices = ['ก', 'ข', 'ค', 'ง'];
+  const stuObj = (stuOrCode && typeof stuOrCode === 'object') ? stuOrCode : null;
+  const sampleCode = stuObj ? (stuObj.examCode || '') : String(stuOrCode || '');
+  const codeDigits = String(sampleCode || '').replace(/[^0-9]/g, '').padEnd(4, ' ').slice(0, 4);
+  const hasPrefillCode = /^\d{4}$/.test(String(sampleCode || '').trim());
+
+  // Clean machine-readable barcode payload: RC-<SET_ID>-<4_DIGIT_CODE_OR_0000>
+  const cleanSetCode = String(setObj.id || 'SET01').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'SET01';
+  const barcodePayload = `RC-${cleanSetCode}-${hasPrefillCode ? sampleCode.trim() : '0000'}`;
+  const barcodeSvg = buildCode39BarcodeSvg(barcodePayload, 38);
+
+  // Smart column distribution so 5..50 MCQs fit cleanly on 1 standard A4 sheet
+  const mcCount = Math.max(1, Number(setObj.mcCount || 20));
+  const numCols = mcCount <= 20 ? 2 : (mcCount <= 45 ? 3 : 4);
+  const perCol = Math.ceil(mcCount / numCols);
+  const mcColumnsHtml = Array.from({ length: numCols }, (_, cIdx) => {
+    const start = cIdx * perCol;
+    const end = Math.min(mcCount, start + perCol);
+    if (start >= mcCount) return '';
+    const rowsHtml = Array.from({ length: end - start }, (_, rIdx) => {
+      const qNo = start + rIdx + 1;
+      const bandAlt = Math.floor((qNo - 1) / 5) % 2 === 1 ? 'band-alt' : '';
+      const blockEnd = (qNo % 5 === 0 && qNo < end) ? 'block-end' : '';
+      return `<div class="omr-mc-row ${bandAlt} ${blockEnd}">
+        <span class="omr-mc-num">${qNo}.</span>
+        ${choices.map(ch => `<span class="omr-oval">${ch}</span>`).join('')}
+      </div>`;
+    }).join('');
+    return `<div class="omr-mc-col">
+      <div class="omr-mc-col-head"><span>ข้อ</span>${choices.map(ch => `<span>${ch}</span>`).join('')}</div>
+      ${rowsHtml}
+    </div>`;
+  }).join('');
+
+  // 4-Digit Student Exam Code Bubble Matrix (0–9 vertical)
+  const idGridHtml = `<div class="omr-id-card">
+    <div class="omr-sec-bar"><span>รหัสสอบ 4 หลัก</span><span>0–9</span></div>
+    <div class="omr-id-write-grid">
+      <span style="font-size:7px; color:#64748b; text-align:center;">#</span>
+      ${[0, 1, 2, 3].map(ci => `<div class="omr-digit-box">${codeDigits[ci] === ' ' ? '' : codeDigits[ci]}</div>`).join('')}
     </div>
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:3px;">
-      ${[0,1,2,3].map(ci => `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">${[0,1,2,3,4,5,6,7,8,9].map(d => `<span class="omr-print-bubble ${codeDigits[ci] === String(d) ? 'filled' : ''}" style="width:15px; height:15px; font-size:0.55rem;">${d}</span>`).join('')}</div>`).join('')}
+    <div style="padding:2px 0;">
+      ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<div class="omr-id-row">
+        <span class="omr-row-digit-hint">${d}</span>
+        ${[0, 1, 2, 3].map(ci => `<span class="omr-oval sm ${codeDigits[ci] === String(d) ? 'filled' : ''}">${d}</span>`).join('')}
+      </div>`).join('')}
     </div>
   </div>`;
 
-  const numSectionHtml = setObj.numCount > 0 ? `<div style="margin-top:10px; border-top:1.5px solid #1e293b; padding-top:8px;">
-    <div style="font-size:0.74rem; font-weight:700; margin-bottom:6px;">ตอนที่ 2: ปรนัยฝนตัวเลข 3 หลัก (${setObj.numCount} ข้อ • 000–999)</div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px;">
-      ${Array.from({ length: setObj.numCount }, (_, ni) => `<div style="border:1px solid #475569; border-radius:6px; padding:6px;">
-        <div style="font-size:0.7rem; font-weight:700; margin-bottom:4px;">ข้อ ${setObj.mcCount + ni + 1} (หลักร้อย / สิบ / หน่วย)</div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:3px;">
-          ${['ร้อย','สิบ','หน่วย'].map(() => `<div style="border:1px solid #64748b; height:18px; background:#fff;"></div>`).join('')}
-        </div>
-        <div style="font-size:0.6rem; color:#475569; text-align:center; margin-top:3px;">(ฝนวงกลม 0–9 ใต้แต่ละหลัก)</div>
-      </div>`).join('')}
+  // Part 2: Numeric Fill-In with FULL 0–9 Vertical Bubble Columns (หลักร้อย / หลักสิบ / หลักหน่วย)
+  const numCount = Math.max(0, Number(setObj.numCount || 0));
+  const numColsPerRow = numCount <= 4 ? Math.max(numCount, 4) : 5;
+  const numSectionHtml = numCount > 0 ? `<div class="omr-num-card">
+    <div class="omr-sec-bar">
+      <span>ตอนที่ 2 : แบบปรนัยระบายตัวเลข 3 หลัก (000–999) — จำนวน ${numCount} ข้อ</span>
+      <span>เขียนตัวเลขด้านบน แล้วระบายวงกลม 0–9 ใต้แต่ละหลัก</span>
+    </div>
+    <div class="omr-num-grid" style="grid-template-columns:repeat(${numColsPerRow}, minmax(0, 1fr));">
+      ${Array.from({ length: numCount }, (_, ni) => {
+        const qNum = mcCount + ni + 1;
+        return `<div class="omr-num-item">
+          <div class="omr-num-item-head"><span>ข้อ ${qNum}</span><span style="font-weight:500; color:#475569; font-size:7.5px;">000–999</span></div>
+          <div class="omr-num-labels"><span></span><span>ร้อย</span><span>สิบ</span><span>หน่วย</span></div>
+          <div class="omr-num-write">
+            <span style="font-size:6.8px; color:#64748b; text-align:center;">เลข</span>
+            <div class="omr-digit-box"></div><div class="omr-digit-box"></div><div class="omr-digit-box"></div>
+          </div>
+          <div style="padding:1.5px 0;">
+            ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<div class="omr-num-row">
+              <span class="omr-row-digit-hint">${d}</span>
+              <span class="omr-oval sm">${d}</span>
+              <span class="omr-oval sm">${d}</span>
+              <span class="omr-oval sm">${d}</span>
+            </div>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
     </div>
   </div>` : '';
+
+  const timingTicks = Array.from({ length: 28 }, () => '<span class="omr-timing-tick"></span>').join('');
+  const stuNameLine = stuObj ? `${escHtml(stuObj.full)} (${escHtml(stuObj.nick)})` : '.............................................................................';
+  const stuGradeLine = stuObj ? escHtml(stuObj.grade) : '......................';
 
   return `<div class="omr-sheet-paper">
     <div class="omr-fiducial tl"></div><div class="omr-fiducial tr"></div>
     <div class="omr-fiducial bl"></div><div class="omr-fiducial br"></div>
-    <div style="text-align:center; border-bottom:1.5px solid #1e293b; padding-bottom:8px; margin:0 22px 10px;">
-      <div style="font-weight:700; font-size:0.95rem;">กระดาษคำตอบ OMR • เรียนชิว ติวเพลิน</div>
-      <div style="font-size:0.78rem; font-weight:600; color:#334155;">${escHtml(setObj.title)} (${escHtml(setObj.subject)})</div>
-      <div style="font-size:0.7rem; color:#475569; margin-top:3px;">ชื่อ-สกุล ........................................................... ชั้น ............ วันที่ ......../......../........</div>
+    <div class="omr-timing-track left">${timingTicks}</div>
+    <div class="omr-timing-track right">${timingTicks}</div>
+
+    <div class="omr-a4-header">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid #cbd5e1; padding-bottom:4px;">
+          <div>
+            <div style="font-weight:800; font-size:13.5px; color:#0f172a; letter-spacing:0.01em;">กระดาษคำตอบมาตรฐาน OMR (A4) • เรียนชิว ติวเพลิน</div>
+            <div style="font-size:10px; font-weight:600; color:#334155;">${escHtml(setObj.title)} • วิชา: ${escHtml(setObj.subject)}</div>
+          </div>
+          <span style="border:1.2px solid #0f172a; border-radius:3px; padding:2px 6px; font-size:8.5px; font-weight:700; white-space:nowrap;">ชุด ${escHtml(cleanSetCode)}</span>
+        </div>
+        <div style="font-size:9.5px; color:#1e293b; display:grid; grid-template-columns:1.5fr 0.8fr; gap:4px 10px;">
+          <div><strong>ชื่อ-นามสกุล:</strong> ${stuNameLine}</div>
+          <div><strong>ระดับชั้น:</strong> ${stuGradeLine}</div>
+          <div><strong>วันที่สอบ:</strong> ......... / ......... / ...............</div>
+          <div><strong>ลายเซ็นผู้สอบ:</strong> ............................</div>
+        </div>
+      </div>
+      <div class="omr-barcode-box">
+        <div style="font-size:7.5px; font-weight:700; color:#334155; letter-spacing:0.04em; margin-bottom:2px;">OMR BARCODE • สแกนตรวจอัตโนมัติ</div>
+        ${barcodeSvg}
+        <div class="omr-barcode-text">${escHtml(barcodePayload)}</div>
+      </div>
     </div>
-    <div style="display:grid; grid-template-columns:104px 1fr; gap:8px; align-items:start;">
+
+    <div class="omr-guide-strip">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong>วิธีระบาย (ดินสอ 2B):</strong>
+        <span style="display:inline-flex; align-items:center; gap:3px;"><span class="omr-oval filled"></span> <strong style="color:#059669;">ถูกต้อง (เต็มวง)</strong></span>
+        <span style="display:inline-flex; align-items:center; gap:3px;"><span class="omr-oval demo-bad">✕</span> <span class="omr-oval demo-bad">✓</span> <span class="omr-oval demo-bad" style="background:linear-gradient(90deg,#0f172a 50%,#fff 50%);"></span> <span style="color:#dc2626;">ไม่ถูกต้อง</span></span>
+      </div>
+      <div style="font-size:8.5px; color:#475569;">ห้ามขีดเขียน พับ หรือทำให้แถบมาร์กดำและบาร์โค้ดเสียหาย</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:126px 1fr; gap:9px; align-items:start;">
       ${idGridHtml}
-      <div style="min-width:0;">
-        <div style="font-size:0.7rem; font-weight:700; margin-bottom:4px;">ตอนที่ 1: ปรนัย ก ข ค ง (${setObj.mcCount} ข้อ • ใช้ดินสอ 2B ฝนเต็มวง)</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; border:1px solid #cbd5e1; border-radius:6px; padding:3px;">
-          <div style="min-width:0;">${renderMcCol(col1)}</div>
-          <div style="min-width:0; border-left:1px solid #cbd5e1; padding-left:3px;">${renderMcCol(col2)}</div>
+      <div class="omr-mc-card">
+        <div class="omr-sec-bar">
+          <span>ตอนที่ 1 : แบบปรนัย 4 ตัวเลือก (ก ข ค ง) — จำนวน ${mcCount} ข้อ</span>
+          <span>ระบายคำตอบเพียง 1 ช่อง/ข้อ</span>
+        </div>
+        <div class="omr-mc-cols" style="grid-template-columns:repeat(${numCols}, minmax(0, 1fr));">
+          ${mcColumnsHtml}
         </div>
       </div>
     </div>
+
     ${numSectionHtml}
+
+    <div class="omr-a4-footer">
+      <span>ศูนย์กวดวิชาเรียนชิว ติวเพลิน (นครปฐม) • แบบฟอร์มกระดาษคำตอบมาตรฐาน A4 (210 × 297 มม.)</span>
+      <span>รวม ${mcCount + numCount} ข้อ (ปรนัย ${mcCount} • ระบายเลข ${numCount}) • รหัสบาร์โค้ด: ${escHtml(barcodePayload)}</span>
+    </div>
   </div>`;
+}
+
+function getSelectedOmrSheetStudent() {
+  const sel = document.getElementById('omrSheetStudentSelect');
+  if (!sel || !sel.value) return null;
+  return students.find(s => s.id === sel.value) || null;
 }
 
 function renderOmrPrintablePreview() {
   if (!document.getElementById('omrPrintablePreview')) return;
   const setObj = omrExamSets.find(s => s.id === omrSheetSetSelect.value) || omrExamSets[0];
   if (!setObj) return;
-  omrPrintablePreview.innerHTML = buildOmrSheetHtml(setObj, '');
+  omrPrintablePreview.innerHTML = buildOmrSheetHtml(setObj, getSelectedOmrSheetStudent());
 }
+
 function printActiveOmrSheet() {
   const setObj = omrExamSets.find(s => s.id === omrSheetSetSelect.value) || omrExamSets[0];
   if (!setObj) return;
-  docPrintModalTitle.textContent = `พิมพ์กระดาษคำตอบ OMR: ${setObj.title} (${setObj.mcCount + setObj.numCount} ข้อ)`;
-  docPrintBody.innerHTML = buildOmrSheetHtml(setObj, '');
+  const stuObj = getSelectedOmrSheetStudent();
+  docPrintModalTitle.textContent = `กระดาษคำตอบมาตรฐาน A4: ${setObj.title}${stuObj ? ` — ${stuObj.nick} [${stuObj.examCode || '0000'}]` : ' (ใบเปล่า)'}`;
+  docPrintBody.classList.add('omr-print-host');
+  docPrintBody.innerHTML = buildOmrSheetHtml(setObj, stuObj);
   docPrintModal.classList.add('open');
   refreshIcons();
 }

@@ -6,11 +6,19 @@ const REANCHILL_CONFIG = {
   supabaseUrl: 'https://djkylgbfirrrvbuioljq.supabase.co',
   supabaseRestUrl: 'https://djkylgbfirrrvbuioljq.supabase.co/rest/v1',
   supabaseAnonKey: '', // ตั้งค่าใน Cloudflare Environment Variable (SUPABASE_ANON_KEY) หรือ localStorage('reanchill_sb_anon_key')
+  r2Configured: false,
+  r2RequiresUploadKey: false,
+  r2SignedUrls: false,
+  keepAliveCron: '0 1 * * *',
   configLoadedFromServer: false,
 };
 
 function isSupabaseConfigured() {
   return Boolean(REANCHILL_CONFIG.supabaseRestUrl && REANCHILL_CONFIG.supabaseAnonKey);
+}
+
+function isR2MediaConfigured() {
+  return Boolean(REANCHILL_CONFIG.r2Configured);
 }
 
 /**
@@ -42,6 +50,10 @@ async function loadRuntimeConfig() {
           REANCHILL_CONFIG.supabaseRestUrl = `${REANCHILL_CONFIG.supabaseUrl}/rest/v1`;
         }
         if (data.supabaseAnonKey) REANCHILL_CONFIG.supabaseAnonKey = String(data.supabaseAnonKey).trim();
+        REANCHILL_CONFIG.r2Configured = Boolean(data.r2Configured);
+        REANCHILL_CONFIG.r2RequiresUploadKey = Boolean(data.r2RequiresUploadKey);
+        REANCHILL_CONFIG.r2SignedUrls = Boolean(data.r2SignedUrls);
+        if (data.keepAliveCron) REANCHILL_CONFIG.keepAliveCron = String(data.keepAliveCron);
         REANCHILL_CONFIG.configLoadedFromServer = true;
       }
     }

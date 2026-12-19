@@ -129,6 +129,7 @@ function logoutPortal() {
   publicSite.style.display = 'block';
   closePortalDrawers();
   if (playInterval) { clearInterval(playInterval); playInterval = null; }
+  if (typeof stopExamCountdownTimer === 'function') stopExamCountdownTimer();
   loginPass.value = '';
   showToast(prevRole ? `ออกจากระบบ (${prevRole}) เรียบร้อยแล้ว — หากต้องการเข้าใหม่ต้องยืนยันรหัสผ่านอีกครั้ง` : 'ออกจากระบบเรียบร้อยแล้ว');
 }
@@ -199,16 +200,21 @@ function openReceiptForSlip(slipIdx) {
   openReceiptDoc(rec); renderAdminPortal();
 }
 function generateReceiptPDF() {
+  const onsiteOk = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
   const s = students.find(x => x.id === recStuSelect.value), payer = s ? `${s.full} (${s.nick} • ${s.grade})` : 'ผู้ชำระเงินทั่วไป';
   const amount = Number(recAmount.value || 0), discount = Number(recDiscount.value || 0), net = Math.max(0, amount - discount), dt = recDate.value || nowStamp().slice(0, 10);
-  const rec = { no: `RC-2026-${++receiptCounter}`, date: dt, payer, item: recItem.value || 'ค่าเล่าเรียน', bizCat: recCat.value || 'onsite', amount, discount, net, method: recMethod.value, note: recNote.value };
+  let catVal = recCat.value || 'online';
+  if (!onsiteOk && catVal === 'onsite') catVal = 'online';
+  const rec = { no: `RC-2026-${++receiptCounter}`, date: dt, payer, item: recItem.value || 'ค่าคอร์สเรียนออนไลน์', bizCat: catVal, amount, discount, net, method: recMethod.value, note: recNote.value };
   receiptHistory.unshift(rec);
   logAudit('แอดมินเมย์', 'ใบเสร็จ', `ออกใบเสร็จรับเงิน ${rec.no}`, '-', `${payer} • ${rec.item} • สุทธิ ${fmtBaht(net)}`);
   openReceiptDoc(rec); renderAdminPortal();
 }
 function openReceiptFromHistory(recNo) { const rec = receiptHistory.find(r => r.no === recNo); if (rec) openReceiptDoc(rec); }
 function openReceiptDoc(r) {
+  const onsiteOk = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
   const net = Math.max(0, Number(r.amount) - Number(r.discount || 0)), catLabel = bizCatMeta[r.bizCat]?.label || 'ค่าบริการทางการศึกษา';
+  const discLabel = (onsiteOk && r.bizCat === 'onsite') ? 'หักส่วนลดกรณีติวเตอร์ขาด/ลาสอน' : 'หักส่วนลดพิเศษ';
   docPrintModalTitle.textContent = `ใบเสร็จรับเงินเลขที่ ${r.no} (พร้อมพิมพ์ PDF)`;
   docPrintBody.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #39345c; padding-bottom:12px; margin-bottom:14px;">
@@ -220,7 +226,7 @@ function openReceiptDoc(r) {
       <thead><tr><th style="width:10%; text-align:center;">ลำดับ</th><th>รายการ</th><th style="width:22%; text-align:right;">จำนวนเงิน (บาท)</th></tr></thead>
       <tbody>
         <tr><td style="text-align:center;">1</td><td>${escHtml(r.item)}</td><td style="text-align:right;">${Number(r.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td></tr>
-        ${r.discount > 0 ? `<tr><td style="text-align:center;">2</td><td style="color:#d03113;">หักส่วนลดกรณีติวเตอร์ขาด/ลาสอน</td><td style="text-align:right; color:#d03113;">-${Number(r.discount).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td></tr>` : ''}
+        ${r.discount > 0 ? `<tr><td style="text-align:center;">2</td><td style="color:#d03113;">${discLabel}</td><td style="text-align:right; color:#d03113;">-${Number(r.discount).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td></tr>` : ''}
         <tr style="background:#f2f1f8; font-weight:700;"><td colspan="2" style="text-align:right;">ยอดชำระสุทธิทั้งสิ้น</td><td style="text-align:right; font-size:1rem; color:#39345c;">${net.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</td></tr>
       </tbody>
     </table>

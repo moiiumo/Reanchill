@@ -15,46 +15,158 @@ function updateBookOrderTotal() {
   const qty = Math.min(maxSt, Math.max(1, Number(boQty.value || 1)));
   boTotalPriceText.textContent = fmtBaht(activeOrderBook.price * qty);
 }
+function formatStructuredThaiAddress(parts) {
+  const isBkk = parts.province === 'กรุงเทพมหานคร';
+  const cleanPrefix = (val, regex) => String(val || '').trim().replace(regex, '').trim();
+  const segments = [];
+  if (parts.house) segments.push(parts.house);
+  if (parts.moo) {
+    const m = cleanPrefix(parts.moo, /^(หมู่ที่|หมู่|ม\.)\s*/);
+    if (m) segments.push(`หมู่ ${m}`);
+  }
+  if (parts.road) segments.push(parts.road);
+  if (parts.subdistrict) {
+    const sub = cleanPrefix(parts.subdistrict, /^(ตำบล|แขวง|ต\.)\s*/);
+    if (sub) segments.push(isBkk ? `แขวง${sub}` : `ต.${sub}`);
+  }
+  if (parts.district) {
+    const dist = cleanPrefix(parts.district, /^(อำเภอ|เขต|อ\.)\s*/);
+    if (dist) segments.push(isBkk ? `เขต${dist}` : `อ.${dist}`);
+  }
+  if (parts.province) {
+    segments.push(isBkk ? 'กรุงเทพมหานคร' : `จ.${parts.province}`);
+  }
+  if (parts.zip) segments.push(parts.zip);
+  return segments.join(' ');
+}
+
 function submitBookOrder() {
   if (!activeOrderBook) return;
   const stockNow = Number(activeOrderBook.stock ?? 0);
   if (stockNow <= 0) return showToast('ขออภัย หนังสือเล่มนี้หมดแล้ว');
-  if (!boBuyerName.value.trim() || !boBuyerPhone.value.trim() || !boAddress.value.trim()) return showToast('กรุณากรอกชื่อผู้รับ เบอร์โทร และที่อยู่จัดส่งให้ครบถ้วน');
+
+  const buyer = boBuyerName.value.trim();
+  const phone = boBuyerPhone.value.trim();
+  const house = (document.getElementById('boAddrHouse')?.value || '').trim();
+  const moo = (document.getElementById('boAddrMoo')?.value || '').trim();
+  const road = (document.getElementById('boAddrRoad')?.value || '').trim();
+  const subdistrict = (document.getElementById('boAddrSubdistrict')?.value || '').trim();
+  const district = (document.getElementById('boAddrDistrict')?.value || '').trim();
+  const province = (document.getElementById('boAddrProvince')?.value || '').trim();
+  const zip = (document.getElementById('boAddrZip')?.value || '').replace(/[^0-9]/g, '').trim();
+
+  if (!buyer || !phone) return showToast('กรุณากรอกชื่อผู้รับและเบอร์โทรติดต่อให้ครบถ้วน');
+  if (!house || !subdistrict || !district || !province || !zip) {
+    return showToast('กรุณากรอกที่อยู่จัดส่ง (บ้านเลขที่ ตำบล/แขวง อำเภอ/เขต จังหวัด และรหัสไปรษณีย์) ให้ครบถ้วน');
+  }
+  if (!/^\d{5}$/.test(zip)) return showToast('กรุณากรอกรหัสไปรษณีย์เป็นตัวเลข 5 หลักให้ถูกต้อง');
   if (!boConsent.checked) return showToast('กรุณากดยินยอมการใช้ข้อมูลจัดส่งตามนโยบาย PDPA');
   if (!boSlipDate.value || !boSlipTime.value) return showToast('กรุณาระบุวันและเวลาโอนตามสลิป');
   const qty = Math.max(1, Number(boQty.value || 1));
   if (qty > stockNow) return showToast(`จำนวนที่สั่งเกินสต็อกคงเหลือ (คงเหลือ ${stockNow} เล่ม)`);
+
   const total = activeOrderBook.price * qty;
-  const buyer = boBuyerName.value.trim(), phone = boBuyerPhone.value.trim(), addr = boAddress.value.trim();
+  const addressParts = { house, moo, road, subdistrict, district, province, zip };
+  const addr = formatStructuredThaiAddress(addressParts);
 
   const finalizeOrder = (slipImg) => {
     activeOrderBook.stock = Math.max(0, activeOrderBook.stock - qty);
     const code = 'RCBK-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000);
     const ordId = 'ORD-' + Date.now().toString().slice(-5);
-    bookOrders.unshift({ id: ordId, date: boSlipDate.value, buyer, phone, bookId: activeOrderBook.id, bookName: `${activeOrderBook.name} (×${qty})`, address: addr, amount: total, status: 'pending', tracking: '', bookCode: code, examSetId: activeOrderBook.examSetId || 'EX_P6_MATH', codeRedeemed: false });
+    bookOrders.unshift({ id: ordId, date: boSlipDate.value, buyer, phone, bookId: activeOrderBook.id, bookName: `${activeOrderBook.name} (×${qty})`, address: addr, addressParts, amount: total, status: 'pending', tracking: '', bookCode: code, examSetId: activeOrderBook.examSetId || 'EX_P6_MATH', codeRedeemed: false });
     if (typeof SupabaseAPI !== 'undefined' && SupabaseAPI.isReady()) {
       SupabaseAPI.syncBookOrder({ id: ordId, bookId: activeOrderBook.id, bookName: activeOrderBook.name, qty, total, buyer, phone, address: addr, code });
     }
-    pendingSlips.unshift({ id: 'SL' + Date.now(), stuNick: buyer, stuFull: buyer, username: '-', parentInfo: `โทร ${phone} • ${addr.slice(0, 40)}`, item: `สั่งซื้อหนังสือ: ${activeOrderBook.name} (×${qty})`, bizCat: 'book', slipDate: boSlipDate.value, slipTime: boSlipTime.value, amount: total, status: 'pending', rejectReason: '', pdpaAccepted: true, reviewedBy: '-', reviewedAt: '-', slipImg: slipImg || makeCover('สลิปสั่งซื้อหนังสือ', `${buyer} • ${fmtBaht(total)}`, '#059669', '#39345c') });
+    pendingSlips.unshift({ id: 'SL' + Date.now(), stuNick: buyer, stuFull: buyer, username: '-', parentInfo: `โทร ${phone} • ${addr.slice(0, 48)}`, item: `สั่งซื้อหนังสือ: ${activeOrderBook.name} (×${qty})`, bizCat: 'book', slipDate: boSlipDate.value, slipTime: boSlipTime.value, amount: total, status: 'pending', rejectReason: '', pdpaAccepted: true, reviewedBy: '-', reviewedAt: '-', slipImg: slipImg || makeCover('สลิปสั่งซื้อหนังสือ', `${buyer} • ${fmtBaht(total)}`, '#059669', '#39345c') });
     logAudit('ระบบสั่งซื้อหนังสือ', 'หนังสือ/ออเดอร์', `รับออเดอร์หนังสือ ${ordId}`, `สต็อกเดิม ${stockNow} เล่ม`, `${buyer} ×${qty} • คงเหลือ ${activeOrderBook.stock} เล่ม`);
     pushAdminNotification('book', `ออเดอร์หนังสือใหม่ ${ordId}: ${buyer}`, `${activeOrderBook.name} ×${qty} (${fmtBaht(total)}) • สต็อกเหลือ ${activeOrderBook.stock} เล่ม`, 'books');
     renderShop('publicShopGrid'); renderShop('stuShopGrid');
     closeModal('bookOrderModal');
-    boBuyerName.value = ''; boBuyerPhone.value = ''; boAddress.value = ''; boSlipFile.value = '';
+    boBuyerName.value = ''; boBuyerPhone.value = ''; boSlipFile.value = '';
+    ['boAddrHouse', 'boAddrMoo', 'boAddrRoad', 'boAddrSubdistrict', 'boAddrDistrict', 'boAddrProvince', 'boAddrZip'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
     showToast(`สั่งซื้อหนังสือสำเร็จ! รหัสออเดอร์ ${ordId} (ส่งแจ้งเตือนถึงแอดมินทันทีแล้ว)`);
   };
-  if (boSlipFile.files && boSlipFile.files[0]) { const r = new FileReader(); r.onload = e => finalizeOrder(e.target.result); r.readAsDataURL(boSlipFile.files[0]); } else finalizeOrder('');
+  if (boSlipFile.files && boSlipFile.files[0]) {
+    if (typeof ReanchillMedia !== 'undefined') {
+      ReanchillMedia.uploadFile(boSlipFile.files[0], { category: 'slips', entityId: 'book-order', localFallbackMode: 'dataUrl' })
+        .then(res => finalizeOrder(res.signedUrl || res.url))
+        .catch(() => { const r = new FileReader(); r.onload = e => finalizeOrder(e.target.result); r.readAsDataURL(boSlipFile.files[0]); });
+    } else {
+      const r = new FileReader(); r.onload = e => finalizeOrder(e.target.result); r.readAsDataURL(boSlipFile.files[0]);
+    }
+  } else finalizeOrder('');
 }
 
 
 // ==================== COURSE REGISTRATION (ป.6–ม.6 / สายสอบราชการ / สายสอบวิศวะ / On-site) ====================
+let _regPreviewCourseId = '';
+let _regPreviewExpanded = false;
+
 function setRegTrack(track) {
+  if (track === 'onsite' && typeof isOnsitePublicActive === 'function' && !isOnsitePublicActive()) {
+    showToast('ขณะนี้คอร์สเรียนสดรับสมัครผ่านแอดมินโดยตรง กรุณาติดต่อ LINE OA ครับ');
+    track = 'online';
+  }
   lockedCourseForReg = null;
   selectedRegCourseId = '';
   regPickerFilter = 'all';
   regMode.value = track;
   renderRegCourseCards();
   toggleRegModeFields();
+}
+
+function updateRegCoursePreviewBox(courseId) {
+  const box = document.getElementById('regCoursePreviewBox');
+  const wrap = document.getElementById('regCoursePreviewPlayerWrap');
+  const btn = document.getElementById('regPvToggleBtn');
+  if (!box) return;
+  _regPreviewExpanded = false;
+  if (wrap) { wrap.innerHTML = ''; wrap.style.display = 'none'; }
+
+  const c = courses.find(x => x.id === courseId) || (lockedCourseForReg ? courses.find(x => x.name === lockedCourseForReg.name) : null);
+  if (!c) {
+    _regPreviewCourseId = '';
+    box.style.display = 'none';
+    return;
+  }
+  const pv = getCoursePreviewData(c.id, c);
+  if (!pv || !pv.enabled) {
+    _regPreviewCourseId = '';
+    box.style.display = 'none';
+    return;
+  }
+  _regPreviewCourseId = c.id;
+  box.style.display = 'block';
+  const hasReal = Boolean((pv.url || '').trim());
+  if (document.getElementById('regPvDurationBadge')) regPvDurationBadge.textContent = pv.duration || '04:30';
+  if (document.getElementById('regPvSourceBadge')) {
+    regPvSourceBadge.className = 'badge ' + (hasReal ? 'b-green' : 'b-gray');
+    regPvSourceBadge.textContent = hasReal ? 'คลิปวิดีโอจริง' : 'ตัวอย่างเนื้อหา';
+  }
+  if (document.getElementById('regPvTitle')) regPvTitle.textContent = pv.title || `ตัวอย่างการสอน: ${c.name}`;
+  if (document.getElementById('regPvHighlights')) regPvHighlights.textContent = pv.highlights || c.desc;
+  if (btn) btn.innerHTML = '<i data-lucide="play"></i> ดูคลิปพรีวิวคอร์สนี้';
+  refreshIcons();
+}
+
+function toggleRegCoursePreviewPlayer() {
+  const wrap = document.getElementById('regCoursePreviewPlayerWrap');
+  const btn = document.getElementById('regPvToggleBtn');
+  if (!wrap || !_regPreviewCourseId) return;
+  _regPreviewExpanded = !_regPreviewExpanded;
+  if (_regPreviewExpanded) {
+    wrap.style.display = 'block';
+    wrap.innerHTML = buildCoursePreviewPlayerHtml(_regPreviewCourseId, { height: 270, autoplay: false });
+    if (btn) btn.innerHTML = '<i data-lucide="eye-off"></i> ซ่อนคลิปพรีวิว';
+  } else {
+    wrap.style.display = 'none';
+    wrap.innerHTML = '';
+    if (btn) btn.innerHTML = '<i data-lucide="play"></i> ดูคลิปพรีวิวคอร์สนี้';
+  }
+  refreshIcons();
 }
 
 function setRegAccountMode(mode) {
@@ -100,7 +212,15 @@ function verifyExistingRegAccount() {
   return acc;
 }
 
-function openRegisterModal(preCat, preName, prePrice) {
+function openRegisterModal(preCat, preName, prePrice, preCourseId) {
+  const onsiteActive = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  if (preCat === 'onsite' && !onsiteActive) {
+    showToast('ช่วงนี้คอร์สเรียนสดเปิดรับสอบถามและสมัครผ่านแอดมินโดยตรงทาง LINE OA ครับ');
+    preCat = 'online';
+    preName = '';
+    prePrice = '';
+    preCourseId = '';
+  }
   const catLabels = { online: 'สายนักเรียน Online (ป.6–ม.6)', ocsc: 'สายสอบราชการ', special: 'สายสอบวิศวะ (คอร์สพิเศษ)', onsite: 'เรียนสด On-site (ป.6–ม.6)' };
   regSingleConsent.checked = false;
   regUsername.value = ''; regPassword.value = ''; regPasswordConfirm.value = '';
@@ -115,13 +235,16 @@ function openRegisterModal(preCat, preName, prePrice) {
     setRegAccountMode('new');
   }
   if (preName) {
-    lockedCourseForReg = { cat: preCat || 'online', name: preName, price: prePrice || '' };
+    const matched = (preCourseId && courses.find(c => c.id === preCourseId)) || courses.find(c => c.name === preName);
+    lockedCourseForReg = { id: matched ? matched.id : (preCourseId || ''), cat: preCat || 'online', name: preName, price: prePrice || '' };
+    selectedRegCourseId = lockedCourseForReg.id;
     regMode.value = lockedCourseForReg.cat;
     scBannerTitle.textContent = preName;
     scBannerMeta.textContent = `${catLabels[lockedCourseForReg.cat] || ''}${prePrice ? ' • อัตราค่าบริการ ' + prePrice : ''}`;
     selectedCourseBanner.style.display = 'flex';
     manualCoursePickerBlock.style.display = 'none';
     regTrackRow.style.display = 'none';
+    updateRegCoursePreviewBox(lockedCourseForReg.id);
   } else {
     lockedCourseForReg = null;
     selectedRegCourseId = '';
@@ -150,15 +273,20 @@ function renderRegCourseCards() {
   if (!shown.some(c => c.id === selectedRegCourseId) && shown.length) selectedRegCourseId = shown[0].id;
   regCourseCardsGrid.innerHTML = shown.map(c => {
     const sel = c.id === selectedRegCourseId;
+    const pv = getCoursePreviewData(c.id, c);
     return `<button type="button" class="reg-course-card ${sel ? 'selected' : ''}" onclick="selectRegCourseCard('${c.id}')">
       <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:6px;">
         <span class="badge ${c.cat === 'online' ? 'b-blue' : (c.cat === 'ocsc' ? 'b-red' : (c.cat === 'onsite' ? 'b-orange' : 'b-yellow'))}">${escHtml(c.gradeTag || c.cat)}</span>
         <strong style="color:var(--orange); font-size:0.84rem;">${escHtml(c.price)}</strong>
       </div>
       <div style="font-weight:700; font-size:0.86rem; color:var(--blue-deep); margin-top:2px;">${escHtml(c.name)}</div>
-      <div style="font-size:0.74rem; color:var(--gray-muted);">${escHtml(c.schedule)}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%; font-size:0.73rem; color:var(--gray-muted);">
+        <span>${escHtml(c.schedule)}</span>
+        ${pv && pv.enabled ? '<span style="color:var(--orange); font-weight:600; white-space:nowrap;">▶ มีพรีวิว</span>' : ''}
+      </div>
     </button>`;
   }).join('');
+  updateRegCoursePreviewBox(selectedRegCourseId);
 }
 
 function selectRegCourseCard(cid) {
@@ -170,6 +298,14 @@ function selectRegCourseCard(cid) {
 }
 
 function toggleRegModeFields() {
+  const onsiteActive = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  const btnOnsite = document.getElementById('regTrackBtn_onsite');
+  if (btnOnsite) btnOnsite.style.display = onsiteActive ? '' : 'none';
+  if (document.getElementById('regTrackRow')) {
+    regTrackRow.style.gridTemplateColumns = onsiteActive ? 'repeat(4,1fr)' : 'repeat(3,1fr)';
+  }
+  if (!onsiteActive && regMode.value === 'onsite') regMode.value = 'online';
+
   const m = regMode.value;
   const isOnsite = (m === 'onsite');
   const isAdult = (m === 'ocsc');
@@ -261,8 +397,18 @@ function submitRegistration() {
     if (isOnsite) previewCurrentRegOnsitePDF(stuPhoto, autoExamCode);
   };
 
-  const readOpt = (el) => new Promise(res => { if (el && el.files && el.files[0]) { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(el.files[0]); } else res(''); });
-  Promise.all([readOpt(regSlipFile), readOpt(regStuPhotoFile)]).then(([sImg, pImg]) => finalize(sImg, pImg));
+  const readOpt = (el, category) => new Promise(res => {
+    if (el && el.files && el.files[0]) {
+      if (category && typeof ReanchillMedia !== 'undefined' && ReanchillMedia.isReady()) {
+        ReanchillMedia.uploadFile(el.files[0], { category, entityId: uname || 'reg', localFallbackMode: 'dataUrl' })
+          .then(r => res(r.signedUrl || r.url))
+          .catch(() => { const fr = new FileReader(); fr.onload = e => res(e.target.result); fr.readAsDataURL(el.files[0]); });
+        return;
+      }
+      const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(el.files[0]);
+    } else res('');
+  });
+  Promise.all([readOpt(regSlipFile, 'slips'), readOpt(regStuPhotoFile, '')]).then(([sImg, pImg]) => finalize(sImg, pImg));
 }
 
 let sigCanvas = null, sigCtx = null, drawing = false;

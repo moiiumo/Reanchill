@@ -186,9 +186,74 @@ function sellSheetToStudent(id) {
   renderExecPortal(); showToast(`บันทึกขาย "${s.name}" (+${fmtBaht(s.price)}) และตัดสต็อกเรียบร้อย!`);
 }
 
+function renderExecOnsiteVisibilityCard() {
+  const isActive = homepageCms.onsitePublicActive !== false;
+  const badge = document.getElementById('execOnsiteStatusBadge');
+  const desc = document.getElementById('execOnsiteStatusDesc');
+  const btn = document.getElementById('execOnsiteToggleBtn');
+  const card = document.getElementById('execOnsiteControlCard');
+  const pill = document.getElementById('execTopOnsitePill');
+
+  if (badge) {
+    badge.className = 'badge ' + (isActive ? 'b-green' : 'b-red');
+    badge.innerHTML = isActive
+      ? '<i data-lucide="check-circle-2"></i> Active — แสดงคอร์สสดบนหน้าเว็บ'
+      : '<i data-lucide="eye-off"></i> Non-Active — ซ่อนคอร์สสดจากหน้าเว็บ (สมัครผ่าน Admin เท่านั้น)';
+  }
+  if (desc) {
+    desc.textContent = isActive
+      ? 'ขณะนี้หน้าเว็บหลักแสดงแท็บ "เรียนสด On-site", ตารางค่าเรียนสด และอนุญาตให้นักเรียนกดสมัครคอร์สสดผ่านหน้าจอเว็บได้ตามปกติ'
+      : 'ขณะนี้ปิดการแสดงคอร์สเรียนสดบนหน้าเว็บหลักและหน้าสมัครเรียนแล้ว — เด็กที่สนใจจะทักสอบถามและให้แอดมินกดสมัครเพิ่มเข้าเรียนโดยตรงในระบบแอดมินแทน';
+  }
+  if (btn) {
+    btn.className = 'btn btn-sm ' + (isActive ? 'btn-red' : 'btn-green');
+    btn.innerHTML = isActive
+      ? '<i data-lucide="power-off"></i> ตั้งเป็น Non-Active (ซ่อนคอร์สสดจากหน้าเว็บ)'
+      : '<i data-lucide="power"></i> เปิดเป็น Active (นำคอร์สสดกลับมาแสดงบนเว็บ)';
+  }
+  if (card) {
+    card.style.borderColor = isActive ? '#bbf7d0' : '#fca5a5';
+    card.style.background = isActive
+      ? 'linear-gradient(135deg,#f0fdf4,#ffffff)'
+      : 'linear-gradient(135deg,#fef2f2,#ffffff)';
+  }
+  if (pill) {
+    pill.style.borderColor = isActive ? '#86efac' : '#fca5a5';
+    pill.style.color = isActive ? '#065f46' : '#991b1b';
+    pill.style.background = isActive ? '#f0fdf4' : '#fef2f2';
+    pill.innerHTML = isActive
+      ? '<i data-lucide="school"></i> คอร์สสดหน้าเว็บ: Active'
+      : '<i data-lucide="eye-off"></i> คอร์สสดหน้าเว็บ: Non-Active';
+  }
+}
+
+function toggleOnsitePublicActive() {
+  const prev = homepageCms.onsitePublicActive !== false;
+  homepageCms.onsitePublicActive = !prev;
+  if (typeof persistHomepageCms === 'function') persistHomepageCms();
+  if (typeof applyOnsitePublicVisibility === 'function') applyOnsitePublicVisibility();
+  renderExecOnsiteVisibilityCard();
+  if (typeof renderAdminOnsiteStatusBanner === 'function') renderAdminOnsiteStatusBanner();
+  logAudit(
+    'ผู้บริหาร',
+    'คอร์ส/ราคา',
+    'เปลี่ยนสถานะการแสดงผลคอร์สเรียนสด (On-site) บนหน้าเว็บ',
+    prev ? 'Active (แสดงบนหน้าเว็บ)' : 'Non-Active (ซ่อนจากหน้าเว็บ)',
+    homepageCms.onsitePublicActive ? 'Active (แสดงบนหน้าเว็บ)' : 'Non-Active (ซ่อนจากหน้าเว็บ — สมัครผ่าน Admin โดยตรง)'
+  );
+  renderAuditLogs();
+  refreshIcons();
+  showToast(
+    homepageCms.onsitePublicActive
+      ? 'เปิด Active คอร์สเรียนสดบนหน้าเว็บหลักเรียบร้อยแล้ว!'
+      : 'ตั้งค่าคอร์สเรียนสดเป็น Non-Active แล้ว (ซ่อนจากหน้าเว็บหลัก — สมัครเข้าเรียนผ่านแอดมินโดยตรง)'
+  );
+}
+
 function renderExecPortal() {
+  renderExecOnsiteVisibilityCard();
   renderExecChannelSummaryAndCharts(); calcWaterfall(); calcDualTax(); renderTaxTagsTab();
-  renderSheetsTable(); if (typeof renderCurriculumTracker === 'function') renderCurriculumTracker(); if (typeof renderExecExamBank === 'function') renderExecExamBank(); renderExecPayroll(); renderLedgerTable(); renderParentFeedbackLists();
+  renderSheetsTable(); if (typeof renderCurriculumTracker === 'function') renderCurriculumTracker(); renderExecPayroll(); renderLedgerTable(); renderParentFeedbackLists();
   renderAuditLogs(); renderGoogleCalendar('execGcalContainer', false); refreshIcons();
 }
 function calcWaterfall() {

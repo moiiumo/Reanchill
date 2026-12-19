@@ -146,13 +146,20 @@
 }
 .video-blocked-overlay.active { display: flex; }
 
+@page { size: A4 portrait; margin: 6mm; }
 @media print {
   body * { visibility: hidden !important; }
   #docPrintModal, #docPrintModal * { visibility: visible !important; }
   #docPrintModal { position: fixed !important; inset: 0 !important; background: #fff !important; padding: 0 !important; display: block !important; overflow: visible !important; }
   #docPrintModal .modal-box { max-width: 100% !important; max-height: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
   .no-print { display: none !important; }
-  .doc-print-paper { border: none !important; box-shadow: none !important; padding: 10mm !important; }
+  .doc-print-paper { border: none !important; box-shadow: none !important; padding: 8mm !important; }
+  .doc-print-paper.omr-print-host { padding: 0 !important; }
+  .omr-sheet-paper {
+    width: 198mm !important; min-width: 198mm !important; min-height: 282mm !important;
+    border: none !important; box-shadow: none !important; margin: 0 auto !important;
+    padding: 6mm 7mm 5mm !important; page-break-after: avoid; break-inside: avoid;
+  }
 }
 
 /* Responsive Breakpoints */

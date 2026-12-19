@@ -406,6 +406,10 @@ CREATE TABLE IF NOT EXISTS public.line_contacts (
 ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS pending_action TEXT;
 ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS last_message TEXT;
 ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS admin_note TEXT;
+ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS verified_phone TEXT;
+ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS bot_paused_until TIMESTAMPTZ;
+ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS last_auto_reply_at TIMESTAMPTZ;
+ALTER TABLE public.line_contacts ADD COLUMN IF NOT EXISTS pending_review_meta JSONB;
 ALTER TABLE public.line_contacts DROP CONSTRAINT IF EXISTS line_contacts_contact_type_check;
 ALTER TABLE public.line_contacts ADD CONSTRAINT line_contacts_contact_type_check CHECK (contact_type IN ('unknown', 'parent', 'student', 'guest'));
 

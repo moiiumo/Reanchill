@@ -54,10 +54,12 @@ let lineContactsList = [
     display_name: 'คุณแม่ต้นกล้า (ตัวอย่าง)',
     picture_url: '',
     contact_type: 'parent',
-    linked_student_id: 'S1',
+    verified_phone: '081-111-2222',
+    linked_student_id: 'S01',
     linked_student_name: 'น้องต้นกล้า',
-    group_tag: 'onsite',
-    last_message: 'ผูกบัญชี น้องต้นกล้า',
+    group_tag: 'online',
+    bot_paused_until: null,
+    last_message: 'ยืนยันตัวตนด้วยเบอร์โทร 0811112222',
     last_active_at: '2026-12-10T10:15:00Z',
     is_demo: true,
   },
@@ -66,22 +68,26 @@ let lineContactsList = [
     display_name: 'คุณพ่อน้องน้ำหวาน (ตัวอย่าง)',
     picture_url: '',
     contact_type: 'parent',
-    linked_student_id: 'S2',
+    verified_phone: '089-222-3333',
+    linked_student_id: 'S02',
     linked_student_name: 'น้องน้ำหวาน',
-    group_tag: 'onsite',
-    last_message: 'กดยืนยันตัวตน: ผู้ปกครอง',
+    group_tag: 'online',
+    bot_paused_until: new Date(Date.now() + 12 * 3600 * 1000).toISOString(),
+    last_message: 'ขอสอบถามเรื่องคอร์สออนไลน์ครับ',
     last_active_at: '2026-12-10T11:30:00Z',
     is_demo: true,
   },
   {
     line_user_id: 'Udemo_unknown_003',
-    display_name: 'Somchai K. (ตัวอย่างรอจัดกลุ่ม)',
+    display_name: 'Somchai K. (ตัวอย่างรอยืนยัน)',
     picture_url: '',
     contact_type: 'unknown',
+    verified_phone: '',
     linked_student_id: '',
     linked_student_name: '',
     group_tag: 'general',
-    last_message: 'สวัสดีครับ สอบถามตารางเรียนวันเสาร์ครับ',
+    bot_paused_until: null,
+    last_message: 'สวัสดีครับ สอบถามคอร์สออนไลน์ครับ',
     last_active_at: '2026-12-10T15:40:00Z',
     is_demo: true,
   },
@@ -427,14 +433,26 @@ function updateBroadcastFlexPreview() {
 
 async function submitAdminLineBroadcast() {
   const audienceEl = document.getElementById('bcAudience');
-  const audience = audienceEl ? audienceEl.value : 'all';
-  const audienceLabel = audienceEl ? audienceEl.options[audienceEl.selectedIndex].text : 'ทุกคน';
+  const audience = audienceEl ? audienceEl.value : 'linked';
+  const audienceLabel = audienceEl ? audienceEl.options[audienceEl.selectedIndex].text : 'กลุ่มเป้าหมาย';
   const badge = (document.getElementById('bcBadge')?.value || 'ประกาศสำคัญ').trim();
   const title = (document.getElementById('bcTitle')?.value || '').trim();
   const message = (document.getElementById('bcMessage')?.value || '').trim();
   const ctaLabel = (document.getElementById('bcCtaLabel')?.value || '').trim();
   const ctaUrl = (document.getElementById('bcCtaUrl')?.value || '').trim();
   if (!title || !message) return showToast('กรุณากรอกหัวข้อและข้อความประกาศก่อนส่ง');
+
+  // Quiet Hours Guard (21:00 – 08:00 น.) ป้องกันการส่งรบกวนผู้ปกครองตอนดึก!
+  const hr = new Date().getHours();
+  if (hr >= 21 || hr < 8) {
+    showToast(`🛡️ ระบบล็อกการส่งประกาศช่วงกลางคืน (${String(hr).padStart(2, '0')}:xx น. • Quiet Hours 21:00–08:00 น.) เพื่อไม่ให้รบกวนผู้ปกครอง`);
+    return;
+  }
+
+  const confirmed = confirm(
+    `ยืนยันส่งประกาศ LINE OA จริงถึง "${audienceLabel}"?\n\nหัวข้อ: ${title}\nข้อความ: ${message.slice(0, 120)}${message.length > 120 ? '...' : ''}\n\n(กด OK เพื่อส่งจริง / Cancel เพื่อยกเลิก)`
+  );
+  if (!confirmed) return;
 
   const userIds =
     audience === 'all'
@@ -445,7 +463,7 @@ async function submitAdminLineBroadcast() {
               !c.is_demo &&
               c.line_user_id &&
               !c.line_user_id.startsWith('Udemo_') &&
-              (audience === 'linked' ? Boolean(c.linked_student_name) : c.group_tag === audience)
+              (audience === 'linked' ? Boolean(c.linked_student_name || c.verified_phone) : c.group_tag === audience)
           )
           .map((c) => c.line_user_id);
 
@@ -464,9 +482,11 @@ async function submitAdminLineBroadcast() {
     ? res.mode === 'broadcast'
       ? 'ส่ง Broadcast จริงถึงทุกคนใน LINE OA แล้ว'
       : `ส่ง Multicast จริงแล้ว (${res.recipientCount || userIds.length} คน)`
-    : res.mode === 'demo'
-      ? 'บันทึกในโหมดทดสอบ (ใส่ LINE Token บน Cloudflare เพื่อส่งจริง)'
-      : `ส่งไม่สำเร็จ: ${res.error || res.reason || 'กรุณาตรวจสอบ Token'}`;
+    : res.blockedByQuietHours
+      ? res.error
+      : res.mode === 'demo'
+        ? 'บันทึกในโหมดทดสอบ (ใส่ LINE Token บน Cloudflare เพื่อส่งจริง)'
+        : `ส่งไม่สำเร็จ: ${res.error || res.reason || 'กรุณาตรวจสอบ Token'}`;
 
   lineBroadcastHistory.unshift({
     id: 'BC' + Date.now().toString().slice(-4),
@@ -732,6 +752,24 @@ function openPostRegLineLinkModal(nick, courseName) {
   refreshIcons();
 }
 
+async function toggleLineContactBotPause(uid) {
+  const contact = lineContactsList.find((c) => c.line_user_id === uid);
+  if (!contact) return;
+  const currentlyPaused = Boolean(contact.bot_paused_until && Date.parse(contact.bot_paused_until) > Date.now());
+  const nextPaused = !currentlyPaused;
+  contact.bot_paused_until = nextPaused ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
+  await LineOAClient.updateContactMatch({ line_user_id: uid, bot_paused: nextPaused });
+  logAudit(
+    'แอดมิน',
+    'หน้าเว็บ/ข่าวสาร',
+    `${nextPaused ? 'รับแชตเอง (หยุดบอท 24 ชม.)' : 'เปิดบอทกลับ'}: ${contact.display_name || uid}`,
+    currentlyPaused ? 'หยุดบอท' : 'บอทเปิด',
+    nextPaused ? 'แอดมินรับแชต (บอทหยุดเงียบ)' : 'บอททำงานตามกฎ'
+  );
+  renderLineContactsMatcher();
+  showToast(nextPaused ? `🙋 รับดูแลแชต "${contact.display_name}" แล้ว (บอทหยุดเงียบ 24 ชม. ไม่ตอบแทรก)` : `🤖 เปิดแชทบอทอัตโนมัติกลับให้ "${contact.display_name}" แล้ว`);
+}
+
 function renderLineContactsMatcher() {
   const banner = document.getElementById('lineContactsStorageBanner');
   if (banner) {
@@ -739,13 +777,25 @@ function renderLineContactsMatcher() {
       banner.style.background = '#ecfdf5';
       banner.style.borderColor = '#6ee7b7';
       banner.style.color = '#065f46';
-      banner.innerHTML = `<strong>✅ เชื่อมฐานข้อมูลรายชื่อ LINE ถาวร (Supabase) แล้ว</strong> — ทุกคนที่กดปุ่มในการ์ดหรือทักแชตเข้ามา จะถูกบันทึกชื่อ + รูปโปรไฟล์ลงตารางด้านล่างอัตโนมัติทันที`;
+      banner.innerHTML = `<strong>✅ เชื่อมฐานข้อมูลรายชื่อ LINE ถาวร (Supabase) แล้ว</strong> — เพื่อนใหม่ที่ยืนยันตัวตนด้วยเบอร์โทร 10 หลักจะถูกจับคู่และแยกประเภท ผู้ปกครอง / นักเรียน อัตโนมัติทันที`;
     } else {
       banner.style.background = '#fffbeb';
       banner.style.borderColor = '#fde68a';
       banner.style.color = '#92400e';
-      banner.innerHTML = `<strong>⚠️ ตอนนี้แสดงข้อมูลตัวอย่าง (ยังไม่ได้ใส่คีย์ Supabase บน Cloudflare)</strong> — การส่งการ์ด 3 ปุ่มและแชทบอทใช้งานจริงได้แล้ว แต่หากต้องการให้ระบบ <strong>จำรายชื่อทั้ง 30+ คน + รูปโปรไฟล์เก็บไว้ในตารางนี้ถาวร</strong> ให้เพิ่ม Secret ชื่อ <code>SUPABASE_SERVICE_ROLE_KEY</code> ใน Cloudflare Workers → Settings และรัน <code>supabase/schema.sql</code> ใน Supabase 1 ครั้งครับ`;
+      banner.innerHTML = `<strong>ℹ️ โหมดตัวอย่างบนเครื่อง</strong> — เมื่อตั้งค่า <code>SUPABASE_SERVICE_ROLE_KEY</code> บน Cloudflare และรัน <code>supabase/schema.sql</code> รายชื่อจริง เบอร์โทรยืนยัน และสถานะหยุดบอท (Human Takeover) จะบันทึกถาวรทันทีครับ`;
     }
+  }
+
+  const qBanner = document.getElementById('lineQuietHoursBanner');
+  if (qBanner) {
+    const hr = new Date().getHours();
+    const isNight = hr >= 21 || hr < 8;
+    qBanner.style.background = isNight ? '#fef2f2' : '#f0fdf4';
+    qBanner.style.borderColor = isNight ? '#fca5a5' : '#86efac';
+    qBanner.style.color = isNight ? '#991b1b' : '#065f46';
+    qBanner.innerHTML = isNight
+      ? `<strong>🌙 ขณะนี้อยู่ในช่วง Quiet Hours (${String(hr).padStart(2, '0')}:xx น. • 21:00–08:00 น.):</strong> ระบบล็อกปุ่มส่ง Broadcast ชั่วคราวเพื่อไม่ให้รบกวนผู้ปกครองตอนกลางคืนครับ`
+      : `<strong>🛡️ ระบบป้องกันการส่งกลางดึกพร้อมทำงาน (Quiet Hours 21:00 – 08:00 น.):</strong> ขณะนี้อยู่ในเวลาทำการ (${String(hr).padStart(2, '0')}:xx น.) สามารถส่งประกาศได้โดยจะถามยืนยันก่อนส่งทุกครั้ง`;
   }
 
   const deepSel = document.getElementById('lineDeepLinkStuSelect');
@@ -753,11 +803,12 @@ function renderLineContactsMatcher() {
     const prev = deepSel.value;
     deepSel.innerHTML =
       students.map((s) => `<option value="${escHtml(s.nick)}">${escHtml(s.nick)} (${escHtml(s.grade || '')})</option>`).join('') +
-      `<option value="">ลิงก์ยืนยันตัวตนทั่วไป (เลือกสถานะเอง)</option>`;
+      `<option value="">ลิงก์ยืนยันตัวตนทั่วไป (เลือกสถานะ + กรอกเบอร์โทร)</option>`;
     if (prev) deepSel.value = prev;
   }
 
   const kpiStrip = document.getElementById('lineContactsKpiStrip');
+  const pausedCnt = lineContactsList.filter((c) => c.bot_paused_until && Date.parse(c.bot_paused_until) > Date.now()).length;
   const counts = {
     all: lineContactsList.length,
     unknown: lineContactsList.filter((c) => !c.contact_type || c.contact_type === 'unknown').length,
@@ -768,10 +819,10 @@ function renderLineContactsMatcher() {
   if (kpiStrip) {
     kpiStrip.innerHTML = `
       <span class="badge b-blue">ทั้งหมด ${counts.all} บัญชี</span>
-      <span class="badge ${counts.unknown ? 'b-orange' : 'b-gray'}">❓ รอระบุ ${counts.unknown}</span>
+      <span class="badge ${counts.unknown ? 'b-orange' : 'b-gray'}">❓ รอยืนยัน ${counts.unknown}</span>
       <span class="badge b-green">👨‍👩‍👧 ผู้ปกครอง ${counts.parent}</span>
       <span class="badge b-yellow">🎓 นักเรียน ${counts.student}</span>
-      <span class="badge b-gray">👀 ทั่วไป ${counts.guest}</span>`;
+      <span class="badge b-red">🙋 แอดมินรับแชต (บอทหยุด) ${pausedCnt}</span>`;
   }
 
   const tbody = document.getElementById('lineContactsMatcherTbody');
@@ -783,14 +834,14 @@ function renderLineContactsMatcher() {
     const ct = c.contact_type || 'unknown';
     if (roleFilter !== 'all' && ct !== roleFilter) return false;
     if (q) {
-      const hay = `${c.display_name || ''} ${c.linked_student_name || ''} ${c.last_message || ''}`.toLowerCase();
+      const hay = `${c.display_name || ''} ${c.verified_phone || ''} ${c.linked_student_name || ''} ${c.last_message || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--gray-muted);">ยังไม่มีรายชื่อผู้ติดต่อในหมวดนี้ — กดปุ่มสีเขียว <strong>"ส่งการ์ดยืนยันตัวตน 3 ปุ่ม"</strong> ด้านบน แล้วรอผู้ปกครองกด 1 ปุ่ม หรือกด <strong>"โหลดรายชื่อล่าสุด"</strong> ครับ</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--gray-muted);">ไม่พบรายชื่อผู้ติดต่อในหมวดนี้</td></tr>`;
     return;
   }
 
@@ -802,7 +853,7 @@ function renderLineContactsMatcher() {
     .map((c) => {
       const uid = c.line_user_id;
       const role = c.contact_type || 'unknown';
-      const grp = c.group_tag || 'general';
+      const isPaused = Boolean(c.bot_paused_until && Date.parse(c.bot_paused_until) > Date.now());
       const initials = (c.display_name || 'L').trim().slice(0, 2);
       const avatarHtml = c.picture_url
         ? `<img src="${escHtml(c.picture_url)}" alt="${escHtml(c.display_name || '')}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #bbf7d0; flex-shrink:0;" onerror="this.style.display='none'" />`
@@ -814,7 +865,7 @@ function renderLineContactsMatcher() {
           <div style="display:flex; align-items:center; gap:10px;">
             ${avatarHtml}
             <div style="min-width:0;">
-              <div style="font-weight:700; color:var(--blue-deep); font-size:0.85rem;">${escHtml(c.display_name || 'ผู้ใช้ LINE')} ${c.is_demo ? '<span class="badge b-gray" style="font-size:0.65rem;">ตัวอย่าง</span>' : ''}</div>
+              <div style="font-weight:700; color:var(--blue-deep); font-size:0.85rem;">${escHtml(c.display_name || 'ผู้ใช้ LINE')} ${c.verified_phone ? `<span class="badge b-green" style="font-size:0.65rem;">📞 ${escHtml(c.verified_phone)}</span>` : ''}</div>
               <div style="font-size:0.74rem; color:var(--gray-mid); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px;" title="${escHtml(c.last_message || '')}">💬 ${escHtml(c.last_message || 'เคยติดต่อผ่าน LINE OA')}</div>
               <div style="font-size:0.68rem; color:var(--gray-muted);">ล่าสุด: ${escHtml(activeStr)}</div>
             </div>
@@ -822,29 +873,26 @@ function renderLineContactsMatcher() {
         </td>
         <td>
           <select id="lcRole_${escHtml(uid)}" class="form-control" style="padding:6px 8px; font-size:0.78rem; font-weight:600;">
-            <option value="unknown" ${role === 'unknown' ? 'selected' : ''}>❓ รอระบุ</option>
+            <option value="unknown" ${role === 'unknown' ? 'selected' : ''}>❓ รอยืนยัน</option>
             <option value="parent" ${role === 'parent' ? 'selected' : ''}>👨‍👩‍👧 ผู้ปกครอง</option>
             <option value="student" ${role === 'student' ? 'selected' : ''}>🎓 นักเรียน</option>
-            <option value="guest" ${role === 'guest' ? 'selected' : ''}>👀 บุคคลทั่วไป</option>
+            <option value="guest" ${role === 'guest' ? 'selected' : ''}>👀 สนใจทั่วไป</option>
           </select>
         </td>
         <td>
           <div style="display:flex; flex-direction:column; gap:5px;">
             <select id="lcStuPick_${escHtml(uid)}" class="form-control" style="padding:5px 8px; font-size:0.76rem; background:#f8fafc;" onchange="onPickStudentForLineContact('${escHtml(uid)}', this.value)">
-              <option value="">-- เลือกเพิ่มชื่อนักเรียนจากระบบ --</option>
+              <option value="">-- เลือกเชื่อมกับนักเรียน --</option>
               ${stuOpts}
             </select>
-            <input id="lcStuName_${escHtml(uid)}" class="form-control" style="padding:5px 8px; font-size:0.78rem;" value="${escHtml(c.linked_student_name || '')}" placeholder="ชื่อเล่นน้อง (มีพี่น้องใส่คั่นด้วย ,)" />
+            <input id="lcStuName_${escHtml(uid)}" class="form-control" style="padding:5px 8px; font-size:0.78rem;" value="${escHtml(c.linked_student_name || '')}" placeholder="ชื่อเล่นน้อง" />
           </div>
         </td>
         <td>
-          <select id="lcGrp_${escHtml(uid)}" class="form-control" style="padding:6px 8px; font-size:0.78rem;">
-            <option value="onsite" ${grp === 'onsite' ? 'selected' : ''}>กลุ่ม On-site</option>
-            <option value="online" ${grp === 'online' ? 'selected' : ''}>กลุ่ม Online</option>
-            <option value="ocsc" ${grp === 'ocsc' ? 'selected' : ''}>สายสอบราชการ</option>
-            <option value="engineering" ${grp === 'engineering' ? 'selected' : ''}>สายสอบวิศวะ</option>
-            <option value="general" ${grp === 'general' ? 'selected' : ''}>ทั่วไป</option>
-          </select>
+          <button type="button" class="btn btn-sm ${isPaused ? 'btn-red' : 'btn-green'}" style="width:100%; justify-content:center; font-size:0.73rem;" onclick="toggleLineContactBotPause('${escHtml(uid)}')">
+            ${isPaused ? '🙋 แอดมินรับแชต (บอทหยุด)' : '🤖 บอทพร้อม • กดหยุดบอท'}
+          </button>
+          <input type="hidden" id="lcGrp_${escHtml(uid)}" value="${escHtml(c.group_tag || 'online')}" />
         </td>
         <td>
           <button type="button" class="btn btn-sm btn-blue" style="width:100%;" onclick="saveLineContactMatch('${escHtml(uid)}')">บันทึก</button>
@@ -916,7 +964,6 @@ function renderAdminLineOaHub() {
       </div>`).join('');
   }
 
-  renderLineOaE2EPanel();
   refreshIcons();
 }
 

@@ -79,6 +79,9 @@ export async function onRequestPatch(context) {
   const linkedStudentId = String(payload.linked_student_id || '').trim() || null;
   const linkedStudentName = String(payload.linked_student_name || '').trim() || null;
   const adminNote = payload.admin_note !== undefined ? String(payload.admin_note || '').trim() : undefined;
+  const verifiedPhone = payload.verified_phone !== undefined ? String(payload.verified_phone || '').trim() || null : undefined;
+  const hasBotPauseUpdate = payload.bot_paused !== undefined;
+  const botPausedUntil = payload.bot_paused ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
 
   if (!isSupabaseConfigured(env)) {
     return jsonResponse({
@@ -90,10 +93,12 @@ export async function onRequestPatch(context) {
   }
 
   const updateBody = {
-    contact_type: contactType,
-    linked_student_id: linkedStudentId,
-    linked_student_name: linkedStudentName,
-    group_tag: groupTag,
+    ...(payload.contact_type !== undefined ? { contact_type: contactType } : {}),
+    ...(payload.linked_student_id !== undefined ? { linked_student_id: linkedStudentId } : {}),
+    ...(payload.linked_student_name !== undefined ? { linked_student_name: linkedStudentName } : {}),
+    ...(payload.group_tag !== undefined ? { group_tag: groupTag } : {}),
+    ...(verifiedPhone !== undefined ? { verified_phone: verifiedPhone } : {}),
+    ...(hasBotPauseUpdate ? { bot_paused_until: botPausedUntil } : {}),
     pending_action: null,
     ...(adminNote !== undefined ? { admin_note: adminNote } : {}),
   };
@@ -142,51 +147,13 @@ export async function onRequestPost(context) {
 
   const action = String(payload.action || '').trim();
 
-  // 1. ส่งการ์ดยืนยันตัวตน 3 ปุ่ม (Broadcast 1 ครั้งถึงเพื่อนเดิมทุกคน)
+  // ปิดการยิง Broadcast การ์ดยืนยันตัวตนถึงทุกคนเพื่อไม่ให้รบกวนผู้ปกครองยามวิกาล
   if (action === 'broadcast_register_card') {
-    const flexMsg = buildIdentityRegisterFlex({
-      title: payload.title || undefined,
-      subtitle: payload.subtitle || undefined,
-    });
-
-    if (!channelToken) {
-      return jsonResponse({
-        ok: true,
-        delivered: false,
-        mode: 'demo',
-        reason: 'ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN บน Cloudflare',
-        flexMessage: flexMsg,
-      });
-    }
-
-    const res = await callLineApi('/message/broadcast', channelToken, 'POST', {
-      messages: [flexMsg],
-    });
-
-    await supabaseServerRequest(env, 'POST', 'line_broadcasts', {
-      prefer: 'return=minimal',
-      body: {
-        title: 'ส่งการ์ดยืนยันตัวตน 3 ปุ่ม (ดึงรายชื่อผู้ปกครอง/นักเรียนอัตโนมัติ)',
-        message: 'ผู้ปกครองกดเลือกสถานะและพิมพ์ชื่อเล่นน้องเพื่อผูกบัญชีรับรายงานอัตโนมัติ',
-        target_audience: 'all',
-        recipient_count: -1,
-        delivery_mode: 'broadcast',
-        status: res.ok ? 'sent' : `error_${res.status}`,
-        sent_by: String(payload.sentBy || 'แอดมิน'),
-      },
-    });
-
-    return jsonResponse(
-      {
-        ok: res.ok,
-        delivered: res.ok,
-        mode: 'broadcast',
-        lineStatus: res.status,
-        lineError: res.ok ? null : res.data,
-        flexMessage: flexMsg,
-      },
-      res.ok ? 200 : 502
-    );
+    return jsonResponse({
+      ok: false,
+      delivered: false,
+      error: 'ปิดการยิง Broadcast การ์ดยืนยันตัวตนถึงทุกคนแล้ว (กรุณาใช้ปุ่ม Rich Menu หรือส่งลิงก์ยืนยันตัวตนรายคนในแชตเพื่อไม่ให้รบกวนผู้ปกครอง)',
+    }, 403);
   }
 
   // 2. พยายามดึงรายชื่อผู้ติดตามเดิมตรงจาก LINE API (ใช้ได้เฉพาะ Verified / Premium LINE OA)

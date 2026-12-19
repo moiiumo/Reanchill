@@ -10,6 +10,9 @@ export async function onRequestGet(context) {
   const supabaseAnonKey = (env.SUPABASE_ANON_KEY || '').trim();
   const lineConfigured = Boolean((env.LINE_CHANNEL_ACCESS_TOKEN || '').trim() && (env.LINE_CHANNEL_SECRET || '').trim());
   const lineBasicId = (env.LINE_OA_BASIC_ID || '').trim();
+  const r2Configured = Boolean(env.MEDIA_BUCKET && typeof env.MEDIA_BUCKET.put === 'function');
+  const r2RequiresUploadKey = Boolean((env.MEDIA_UPLOAD_SECRET || '').trim());
+  const r2SignedUrls = Boolean((env.MEDIA_SIGNING_SECRET || '').trim());
 
   return new Response(
     JSON.stringify({
@@ -19,6 +22,10 @@ export async function onRequestGet(context) {
       configured: Boolean(supabaseAnonKey),
       lineConfigured,
       lineBasicId,
+      r2Configured,
+      r2RequiresUploadKey,
+      r2SignedUrls,
+      keepAliveCron: '0 1 * * *',
     }),
     {
       status: 200,

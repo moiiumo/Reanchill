@@ -111,32 +111,35 @@
         </div></div>
       </div>
 
-      <!-- STEP 2: PRINTABLE BUBBLE SHEET + ON-SITE STUDENT EXAM CODES -->
+      <!-- STEP 2: PRINTABLE STANDARD A4 OMR BUBBLE SHEET + ON-SITE STUDENT EXAM CODES -->
       <div id="omrSub_sheet" class="omr-sub-view" style="display:none;">
-        <div class="grid-2" style="align-items:start;">
-          <div class="card"><div class="card-body">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <div>
-                <h4 style="color:var(--blue-deep);">กระดาษคำตอบฝนวงกลม (พร้อมกรอบฝนรหัสสอบ 4 หลัก)</h4>
-                <p style="font-size:0.76rem; color:var(--gray-muted);">รูปแบบกระดาษจะปรับตามจำนวนข้อที่ตั้งไว้จริง กดสั่งพิมพ์หรือบันทึก PDF แจกเด็กฝนได้เลย</p>
-              </div>
-              <button class="btn btn-sm btn-blue" onclick="printActiveOmrSheet()"><i data-lucide="printer"></i> พิมพ์กระดาษคำตอบ (PDF)</button>
+        <div class="card" style="margin-bottom:16px;"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h4 style="color:var(--blue-deep);"><i data-lucide="file-check-2" style="vertical-align:-3px; color:var(--blue);"></i> กระดาษคำตอบมาตรฐาน A4 (พร้อมบาร์โค้ด + วงกลมมาตรฐานฝนง่าย + ช่องฝนตัวเลข 0–9)</h4>
+              <p style="font-size:0.76rem; color:var(--gray-muted);">ออกแบบตามสัดส่วนกระดาษ A4 มาตรฐาน O-NET / A-Level วงกลมกลมขนาดมาตรฐาน (~3.5 มม.) ฝนเต็มวงเร็วด้วยดินสอ 2B พร้อมบาร์โค้ด Code 39 ตรวจจับชุดข้อสอบและรหัสสอบอัตโนมัติ</p>
             </div>
-            <div class="form-group"><label>เลือกชุดข้อสอบที่จะพิมพ์กระดาษคำตอบ</label><select id="omrSheetSetSelect" class="form-control" onchange="renderOmrPrintablePreview()"></select></div>
+            <button class="btn btn-sm btn-blue" onclick="printActiveOmrSheet()"><i data-lucide="printer"></i> พิมพ์กระดาษคำตอบ A4 (PDF)</button>
+          </div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;"><label>เลือกชุดข้อสอบที่จะพิมพ์กระดาษคำตอบ</label><select id="omrSheetSetSelect" class="form-control" onchange="renderOmrPrintablePreview()"></select></div>
+            <div class="form-group" style="margin-bottom:0;"><label>รูปแบบการพิมพ์ (ใบเปล่า หรือ พิมพ์รหัส+บาร์โค้ดเฉพาะนักเรียน)</label><select id="omrSheetStudentSelect" class="form-control" onchange="renderOmrPrintablePreview()"></select></div>
+          </div>
+          <div class="omr-preview-stage">
             <div id="omrPrintablePreview"></div>
-          </div></div>
+          </div>
+        </div></div>
 
-          <div class="card"><div class="card-body">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <div>
-                <h4 style="color:var(--blue-deep);"><i data-lucide="hash" style="vertical-align:-3px; color:var(--orange);"></i> ทำเนียบรหัสสอบนักเรียน On-site (4 หลัก)</h4>
-                <p style="font-size:0.76rem; color:var(--gray-muted);">ระบบเจนรหัสสอบให้อัตโนมัติทันทีตอนสมัครคอร์ส On-site เพื่อให้นักเรียนฝนลงบนกระดาษคำตอบ</p>
-              </div>
-              <button class="btn btn-sm btn-orange" onclick="autoAssignMissingExamCodes()"><i data-lucide="wand-2"></i> เจนรหัสอัตโนมัติครบทุกคน</button>
+        <div class="card"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h4 style="color:var(--blue-deep);"><i data-lucide="hash" style="vertical-align:-3px; color:var(--orange);"></i> ทำเนียบรหัสสอบนักเรียน (4 หลัก — ผูกกับบาร์โค้ดกระดาษคำตอบ)</h4>
+              <p style="font-size:0.76rem; color:var(--gray-muted);">ระบบเจนรหัสสอบให้อัตโนมัติ เพื่อใช้ฝนลงบนกระดาษคำตอบหรือพิมพ์บาร์โค้ดประจำตัวนักเรียน</p>
             </div>
-            <div class="table-scroll"><table class="rate-table" style="min-width:420px; font-size:0.8rem;" id="omrExamCodeTable"></table></div>
-          </div></div>
-        </div>
+            <button class="btn btn-sm btn-orange" onclick="autoAssignMissingExamCodes()"><i data-lucide="wand-2"></i> เจนรหัสอัตโนมัติครบทุกคน</button>
+          </div>
+          <div class="table-scroll"><table class="rate-table" style="min-width:460px; font-size:0.8rem;" id="omrExamCodeTable"></table></div>
+        </div></div>
       </div>
 
       <!-- STEP 3: SCANNER + AUTO EXAM CODE MATCH + INTERACTIVE BUBBLE VERIFICATION -->

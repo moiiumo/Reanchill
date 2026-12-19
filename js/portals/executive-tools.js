@@ -609,7 +609,7 @@ function switchExecExamSubTab(sub, btn) {
   document.querySelectorAll('.exec-exambank-sub').forEach((e) => (e.style.display = 'none'));
   const target = document.getElementById('exBankSub_' + sub);
   if (target) target.style.display = 'block';
-  document.querySelectorAll('#exec_exambank .subtab-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('#admin_exambank .subtab-btn').forEach((b) => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderExecExamBank();
 }
@@ -727,7 +727,7 @@ function execCreateExamSet() {
   persistExamSets();
   document.getElementById('execNewExamTitle').value = '';
   document.getElementById('execExamSetSelect').value = newId;
-  logAudit('ผู้บริหาร', 'คอร์ส/ราคา', 'สร้างชุดคลังข้อสอบใหม่', '-', title);
+  logAudit('แอดมินเมย์', 'คอร์ส/ราคา', 'สร้างชุดคลังข้อสอบใหม่', '-', title);
   renderExecExamBank();
   if (typeof renderStudentPortal === 'function') renderStudentPortal();
   showToast(`สร้างชุดข้อสอบ "${title}" เรียบร้อยแล้ว!`);
@@ -755,7 +755,7 @@ function execAddSingleQuestion() {
   const commit = (imgData) => {
     set.questions.push({ q: qText, opts, ans, exp, img: imgData || '' });
     persistExamSets();
-    logAudit('ผู้บริหาร', 'คอร์ส/ราคา', `เพิ่มข้อสอบใหม่ใน ${set.title}`, '-', `${qText.slice(0, 45)} ${imgData ? '(มีรูปภาพ)' : ''}`);
+    logAudit('แอดมินเมย์', 'คอร์ส/ราคา', `เพิ่มข้อสอบใหม่ใน ${set.title}`, '-', `${qText.slice(0, 45)} ${imgData ? '(มีรูปภาพ)' : ''}`);
     ['exqStem', 'exqOpt0', 'exqOpt1', 'exqOpt2', 'exqOpt3', 'exqExp', 'exqImgFile'].forEach((id) => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
@@ -782,7 +782,7 @@ function execAttachQuestionImage(setId, qi, fileInput) {
   r.onload = (e) => {
     set.questions[qi].img = e.target.result;
     persistExamSets();
-    logAudit('ผู้บริหาร', 'คอร์ส/ราคา', `แนบรูปภาพประกอบข้อสอบข้อ ${qi + 1}`, '-', set.title);
+    logAudit('แอดมินเมย์', 'คอร์ส/ราคา', `แนบรูปภาพประกอบข้อสอบข้อ ${qi + 1}`, '-', set.title);
     renderExecExamBank();
     if (typeof renderStudentPortal === 'function') renderStudentPortal();
     showToast(`แนบรูปภาพประกอบข้อที่ ${qi + 1} เรียบร้อยแล้ว!`);
@@ -1007,7 +1007,7 @@ function execCommitAiDraftQuestions() {
   execAiDraftQuestions.forEach((dq) => set.questions.push({ ...dq }));
   execAiDraftQuestions = [];
   persistExamSets();
-  logAudit('ผู้บริหาร', 'คอร์ส/ราคา', `นำเข้าข้อสอบแบบกลุ่ม/AI PDF (+${count} ข้อ)`, '-', `${set.title} (รวม ${set.questions.length} ข้อ)`);
+  logAudit('แอดมินเมย์', 'คอร์ส/ราคา', `นำเข้าข้อสอบแบบกลุ่ม/AI PDF (+${count} ข้อ)`, '-', `${set.title} (รวม ${set.questions.length} ข้อ)`);
   if (document.getElementById('execBulkExamText')) execBulkExamText.value = '';
   renderExecExamBank();
   if (typeof renderStudentPortal === 'function') renderStudentPortal();

@@ -110,7 +110,22 @@ function logAudit(actor, module, action, oldVal, newVal) {
 function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3800); }
 function fmtBaht(n) { return '฿' + Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 }); }
 function fmtSec(s) { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  if (id === 'coursePreviewModal') {
+    const stage = document.getElementById('cpvPlayerStage');
+    if (stage) stage.innerHTML = '';
+  }
+  if (id === 'registerModal') {
+    const wrap = document.getElementById('regCoursePreviewPlayerWrap');
+    if (wrap) { wrap.innerHTML = ''; wrap.style.display = 'none'; }
+  }
+  if (id === 'docPrintModal') {
+    const body = document.getElementById('docPrintBody');
+    if (body) body.classList.remove('omr-print-host');
+  }
+}
 function addDaysIso(baseIso, days) {
   const dt = new Date((baseIso || '2026-12-09') + 'T00:00:00');
   dt.setDate(dt.getDate() + Number(days || 14));

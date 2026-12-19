@@ -12,11 +12,12 @@
       <button class="sb-item active" onclick="switchAdminTab('dash', this)"><i data-lucide="layout-dashboard"></i> แดชบอร์ด &amp; ตรวจสลิป</button>
       <button class="sb-item" onclick="switchAdminTab('cms', this)"><i data-lucide="layout-template"></i> หน้าเว็บ (CMS), ข่าว &amp; ลูกศิษย์</button>
       <button class="sb-item" onclick="switchAdminTab('courses', this)"><i data-lucide="book-open"></i> คอร์สเรียน &amp; ตารางค่าบริการ</button>
+      <button class="sb-item" onclick="switchAdminTab('exambank', this)"><i data-lucide="brain-circuit"></i> คลังข้อสอบ &amp; AI ดึงจาก PDF</button>
       <button class="sb-item" onclick="switchAdminTab('books', this)"><i data-lucide="package"></i> หนังสือ &amp; ออเดอร์จัดส่ง</button>
-      <button class="sb-item" onclick="switchAdminTab('tutors', this)"><i data-lucide="user-check"></i> ติวเตอร์ &amp; Feedback ผู้ปกครอง</button>
+      <button class="sb-item" id="admNavTutors" onclick="switchAdminTab('tutors', this)"><i data-lucide="user-check"></i> ติวเตอร์ &amp; Feedback ผู้ปกครอง</button>
       <button class="sb-item" onclick="switchAdminTab('lineoa', this)"><i data-lucide="message-circle"></i> LINE OA, บรอดแคสต์ &amp; แชทบอท</button>
-      <button class="sb-item" onclick="switchAdminTab('students', this)"><i data-lucide="users"></i> จัดการนักเรียน &amp; สถานะ/ชดเชย</button>
-      <button class="sb-item" onclick="switchAdminTab('docs', this)"><i data-lucide="receipt"></i> ใบเสร็จ (ประวัติ) &amp; ใบสมัคร PDF</button>
+      <button class="sb-item" onclick="switchAdminTab('students', this)"><i data-lucide="users"></i> จัดการนักเรียน &amp; สถานะ</button>
+      <button class="sb-item" id="admNavDocs" onclick="switchAdminTab('docs', this)"><i data-lucide="receipt"></i> ใบเสร็จรับเงิน (ประวัติ PDF)</button>
       <button class="sb-item" onclick="switchAdminTab('audit', this)"><i data-lucide="history"></i> ประวัติการแก้ไข (Audit Log)</button>
       <button class="sb-item" onclick="switchAdminTab('calendar', this)"><i data-lucide="calendar-days"></i> ปฏิทินงาน (Google Calendar)</button>
     </div>
@@ -82,14 +83,14 @@
       </div>
       <div class="grid-4" style="margin-bottom:18px;">
         <div class="card"><div class="card-body"><div style="font-size:0.78rem; color:var(--gray-muted);">นักเรียน Active</div><div style="font-size:1.55rem; font-weight:700; color:var(--blue);" id="admKpiStudents">0</div></div></div>
-        <div class="card"><div class="card-body"><div style="font-size:0.78rem; color:var(--gray-muted);">ติวเตอร์ On-site</div><div style="font-size:1.55rem; font-weight:700; color:var(--orange);" id="admKpiTutors">0</div></div></div>
+        <div class="card" id="admKpiTutorsCard"><div class="card-body"><div style="font-size:0.78rem; color:var(--gray-muted);">ติวเตอร์ On-site</div><div style="font-size:1.55rem; font-weight:700; color:var(--orange);" id="admKpiTutors">0</div></div></div>
         <div class="card"><div class="card-body"><div style="font-size:0.78rem; color:var(--gray-muted);">สลิปรอตรวจ</div><div style="font-size:1.55rem; font-weight:700; color:var(--red);" id="admKpiSlips">0</div></div></div>
         <div class="card"><div class="card-body"><div style="font-size:0.78rem; color:var(--gray-muted);">หนังสือทั้งหมด</div><div style="font-size:1.55rem; font-weight:700; color:var(--green);" id="admKpiBooks">0</div></div></div>
       </div>
       <div class="card" style="margin-bottom:18px; border:1.5px solid #bbf7d0; background:linear-gradient(135deg,#f0fdf4,#ffffff);"><div class="card-body">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <h3 style="color:#065f46;"><i data-lucide="wallet" style="vertical-align:-3px;"></i> แอดมินลงบัญชี / บันทึกรับชำระเงินเอง (สำหรับคอร์สสดหน้าร้าน หรือลูกค้าที่ไม่ได้แนบสลิปผ่านเว็บ)</h3>
+            <h3 id="admManHeading" style="color:#065f46;"><i data-lucide="wallet" style="vertical-align:-3px;"></i> แอดมินลงบัญชี / บันทึกรับชำระเงินเอง (กรณีลูกค้าไม่ได้แนบสลิปผ่านหน้าเว็บ)</h3>
             <p style="font-size:0.78rem; color:var(--gray-muted);">บันทึกเข้ารายรับ-รายจ่ายในสมุดบัญชีผู้บริหาร คำนวณภาษี ประวัติใบเสร็จ และ Audit Log อัตโนมัติทันทีโดยไม่ต้องรอสลิป</p>
           </div>
           <span class="badge b-green">ซิงค์เข้าบัญชีผู้บริหารทันที</span>
@@ -188,6 +189,7 @@
     <div id="admin_courses" class="admin-view fade-in" style="display:none;">
       <div class="subtabs">
         <button class="subtab-btn active" id="courseSubBtn_catalog" onclick="switchCourseSubTab('catalog', this)"><i data-lucide="book-open"></i> สร้างคอร์สเรียน &amp; ตารางราคา</button>
+        <button class="subtab-btn" id="courseSubBtn_previews" onclick="switchCourseSubTab('previews', this)"><i data-lucide="play-circle"></i> จัดการคลิปพรีวิวคอร์ส (หน้าเว็บ &amp; หน้าสมัคร)</button>
         <button class="subtab-btn" id="courseSubBtn_videos" onclick="switchCourseSubTab('videos', this)"><i data-lucide="film"></i> อัปโหลดวิดีโอบทเรียน (แบ่ง Part 1–N &amp; คำอธิบายคอร์ส)</button>
       </div>
 
@@ -218,15 +220,111 @@
           <div id="adminCourseList" class="grid-3"></div>
         </div></div>
 
-        <div class="card"><div class="card-body">
+        <div class="card" id="adminOnsiteRateEditorCard"><div class="card-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;"><h3>แก้ไขตารางอัตราค่าบริการเรียนสด (On-site)</h3><button class="btn btn-orange btn-sm" onclick="saveRateTableEdits()"><i data-lucide="save"></i> บันทึกขึ้นหน้าเว็บหลัก</button></div>
           <div class="form-row"><div class="form-group"><label>เงื่อนไขชดเชย</label><input id="editMakeupPolicyText" class="form-control" /></div><div class="form-group"><label>อัตราเรียนเฉพาะบท</label><input id="editSingleChapterRate" class="form-control" /></div></div>
           <div id="adminRateRowsEditor" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div></div>
       </div>
 
-      <!-- SUB-TAB 2: MULTI-PART VIDEO UPLOADER & COURSE TOPIC OVERVIEW -->
+      <!-- SUB-TAB 2: SYSTEMATIC COURSE VIDEO PREVIEW MANAGER (HOMEPAGE & REGISTRATION MODAL) -->
+      <div id="courseSub_previews" class="course-sub-view" style="display:none;">
+        <div class="grid-4" id="adminPreviewKpis" style="margin-bottom:14px;"></div>
+
+        <div class="card" style="margin-bottom:16px; border-left:5px solid var(--orange);"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <span class="badge b-orange"><i data-lucide="clapperboard"></i> ระบบบริหารคลิปพรีวิวคอร์สอย่างเป็นระบบ</span>
+              <h3 style="margin-top:4px; color:var(--blue-deep);">จัดการคลิปพรีวิวทุกคอร์ส (ซิงค์ขึ้นการ์ดคอร์สหน้าหลัก &amp; หน้าสมัครเรียนทันที)</h3>
+              <p style="font-size:0.78rem; color:var(--gray-muted); margin:0;">เช็กได้ครบทุกคอร์สว่าคอร์สไหนใส่คลิปพรีวิวจริงแล้ว เปิด/ปิดพรีวิวรายคอร์ส และกดทดสอบดูคลิปได้ทันที</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="pvFilterTrack" class="form-control" style="width:auto;" onchange="renderAdminCoursePreviewsManager()">
+                <option value="all">ทุกสายการเรียน</option>
+                <option value="online">สายนักเรียน Online</option>
+                <option value="ocsc">สายสอบราชการ</option>
+                <option value="special">สายสอบวิศวะ</option>
+                <option value="onsite">เรียนสด On-site</option>
+              </select>
+              <select id="pvFilterStatus" class="form-control" style="width:auto;" onchange="renderAdminCoursePreviewsManager()">
+                <option value="all">ทุกสถานะพรีวิว</option>
+                <option value="has_real">ใส่คลิปจริงแล้ว</option>
+                <option value="missing_real">ยังไม่ใส่คลิปจริง</option>
+                <option value="disabled">ปิดแสดงพรีวิวอยู่</option>
+              </select>
+              <input id="pvFilterSearch" class="form-control" style="width:180px;" placeholder="ค้นหาชื่อคอร์ส..." oninput="renderAdminCoursePreviewsManager()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <!-- Left: Systematic Table/List of All Courses & Their Preview Status -->
+            <div style="display:flex; flex-direction:column; gap:8px; max-height:620px; overflow-y:auto; padding-right:4px;" id="adminPreviewCourseList"></div>
+
+            <!-- Right: Preview Clip Editor + Live Player -->
+            <div class="card" style="border:1.5px solid #c7d2fe; background:#fcfcff;"><div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div>
+                  <span class="badge b-blue" id="pvEdTrackBadge">เลือกคอร์สที่ต้องการจัดการ</span>
+                  <h4 id="pvEdCourseHeading" style="color:var(--blue-deep); margin-top:4px;">เลือกคอร์สจากรายการด้านซ้าย</h4>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline" onclick="previewEditingCourseAsVisitor()"><i data-lucide="eye"></i> ทดสอบดูมุมมองนักเรียน</button>
+              </div>
+              <input type="hidden" id="pvEdCourseId" />
+
+              <label style="display:flex; align-items:center; gap:8px; background:#fff; border:1.5px solid #dbeafe; border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:0.82rem; font-weight:700; color:var(--blue-deep); cursor:pointer;">
+                <input type="checkbox" id="pvEdEnabled" checked /> เปิดแสดงปุ่ม &amp; คลิปพรีวิวคอร์สนี้บนหน้าเว็บหลักและหน้าสมัครเรียน
+              </label>
+
+              <div class="form-row">
+                <div class="form-group"><label>หัวข้อคลิปพรีวิว (แสดงบนหน้าเว็บ &amp; หน้าสมัคร)</label><input id="pvEdTitle" class="form-control" placeholder="เช่น ตัวอย่างการสอน: เทคนิคย้ายข้างสมการ" /></div>
+                <div class="form-group"><label>ความยาวคลิป (นาที:วิ)</label><input id="pvEdDuration" class="form-control" placeholder="เช่น 04:30" /></div>
+              </div>
+
+              <div class="form-group"><label>จุดเด่นใต้คลิปพรีวิว (สรุปสิ่งที่นักเรียนจะได้เห็นในคลิป)</label><input id="pvEdHighlights" class="form-control" placeholder="เช่น ดูสไตล์การสอนจริง • ตัวอย่างชีทสี • วิธีคิดลัด" /></div>
+
+              <div style="background:#fffaf2; border:1.5px dashed var(--orange); border-radius:12px; padding:11px 12px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                  <strong style="font-size:0.81rem; color:#9a3412;"><i data-lucide="video" style="vertical-align:-3px;"></i> แหล่งที่มาคลิปพรีวิว (YouTube / MP4 / อัปโหลดไฟล์)</strong>
+                  <button type="button" class="btn btn-sm btn-outline" onclick="copyPart1UrlToCoursePreview()" title="ดึงลิงก์วิดีโอจาก Part 1 ของคอร์สนี้มาใช้"><i data-lucide="copy"></i> ดึงลิงก์จาก Part 1</button>
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label style="font-size:0.78rem;">วางลิงก์ YouTube (watch / youtu.be / shorts) หรือลิงก์ไฟล์ MP4</label>
+                  <input id="pvEdUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=... หรือ https://youtu.be/..." oninput="renderAdminPreviewLivePlayer()" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label style="font-size:0.78rem;">หรืออัปโหลดไฟล์คลิปพรีวิวจากเครื่อง (MP4 / WebM / MOV)</label>
+                  <input type="file" id="pvEdFile" accept="video/*" class="form-control" onchange="onSelectAdminPreviewVideoFile(this)" />
+                </div>
+              </div>
+
+              <div style="margin-bottom:12px;">
+                <div style="font-size:0.76rem; font-weight:700; color:var(--blue-deep); margin-bottom:5px;">พรีวิวก่อนบันทึก (Live Player):</div>
+                <div id="pvEdLivePlayer" style="border-radius:12px; overflow:hidden; background:#0f172a; border:1px solid #334155;"></div>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-orange" style="flex:1;" onclick="saveAdminCoursePreview()"><i data-lucide="save"></i> บันทึกคลิปพรีวิวขึ้นหน้าเว็บ &amp; หน้าสมัครทันที</button>
+                <button type="button" class="btn btn-outline" style="color:var(--red);" onclick="clearAdminCoursePreviewUrl()" title="ล้างลิงก์คลิป"><i data-lucide="trash-2"></i> ล้างคลิป</button>
+              </div>
+            </div></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- SUB-TAB 3: MULTI-PART VIDEO UPLOADER & COURSE TOPIC OVERVIEW -->
       <div id="courseSub_videos" class="course-sub-view" style="display:none;">
+        <!-- Cloudflare R2 + Supabase Keep-Alive Infrastructure Status Banner -->
+        <div id="adminR2StatusBanner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:linear-gradient(135deg,#f0fdf4,#eff6ff); border:1.5px solid #93c5fd; border-radius:14px; padding:11px 14px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="badge b-blue" id="adminR2StatusBadge"><i data-lucide="hard-drive"></i> Cloudflare R2: กำลังตรวจสอบ...</span>
+            <span style="font-size:0.78rem; color:var(--gray-dark);" id="adminR2StatusDesc">รองรับอัปโหลดวิดีโอขนาดใหญ่ (Multipart 8MB/ชิ้น) + สตรีมกรอเวลาได้ลื่น + Bandwidth ฟรี ฿0 + Cron กัน Supabase หลับวันละ 1 ครั้ง</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="password" id="adminR2UploadKeyInput" class="form-control" style="width:170px; padding:5px 8px; font-size:0.76rem;" placeholder="Upload Key (ถ้าตั้งไว้)" />
+            <button type="button" class="btn btn-sm btn-outline" onclick="saveAdminR2UploadKey()"><i data-lucide="key"></i> บันทึก Key</button>
+          </div>
+        </div>
+
         <div class="card" style="margin-bottom:16px; border-left:5px solid var(--blue);"><div class="card-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
@@ -268,7 +366,14 @@
                 <input id="cvPartUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=... หรือเว้นว่างเพื่อใช้โหมดทดสอบ" />
               </div>
             </div>
-            <button class="btn btn-orange" style="width:100%;" onclick="addCourseVideoPart()"><i data-lucide="plus-circle"></i> อัปโหลด &amp; เพิ่มพาร์ทนี้ลงคอร์ส</button>
+            <div id="cvUploadProgressBox" style="display:none; background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:8px 10px; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:700; color:var(--blue-deep); margin-bottom:4px;">
+                <span id="cvUploadProgressLabel">กำลังอัปโหลดวิดีโอเข้า Cloudflare R2...</span>
+                <span id="cvUploadProgressPct">0%</span>
+              </div>
+              <div class="prog-track" style="height:7px; margin-top:0;"><div id="cvUploadProgressFill" class="prog-fill" style="width:0%; background:var(--blue);"></div></div>
+            </div>
+            <button id="btnAddCourseVideoPart" class="btn btn-orange" style="width:100%;" onclick="addCourseVideoPart()"><i data-lucide="plus-circle"></i> อัปโหลด &amp; เพิ่มพาร์ทนี้ลงคอร์ส</button>
           </div></div>
 
           <!-- Right: Existing Parts List + Live Preview -->
@@ -278,6 +383,118 @@
             <div id="cvPreviewStage" style="display:none; margin-top:12px; border:1.5px solid var(--blue-soft); border-radius:12px; padding:10px; background:#0f172a; color:#fff;"></div>
           </div></div>
         </div>
+      </div>
+    </div>
+
+    <!-- MOVED FROM EXECUTIVE: ADMIN EXAM BANK MANAGER + AI PDF EXTRACTOR (100% IDENTICAL FEATURES!) -->
+    <div id="admin_exambank" class="admin-view fade-in" style="display:none;">
+      <div class="card" style="margin-bottom:14px; border:1.5px solid #93c5fd; background:linear-gradient(135deg,#eff6ff,#ffffff);"><div class="card-body" style="padding:14px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="execExamActiveCover" src="" alt="ปกหนังสือ" style="width:52px; height:66px; object-fit:cover; border-radius:8px; border:2px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,0.14); flex-shrink:0;" />
+            <div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+                <span class="badge b-blue">ชุดข้อสอบที่กำลังจัดการ (ดูแลโดยแอดมิน)</span>
+                <div id="execExamActiveMeta" style="display:inline-flex; gap:5px; flex-wrap:wrap;"></div>
+              </div>
+              <select id="execExamSetSelect" class="form-control" style="font-weight:700; color:var(--blue-deep); min-width:260px; max-width:440px;" onchange="renderExecExamBank()"></select>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-orange" onclick="switchExecExamSubTab('ai', document.getElementById('exBankBtn_ai'))"><i data-lucide="file-up"></i> นำเข้าจาก PDF</button>
+            <button type="button" class="btn btn-sm btn-green" onclick="switchExecExamSubTab('single', document.getElementById('exBankBtn_single'))"><i data-lucide="plus"></i> เพิ่มทีละข้อ</button>
+          </div>
+        </div>
+      </div></div>
+
+      <div class="subtabs" style="margin-bottom:14px;">
+        <button class="subtab-btn active" id="exBankBtn_sets" onclick="switchExecExamSubTab('sets', this)"><i data-lucide="library"></i> 1. ชุดข้อสอบทั้งหมด (เลือก/สร้างชุด)</button>
+        <button class="subtab-btn" id="exBankBtn_list" onclick="switchExecExamSubTab('list', this)"><i data-lucide="list-checks"></i> 2. ข้อสอบในชุดนี้ &amp; แนบรูป</button>
+        <button class="subtab-btn" id="exBankBtn_ai" onclick="switchExecExamSubTab('ai', this)"><i data-lucide="brain-circuit"></i> 3. นำเข้าหลายข้อ / AI ดึงจาก PDF</button>
+        <button class="subtab-btn" id="exBankBtn_single" onclick="switchExecExamSubTab('single', this)"><i data-lucide="image-plus"></i> 4. เพิ่มข้อสอบทีละข้อ</button>
+      </div>
+
+      <div id="exBankSub_sets" class="exec-exambank-sub">
+        <div id="execExamSetsGrid" class="grid-3" style="margin-bottom:16px;"></div>
+        <div class="card" style="border:1.5px solid #c7d2fe;"><div class="card-body">
+          <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="plus-circle" style="vertical-align:-3px; color:var(--blue);"></i> สร้างชุดข้อสอบใหม่ &amp; ผูกกับหนังสือ</h4>
+          <div class="form-row-3">
+            <div class="form-group" style="margin-bottom:0; grid-column:span 2;"><label>ชื่อชุดข้อสอบใหม่</label><input id="execNewExamTitle" class="form-control" placeholder="เช่น คลังข้อสอบฟิสิกส์ ม.4 บทที่ 1–3 (20 ข้อ)" /></div>
+            <div class="form-group" style="margin-bottom:0;"><label>ผูกกับหนังสือเล่มไหน</label><select id="execNewExamBookId" class="form-control"></select></div>
+          </div>
+          <button type="button" class="btn btn-blue" style="margin-top:12px;" onclick="execCreateExamSet()"><i data-lucide="folder-plus"></i> สร้างชุดข้อสอบใหม่</button>
+        </div></div>
+      </div>
+
+      <div id="exBankSub_list" class="exec-exambank-sub" style="display:none;">
+        <div class="card"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <h4 style="color:var(--blue-deep);"><i data-lucide="list-checks" style="vertical-align:-3px; color:var(--blue);"></i> รายการข้อสอบในชุดที่เลือก (กดแนบ/เปลี่ยนรูปประกอบได้รายข้อ)</h4>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="execExamListImgFilter" class="form-control" style="width:auto;" onchange="renderExecExamBank()">
+                <option value="all">แสดงทุกข้อ</option>
+                <option value="with_img">เฉพาะข้อที่มีรูปประกอบ</option>
+                <option value="no_img">เฉพาะข้อที่ยังไม่มีรูป</option>
+              </select>
+              <input id="execExamListSearch" class="form-control" style="width:200px;" placeholder="ค้นหาโจทย์..." oninput="renderExecExamBank()" />
+            </div>
+          </div>
+          <div id="execExamQuestionList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div></div>
+      </div>
+
+      <div id="exBankSub_ai" class="exec-exambank-sub" style="display:none;">
+        <div class="card" style="border:1.5px solid #fcd34d;"><div class="card-body">
+          <h3 style="color:var(--blue-deep); margin-bottom:4px;"><i data-lucide="brain-circuit" style="vertical-align:-3px; color:var(--orange);"></i> นำเข้าข้อสอบทีละหลายข้อด้วย AI (3 ขั้นตอนง่ายๆ)</h3>
+          <p style="font-size:0.79rem; color:var(--gray-muted); margin-bottom:14px;">ไม่ต้องพิมพ์ทีละข้อ — แค่ทำตาม 3 ขั้นตอนนี้ ข้อสอบทั้งหมดจะเข้าชุดที่เลือกทันที</p>
+          <div style="border:1px solid #fde68a; background:#fffdf5; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong style="color:#92400e;">ขั้นที่ 1: อัปโหลดไฟล์ PDF ข้อสอบ (หรือวางข้อความหลายข้อ)</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <label class="btn btn-orange btn-sm" style="cursor:pointer; margin:0;"><i data-lucide="file-up"></i> เลือกไฟล์ PDF ข้อสอบ
+                  <input type="file" accept="application/pdf,.pdf" style="display:none;" onchange="execAiExtractFromPdf(this)" />
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="execLoadSampleBulkText()">ลองใส่ตัวอย่าง 2 ข้อ</button>
+              </div>
+            </div>
+            <div id="execPdfExtractStatus" style="margin-bottom:6px;"></div>
+            <textarea id="execBulkExamText" class="form-control" rows="6" placeholder="วางข้อความข้อสอบหลายข้อที่นี่ (หรือกดอัปโหลดไฟล์ PDF ด้านบน):&#10;1. โจทย์ข้อที่ 1...&#10;ก. ...&#10;ข. ...&#10;ค. ...&#10;ง. ...&#10;เฉลย: ค&#10;คำอธิบาย: ..."></textarea>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border:1px solid #dbeafe; background:#f8fbff; border-radius:12px; padding:12px 14px; margin-bottom:10px;">
+            <div>
+              <strong style="color:var(--blue-deep);">ขั้นที่ 2: ให้ AI แยกข้อสอบอัตโนมัติ &amp; แนบรูปภาพรายข้อ</strong>
+              <div style="font-size:0.76rem; color:var(--gray-muted);">ตรวจสอบโจทย์ แก้ไขเฉลย และกดปุ่มแนบรูปประกอบให้ข้อที่ต้องการได้ก่อนบันทึก</div>
+            </div>
+            <button type="button" class="btn btn-blue" onclick="execParseBulkExamText()"><i data-lucide="wand-2"></i> AI แยกข้อสอบอัตโนมัติ</button>
+          </div>
+          <div id="execAiDraftContainer"></div>
+        </div></div>
+      </div>
+
+      <div id="exBankSub_single" class="exec-exambank-sub" style="display:none;">
+        <div class="card"><div class="card-body">
+          <h3 style="color:var(--blue-deep); margin-bottom:4px;"><i data-lucide="image-plus" style="vertical-align:-3px; color:var(--green);"></i> เพิ่มข้อสอบทีละข้อ (พร้อมรูปภาพประกอบโจทย์)</h3>
+          <p style="font-size:0.78rem; color:var(--gray-muted); margin-bottom:12px;">เหมาะสำหรับข้อที่มีรูปภาพเรขาคณิต กราฟ หรือวงจรไฟฟ้า และต้องการเพิ่มเข้าชุดที่เลือกทันที</p>
+          <div class="form-row">
+            <div class="form-group"><label>โจทย์คำถาม *</label><textarea id="exqStem" class="form-control" rows="3" placeholder="พิมพ์โจทย์คำถาม..."></textarea></div>
+            <div class="form-group"><label>รูปภาพประกอบโจทย์ (ไม่บังคับ • PNG/JPG/WEBP)</label><input type="file" id="exqImgFile" accept="image/*" class="form-control" /><div style="font-size:0.74rem; color:var(--gray-muted); margin-top:6px;">รูปจะแสดงชัดเจนเหนือตัวเลือก ก/ข/ค/ง ในห้องสอบนักเรียน และกดซูมขยายได้</div></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ตัวเลือก ก *</label><input id="exqOpt0" class="form-control" placeholder="ก. ..." /></div>
+            <div class="form-group"><label>ตัวเลือก ข *</label><input id="exqOpt1" class="form-control" placeholder="ข. ..." /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ตัวเลือก ค *</label><input id="exqOpt2" class="form-control" placeholder="ค. ..." /></div>
+            <div class="form-group"><label>ตัวเลือก ง *</label><input id="exqOpt3" class="form-control" placeholder="ง. ..." /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ข้อที่ถูกต้อง (เฉลย)</label><select id="exqAns" class="form-control"><option value="0">ก.</option><option value="1">ข.</option><option value="2">ค.</option><option value="3">ง.</option></select></div>
+            <div class="form-group"><label>คำอธิบายเฉลยละเอียด</label><input id="exqExp" class="form-control" placeholder="อธิบายวิธีคิดและที่มาของคำตอบ..." /></div>
+          </div>
+          <button type="button" class="btn btn-green" onclick="execAddSingleQuestion()"><i data-lucide="plus-circle"></i> เพิ่มข้อสอบข้อนี้ลงคลัง</button>
+        </div></div>
       </div>
     </div>
 
@@ -367,12 +584,18 @@
               <div class="form-group"><label>ข้อความแจ้งปัญหา (Support Notice)</label><textarea id="edCmsSupportMsg" class="form-control" rows="2" onfocus="hlCmsZone('support')" oninput="livePreviewCms()"></textarea></div>
               <div class="form-row">
                 <div class="form-group"><label>ลิงก์ LINE OA</label><input id="edCmsLinkLine" class="form-control" onfocus="hlCmsZone('support')" /></div>
-                <div class="form-group"><label>ลิงก์ Facebook Page</label><input id="edCmsLinkFb" class="form-control" onfocus="hlCmsZone('support')" /></div>
+                <div class="form-group"><label>ลิงก์ Facebook Page จริง</label><input id="edCmsLinkFb" class="form-control" onfocus="hlCmsZone('support')" /></div>
               </div>
+              <div class="form-group"><label>ลิงก์โพสต์ / คลิป Facebook ที่อยากฝังโชว์เพิ่มบนหน้าเว็บ (ไม่บังคับ — ถ้าเว้นว่างจะดึงหน้าเพจจริงอัตโนมัติ)</label><input id="edCmsFbPostUrl" class="form-control" placeholder="เช่น https://www.facebook.com/..." onfocus="hlCmsZone('support')" /></div>
               <div class="form-row-3">
-                <div class="form-group"><label>ลิงก์ YouTube</label><input id="edCmsLinkYt" class="form-control" onfocus="hlCmsZone('support')" /></div>
-                <div class="form-group"><label>ลิงก์ TikTok</label><input id="edCmsLinkTiktok" class="form-control" onfocus="hlCmsZone('support')" /></div>
-                <div class="form-group"><label>ลิงก์ Instagram</label><input id="edCmsLinkIg" class="form-control" onfocus="hlCmsZone('support')" /></div>
+                <div class="form-group"><label>ลิงก์ช่อง YouTube จริง</label><input id="edCmsLinkYt" class="form-control" onfocus="hlCmsZone('support')" /></div>
+                <div class="form-group"><label>YouTube Channel ID (UC... เพื่อดึงเพลย์ลิสต์คลิปจริง)</label><input id="edCmsYtChannelId" class="form-control" placeholder="เช่น UCxxxxxxxxxxxxxxxxxxxxxx" onfocus="hlCmsZone('support')" /></div>
+                <div class="form-group"><label>ลิงก์ TikTok / Instagram</label><div style="display:flex; gap:4px;"><input id="edCmsLinkTiktok" class="form-control" placeholder="TikTok" onfocus="hlCmsZone('support')" /><input id="edCmsLinkIg" class="form-control" placeholder="IG" onfocus="hlCmsZone('support')" /></div></div>
+              </div>
+              <div class="form-group" style="background:#fef2f2; border:1.5px solid #fecaca; border-radius:10px; padding:10px 12px;">
+                <label style="color:#991b1b;"><i data-lucide="youtube" style="vertical-align:-3px; color:#dc2626;"></i> ลิงก์คลิป / Shorts YouTube จริงจากช่องเราที่อยากโชว์บนหน้าแรก (วางได้หลายลิงก์ แยกบรรทัดละ 1 ลิงก์)</label>
+                <textarea id="edCmsYtFeaturedVideos" class="form-control" rows="3" placeholder="วางลิงก์คลิปจริงจากช่อง @เรียนชิวติวเพลิน เช่น&#10;https://www.youtube.com/shorts/xxxxxxxxxxx&#10;https://www.youtube.com/watch?v=yyyyyyyyyyy" onfocus="hlCmsZone('support')"></textarea>
+                <div style="font-size:0.72rem; color:#991b1b; margin-top:4px;">รองรับลิงก์ YouTube Watch, youtu.be และ YouTube Shorts — ระบบจะฝังตัวเล่น YouTube จริงพร้อมภาพปกจริงจากช่องของเราทันที</div>
               </div>
               <div class="form-group"><label>โซน 9: คำอธิบายท้ายเว็บ (Footer)</label><textarea id="edCmsFooterDesc" class="form-control" rows="2" onfocus="hlCmsZone('footer')" oninput="livePreviewCms()"></textarea></div>
             </div>
@@ -665,12 +888,26 @@
     </div>
 
     <div id="admin_students" class="admin-view fade-in" style="display:none;">
+      <!-- LIVE STATUS BANNER OF EXECUTIVE ON-SITE PUBLIC VISIBILITY + DIRECT ENROLL CTA (SHOWN ONLY WHEN ON-SITE IS ACTIVE) -->
+      <div id="adminOnsiteStatusBanner" class="card" style="display:none; margin-bottom:14px; border:1.5px solid #fed7aa; background:linear-gradient(135deg,#fff7ed,#ffffff);">
+        <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:13px 16px;">
+          <div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:3px;">
+              <span class="badge b-orange" id="admOnsiteModeBadge">สถานะคอร์สสดหน้าเว็บ</span>
+              <strong style="color:var(--blue-deep); font-size:0.92rem;">รับสมัครนักเรียนคอร์สเรียนสด (On-site) ผ่านแอดมินโดยตรง</strong>
+            </div>
+            <div id="admOnsiteModeDesc" style="font-size:0.78rem; color:var(--gray-mid);"></div>
+          </div>
+          <button type="button" class="btn btn-orange btn-sm" onclick="openAdminDirectOnsiteModal()"><i data-lucide="user-plus"></i> สมัครนักเรียนคอร์สสดโดยตรง (Admin Direct)</button>
+        </div>
+      </div>
+
       <div class="grid-4" id="adminStuStatusKpis" style="margin-bottom:14px;"></div>
       <div class="card"><div class="card-body">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h3 style="color:var(--blue-deep);">ระบบบริหารจัดการสถานะนักเรียน (กำลังเรียน / พักเรียน / ออกแล้ว / ยกเลิก &amp; รหัสสอบ On-site)</h3>
-            <p style="font-size:0.79rem; color:var(--gray-muted);">เปลี่ยนสถานะนักเรียน ตรวจสอบรหัสสอบ OMR (เจนอัตโนมัติ) และบันทึกช่องทางรับชำระ (โอนบัญชี / เงินสดออกใบเสร็จครบ 100%) พร้อมประวัติย้อนหลัง</p>
+            <h3 id="admStuSectionTitle" style="color:var(--blue-deep);">ระบบบริหารจัดการสถานะนักเรียน (กำลังเรียน / พักเรียน / ออกแล้ว / ยกเลิก)</h3>
+            <p id="admStuSectionSub" style="font-size:0.79rem; color:var(--gray-muted);">เปลี่ยนสถานะนักเรียน และบันทึกช่องทางรับชำระ (โอนบัญชี / เงินสดออกใบเสร็จครบ 100%) พร้อมประวัติย้อนหลัง</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <select id="admStuStatusFilter" class="form-control" style="width:auto;" onchange="renderAdminPortal()">
@@ -685,6 +922,7 @@
               <option value="bank_transfer">โอนผ่านบัญชีธนาคาร</option>
               <option value="cash_counter">เงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)</option>
             </select>
+            <button id="btnAdmDirectOnsite" class="btn btn-orange btn-sm" style="display:none;" onclick="openAdminDirectOnsiteModal()"><i data-lucide="school"></i> สมัครคอร์สสดโดยตรง</button>
             <button class="btn btn-blue btn-sm" onclick="openEditStudentModal(null)"><i data-lucide="user-plus"></i> เพิ่มนักเรียนใหม่</button>
           </div>
         </div>
@@ -747,7 +985,7 @@
 
     <!-- PRINTABLE RECEIPT (WITH DEDICATED MONTHLY HISTORY) & ON-SITE APPLICATION FORM TEMPLATES (PDF) -->
     <div id="admin_docs" class="admin-view fade-in" style="display:none;">
-      <div class="grid-2" style="margin-bottom:18px;">
+      <div id="adminDocsTopGrid" class="grid-2" style="margin-bottom:18px;">
         <div class="card"><div class="card-body">
           <span class="badge b-blue" style="margin-bottom:6px;"><i data-lucide="receipt"></i> Template ใบเสร็จค่าเล่าเรียน (PDF)</span>
           <h3 style="margin-bottom:10px;">ออกใบเสร็จรับเงินค่าเล่าเรียน / หนังสือ</h3>
@@ -756,19 +994,19 @@
             <div class="form-group"><label>วันที่ออกใบเสร็จ</label><input type="date" id="recDate" class="form-control" value="2026-12-09" /></div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label>รายการที่ชำระ</label><input id="recItem" class="form-control" value="ค่าเรียนสด On-site คณิตศาสตร์ ป.6 (ประจำเดือน ธ.ค. 2026)" /></div>
-            <div class="form-group"><label>หมวดหมู่</label><select id="recCat" class="form-control"><option value="onsite">ติว On-site (เรียนสด)</option><option value="online">ติว Online / สายสอบราชการ / สายสอบวิศวะ</option><option value="book">ซื้อหนังสือสรุป / ชีทเรียน</option></select></div>
+            <div class="form-group"><label>รายการที่ชำระ</label><input id="recItem" class="form-control" value="คอร์สออนไลน์ คณิต &amp; วิทย์ ป.6 (เตรียมเข้า ม.1)" /></div>
+            <div class="form-group"><label>หมวดหมู่</label><select id="recCat" class="form-control"><option value="onsite">ติว On-site (เรียนสด)</option><option value="online" selected>ติว Online / สายสอบราชการ / สายสอบวิศวะ</option><option value="book">ซื้อหนังสือสรุป / ชีทเรียน</option></select></div>
           </div>
           <div class="form-row-3">
-            <div class="form-group"><label>ยอดเต็ม (บาท)</label><input type="number" id="recAmount" class="form-control" value="1200" /></div>
-            <div class="form-group"><label>ส่วนลดติวเตอร์ลา (บาท)</label><input type="number" id="recDiscount" class="form-control" value="0" /></div>
+            <div class="form-group"><label>ยอดเต็ม (บาท)</label><input type="number" id="recAmount" class="form-control" value="1890" /></div>
+            <div class="form-group"><label id="recDiscountLabel">ส่วนลด (บาท)</label><input type="number" id="recDiscount" class="form-control" value="0" /></div>
             <div class="form-group"><label>ช่องทางชำระ</label><select id="recMethod" class="form-control"><option>PromptPay / โอนเงิน</option><option>เงินสด</option></select></div>
           </div>
-          <div class="form-group"><label>หมายเหตุบนใบเสร็จ</label><input id="recNote" class="form-control" placeholder="เช่น หักส่วนลดติวเตอร์ลา 1 ครั้ง หรือ ขอบคุณที่ใช้บริการ" /></div>
+          <div class="form-group"><label>หมายเหตุบนใบเสร็จ</label><input id="recNote" class="form-control" placeholder="เช่น ขอบคุณที่ใช้บริการ" /></div>
           <button class="btn btn-blue" style="width:100%;" onclick="generateReceiptPDF()"><i data-lucide="printer"></i> สร้างใบเสร็จ บันทึกประวัติ &amp; พิมพ์เป็น PDF</button>
         </div></div>
 
-        <div class="card"><div class="card-body">
+        <div class="card" id="adminOnsiteAppFormCard" style="display:none;"><div class="card-body">
           <span class="badge b-orange" style="margin-bottom:6px;"><i data-lucide="file-text"></i> Template ใบสมัครเรียน On-site + PDPA (PDF)</span>
           <h3 style="margin-bottom:10px;">พิมพ์ใบสมัครเรียนเพื่อให้ผู้ปกครองเซ็น</h3>
           <p style="font-size:0.81rem; color:var(--gray-muted); margin-bottom:12px;">สร้างเอกสารใบสมัคร On-site ขนาด A4 ครบทั้งข้อมูลนักเรียน, รูปถ่าย, โรค/อาหารที่แพ้, ข้อตกลงเงื่อนไขขาด-ลา, ความยินยอม PDPA พร้อมช่องลงลายมือชื่อผู้ปกครอง</p>
@@ -849,101 +1087,13 @@
       </div></div>
 
       <div class="subtabs-bar" style="margin-bottom:14px;">
-        <button class="subtab-btn active" onclick="switchLineOaSubTab('e2etest', this)"><i data-lucide="play-circle"></i> 🧪 ทดสอบระบบ LINE OA ครบวงจร (3 ขั้นตอน)</button>
-        <button class="subtab-btn" onclick="switchLineOaSubTab('setup', this)"><i data-lucide="plug"></i> 1. ตั้งค่าเชื่อมต่อ &amp; คู่มือ</button>
-        <button class="subtab-btn" onclick="switchLineOaSubTab('broadcast', this)"><i data-lucide="megaphone"></i> 2. แจ้งเตือนหลายคนพร้อมกัน (Broadcast)</button>
-        <button class="subtab-btn" onclick="switchLineOaSubTab('chatbot', this)"><i data-lucide="bot"></i> 3. แชทบอทตอบอัตโนมัติ &amp; ทดสอบแชต</button>
-        <button class="subtab-btn" onclick="switchLineOaSubTab('parents', this)"><i data-lucide="users"></i> 4. รายชื่อผู้ติดต่อ LINE &amp; จับคู่ผู้ปกครอง</button>
+        <button class="subtab-btn active" onclick="switchLineOaSubTab('parents', this)"><i data-lucide="users"></i> 1. รายชื่อ LINE, หยุดบอท (แอดมินรับแชต) &amp; ยืนยันตัวตนมาตรฐาน</button>
+        <button class="subtab-btn" onclick="switchLineOaSubTab('chatbot', this)"><i data-lucide="bot"></i> 2. แชทบอทอัจฉริยะ (ไม่ตอบซ้ำเมื่อแอดมินคุย)</button>
+        <button class="subtab-btn" onclick="switchLineOaSubTab('broadcast', this)"><i data-lucide="megaphone"></i> 3. ส่งประกาศ (มีระบบกันส่งกลางดึก 21:00–08:00)</button>
+        <button class="subtab-btn" onclick="switchLineOaSubTab('setup', this)"><i data-lucide="plug"></i> 4. ตั้งค่าเชื่อมต่อ, Rich Menu &amp; รีวิวอัตโนมัติหลังสอน</button>
       </div>
 
-      <!-- SUB-TAB 0: END-TO-END 3-WAY INTERACTIVE LINE OA TEST SIMULATOR -->
-      <div id="lineSub_e2etest" class="lineoa-sub-view">
-        <div class="grid-2" style="align-items:start;">
-          <!-- Left: 3 Step Controls + Admin Secret Feedback Inbox -->
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            <div class="card" style="border:1.5px solid #86efac;"><div class="card-body">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <div>
-                  <span class="badge b-green">ควบคุม &amp; ดูแลผ่าน LINE OA โดย Admin</span>
-                  <h4 style="color:var(--blue-deep); margin-top:4px;">ลองเทสการเชื่อมต่อ LINE OA ครบ 1 รอบ (3 ขั้นตอน)</h4>
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-sm btn-line" onclick="runFullLineOaE2ETest()"><i data-lucide="zap"></i> รันเทสครบ 3 ขั้นตอนอัตโนมัติ</button>
-                  <button type="button" class="btn btn-sm btn-outline" onclick="resetLineOaE2EPhone()">รีเซ็ตหน้าจอ</button>
-                </div>
-              </div>
-
-              <!-- Step 1: Admin Promo Broadcast -->
-              <div style="border:1px solid #dbeafe; background:#f8fbff; border-radius:12px; padding:10px 12px; margin-bottom:10px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                  <strong style="font-size:0.84rem; color:var(--blue-deep);">ขั้นที่ 1: แอดมินส่งข้อความโฆษณา / โปรโมชัน (Broadcast)</strong>
-                  <span class="badge b-blue" id="e2eBadgeStep1">รอทดสอบ</span>
-                </div>
-                <input id="e2ePromoText" class="form-control" style="font-size:0.79rem; margin-bottom:7px;" value="โปรโมชันพิเศษ! เปิดรับสมัครคอร์สสดกลุ่มเล็กไม่เกิน 7 คน & หนังสือสรุปพิมพ์สีแถมคลังข้อสอบฟรี 3 เดือน สมัครวันนี้รับสิทธิ์ทันทีครับ" />
-                <button type="button" class="btn btn-sm btn-blue" style="width:100%;" onclick="runLineE2EStep1AdminPromo()"><i data-lucide="megaphone"></i> กดจำลอง: แอดมินส่งโฆษณาเข้า LINE ผู้ปกครอง</button>
-              </div>
-
-              <!-- Step 2: Tutor Evaluation -> Parent LINE -->
-              <div style="border:1px solid #fde68a; background:#fffdf5; border-radius:12px; padding:10px 12px; margin-bottom:10px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                  <strong style="font-size:0.84rem; color:#92400e;">ขั้นที่ 2: ติวเตอร์ส่งผลประเมินลูกเข้า LINE ผู้ปกครอง</strong>
-                  <span class="badge b-yellow" id="e2eBadgeStep2">รอทดสอบ</span>
-                </div>
-                <input id="e2eTutorNote" class="form-control" style="font-size:0.79rem; margin-bottom:7px;" value="น้องต้นกล้าตั้งใจเรียนเรื่องสมการมากครับ ทำโจทย์แบบฝึกหัดถูก 9/10 ข้อ พัฒนาการดีเยี่ยม!" />
-                <button type="button" class="btn btn-sm btn-orange" style="width:100%;" onclick="runLineE2EStep2TutorReport()"><i data-lucide="star"></i> กดจำลอง: ครูพี่บอสส่งรายงานลูกเข้า LINE ผู้ปกครอง</button>
-              </div>
-
-              <!-- Step 3: Parent Secret Review -> Admin Inbox -->
-              <div style="border:1px solid #fecaca; background:#fef2f2; border-radius:12px; padding:10px 12px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                  <strong style="font-size:0.84rem; color:var(--red);">ขั้นที่ 3: ผู้ปกครองรีวิวติวเตอร์กลับเข้ากล่องลับ Admin (ติวเตอร์ไม่เห็น)</strong>
-                  <span class="badge b-red" id="e2eBadgeStep3">รอทดสอบ</span>
-                </div>
-                <div style="display:flex; gap:6px; margin-bottom:7px;">
-                  <select id="e2eParentStars" class="form-control" style="width:auto; font-size:0.79rem;">
-                    <option value="5">⭐⭐⭐⭐⭐ 5 ดาว</option>
-                    <option value="4">⭐⭐⭐⭐ 4 ดาว</option>
-                    <option value="3">⭐⭐⭐ 3 ดาว</option>
-                    <option value="2">⭐⭐ 2 ดาว</option>
-                    <option value="1">⭐ 1 ดาว</option>
-                  </select>
-                  <input id="e2eParentReviewText" class="form-control" style="font-size:0.79rem;" value="ครูพี่บอสสอนเข้าใจง่าย ใจดีมากค่ะ น้องกลับบ้านมาทำโจทย์เองได้คล่องขึ้นเยอะเลย" />
-                </div>
-                <button type="button" class="btn btn-sm btn-red" style="width:100%;" onclick="runLineE2EStep3ParentFeedback()"><i data-lucide="shield-check"></i> กดจำลอง: ผู้ปกครองส่งรีวิวลับกลับเข้าหน้าแอดมินผ่าน LINE OA</button>
-              </div>
-            </div></div>
-
-            <!-- Live Admin Secret Inbox Preview -->
-            <div class="card" style="border:1.5px solid #fecaca;"><div class="card-body">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <strong style="color:var(--red); font-size:0.88rem;"><i data-lucide="eye-off" style="vertical-align:-3px;"></i> กล่องรับรีวิวลับที่แอดมินได้รับจาก LINE OA (ติวเตอร์ไม่เห็น)</strong>
-                <span class="badge b-red" id="e2eAdminInboxCount">0 รายการ</span>
-              </div>
-              <div id="e2eAdminSecretInbox" style="display:flex; flex-direction:column; gap:7px; max-height:220px; overflow-y:auto;"></div>
-            </div></div>
-          </div>
-
-          <!-- Right: Interactive Parent LINE Phone Mockup -->
-          <div class="card" style="overflow:hidden; border:2px solid #39345c; border-radius:22px;">
-            <div style="background:#2b3a4a; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
-              <div style="display:flex; align-items:center; gap:9px;">
-                <img src="assets/images/logo.png" style="width:34px; height:34px; border-radius:50%; background:#fff; padding:2px; object-fit:contain;" />
-                <div>
-                  <div style="font-weight:700; font-size:0.9rem;">เรียนชิว ติวเพลิน (LINE OA @382fdhff)</div>
-                  <div style="font-size:0.7rem; color:#86efac;">● มุมมองหน้าจอแชต LINE ของผู้ปกครอง (กดปุ่มดาวในแชตได้จริง!)</div>
-                </div>
-              </div>
-            </div>
-            <div id="e2eParentPhoneChat" style="background:#849ebf; padding:14px; height:520px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;"></div>
-            <div style="background:#fff; padding:10px 12px; border-top:1px solid #e2e8f0; display:flex; gap:8px;">
-              <input id="e2ePhoneReplyInput" class="form-control" style="font-size:0.8rem;" placeholder="ลองพิมพ์ในฐานะผู้ปกครอง เช่น รีวิว ครูสอนดีมาก หรือ สอบถามคอร์ส..." onkeydown="if(event.key==='Enter'){sendLineE2EPhoneCustomMsg();}" />
-              <button type="button" class="btn btn-sm btn-line" onclick="sendLineE2EPhoneCustomMsg()"><i data-lucide="send"></i> ส่ง</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SUB-TAB 1: SETUP WIZARD -->
+      <!-- SUB-TAB 1: SETUP WIZARD, RICH MENU & AUTO PARENT REVIEW -->
       <div id="lineSub_setup" class="lineoa-sub-view" style="display:none;">
         <div class="grid-2">
           <div class="card"><div class="card-body">
@@ -953,61 +1103,54 @@
               <button class="btn btn-blue btn-sm" onclick="copyLineWebhookUrl()"><i data-lucide="copy"></i> คัดลอก</button>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; font-size:0.81rem; line-height:1.65;">
-              <strong style="color:var(--blue-deep);">4 ขั้นตอนเชื่อม LINE OA ของคุณให้ใช้งานได้จริง:</strong>
+              <strong style="color:var(--blue-deep);">4 ขั้นตอนเชื่อมต่อ LINE OA มาตรฐาน (ปลอดภัย ไม่ยิงรบกวนผู้ปกครอง):</strong>
               <ol style="margin:6px 0 0 18px; padding:0;">
-                <li>เข้า <strong>LINE Official Account Manager</strong> (manager.line.biz) → <strong>ตั้งค่า (Settings)</strong> → <strong>Messaging API</strong> → กดเปิดใช้งาน (Enable Messaging API)</li>
-                <li>เข้า <strong>LINE Developers Console</strong> (developers.line.biz) เลือก Channel ของคุณ แล้วคัดลอก 2 ค่า:
-                  <ul style="margin:3px 0 4px 16px;">
-                    <li><code>Channel secret</code> (แท็บ Basic settings)</li>
-                    <li><code>Channel access token (long-lived)</code> (แท็บ Messaging API → กด Issue)</li>
-                  </ul>
-                </li>
-                <li>นำ 2 ค่านี้ไปใส่ใน <strong>Cloudflare Pages → Settings → Variables and Secrets</strong> ชื่อตัวแปร:
-                  <code>LINE_CHANNEL_SECRET</code> และ <code>LINE_CHANNEL_ACCESS_TOKEN</code> (แนะนำเพิ่ม <code>SUPABASE_SERVICE_ROLE_KEY</code> ด้วยเพื่อบันทึกแชตและ Feedback ลงฐานข้อมูล)</li>
-                <li>กลับมาที่ LINE Developers → แท็บ <strong>Messaging API</strong> → วาง <strong>Webhook URL</strong> ด้านบน → เปิด <strong>Use webhook</strong> → กด <strong>Verify</strong> แล้วปิด <em>Auto-reply messages</em> ใน manager.line.biz เพื่อให้แชทบอทของเราตอบแทน!</li>
+                <li>เข้า <strong>LINE Official Account Manager</strong> (manager.line.biz) → ตั้งค่า Messaging API → ปิด <em>Auto-reply messages</em> ใน manager.line.biz เพื่อไม่ให้บอทตอบชนกัน</li>
+                <li>ตั้งค่า <strong>Rich Menu</strong> 1 ปุ่มชื่อ <em>"ยืนยันตัวตน ผู้ปกครอง / นักเรียน"</em> ให้ส่งข้อความ <code>ยืนยันตัวตน</code> — วิธีมาตรฐานที่ให้ผู้ปกครอง/นักเรียนกดยืนยันเองได้ทุกเวลาโดยไม่ต้องยิง Broadcast รบกวนทุกคน</li>
+                <li>นำ <code>LINE_CHANNEL_SECRET</code>, <code>LINE_CHANNEL_ACCESS_TOKEN</code> และ <code>SUPABASE_SERVICE_ROLE_KEY</code> ใส่ใน Cloudflare Workers → Settings → Variables and Secrets</li>
+                <li>วาง <strong>Webhook URL</strong> ด้านบนใน LINE Developers → เปิด <strong>Use webhook</strong> → กด <strong>Verify</strong></li>
               </ol>
             </div>
           </div></div>
 
           <div class="card"><div class="card-body">
-            <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="sparkles" style="vertical-align:-3px; color:var(--orange);"></i> สิ่งที่ทำงานอัตโนมัติทันทีหลังเชื่อมต่อ</h4>
+            <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="sparkles" style="vertical-align:-3px; color:var(--orange);"></i> มาตรฐานการทำงานจริง (Smart Handover + Auto Parent Review)</h4>
             <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;">
               <div style="border-left:4px solid #06c755; background:#f0fdf4; padding:10px 12px; border-radius:8px;">
-                <strong>1. ติวเตอร์ส่งประเมินลูก → เด้งเข้า LINE ผู้ปกครองทันที</strong>
-                <div style="color:var(--gray-mid); margin-top:2px;">ส่งเป็นการ์ด Flex Message พร้อมดาว หมายเหตุพฤติกรรม และปุ่มดาว 1–5 ดาวให้ผู้ปกครองกดรีวิวติวเตอร์กลับได้ทันทีในแชต</div>
-              </div>
-              <div style="border-left:4px solid var(--red); background:#fef2f2; padding:10px 12px; border-radius:8px;">
-                <strong>2. รับ Feedback ลับจากผู้ปกครอง (ติวเตอร์ไม่เห็น)</strong>
-                <div style="color:var(--gray-mid); margin-top:2px;">เมื่อผู้ปกครองกดดาวใน Flex หรือพิมพ์ <code>รีวิว ...</code> ข้อความจะบันทึกเข้ากล่องแอดมินและผู้บริหารโดยเฉพาะ</div>
+                <strong>1. หยุดบอทอัตโนมัติเมื่อแอดมินรับแชต (Human Takeover • ไม่ตอบซ้ำเหมือนคนบ้า)</strong>
+                <div style="color:var(--gray-mid); margin-top:2px;">• ปิดข้อความตอบอัตโนมัติซ้ำทุกประโยค (ไม่มี Fallback Spam)<br/>• เมื่อลูกค้าส่งรูปสลิป พิมพ์ขอคุยกับแอดมิน หรือแอดมินกด <strong>"รับแชตเอง (หยุดบอท)"</strong> บอทจะเงียบ 24 ชม. ทันที<br/>• ตอบตามคีย์เวิร์ดเฉพาะเมื่อลูกค้าถามจริงและเว้นระยะห่างอย่างน้อย 15 นาที/ครั้ง</div>
               </div>
               <div style="border-left:4px solid var(--blue); background:#eef2ff; padding:10px 12px; border-radius:8px;">
-                <strong>3. แจ้งเตือนหลายคนพร้อมกัน (Broadcast / Multicast)</strong>
-                <div style="color:var(--gray-mid); margin-top:2px;">เลือกส่งประกาศทีเดียวถึงทุกคนใน LINE OA หรือเลือกส่งเฉพาะกลุ่มผู้ปกครอง On-site / Online / สายราชการ / สายวิศวะ</div>
+                <strong>2. แยกผู้ปกครอง vs นักเรียน แบบมาตรฐานด้วยเบอร์โทรศัพท์ 10 หลัก</strong>
+                <div style="color:var(--gray-mid); margin-top:2px;">เมื่อเพื่อนใหม่แอดไลน์ (หรือกดปุ่ม Rich Menu) ระบบจะให้เลือกสถานะและกรอก <strong>เบอร์โทรศัพท์ 10 หลัก</strong> เพื่อเทียบกับฐานข้อมูล <code>profiles</code> (เบอร์ผู้ปกครอง vs เบอร์นักเรียน) จับคู่ให้อัตโนมัติแม่นยำ 100%</div>
               </div>
-              <div style="border-left:4px solid var(--orange); background:#fff7ed; padding:10px 12px; border-radius:8px;">
-                <strong>4. แชทบอทตอบคำถาม 24 ชม. + ผูกบัญชีอัตโนมัติ</strong>
-                <div style="color:var(--gray-mid); margin-top:2px;">ตอบเรื่องคอร์ส ราคา หนังสือ เบอร์ติดต่ออัตโนมัติ และให้ผู้ปกครองพิมพ์ <code>ผูกบัญชี ชื่อเล่นน้อง</code> เพื่อรับรายงานลูกได้เอง</div>
+              <div style="border-left:4px solid var(--red); background:#fef2f2; padding:10px 12px; border-radius:8px;">
+                <strong>3. ติวเตอร์ส่งรายงานหลังสอน → ผู้ปกครองกดรีวิวกลับได้อัตโนมัติ (ลับเฉพาะแอดมิน/ผู้บริหาร)</strong>
+                <div style="color:var(--gray-mid); margin-top:2px;">การ์ดรายงานจากติวเตอร์มีปุ่มดาว <strong>5★–1★</strong> ติดไปอัตโนมัติ เมื่อผู้ปกครองกดดาว ระบบบันทึกเข้ากล่องลับทันทีและเปิดรับข้อความเสนอแนะต่อเนื่องอีก 15 นาที (พิมพ์ตอบได้เลยไม่ต้องพิมพ์คำสั่งใดๆ และติวเตอร์ไม่เห็นข้อความนี้)</div>
               </div>
             </div>
           </div></div>
         </div>
       </div>
 
-      <!-- SUB-TAB 2: BROADCAST / MULTICAST -->
+      <!-- SUB-TAB 2: BROADCAST / MULTICAST (WITH QUIET HOURS GUARD 21:00–08:00!) -->
       <div id="lineSub_broadcast" class="lineoa-sub-view" style="display:none;">
+        <div id="lineQuietHoursBanner" style="margin-bottom:14px; border-radius:12px; padding:11px 14px; font-size:0.81rem; border:1.5px solid #fde68a; background:#fffbeb; color:#92400e;">
+          <strong>🛡️ ระบบป้องกันการส่งข้อความรบกวนยามวิกาล (Quiet Hours 21:00 – 08:00 น.):</strong> ระบบจะแจ้งเตือนและล็อกการส่ง Broadcast ในช่วง 21:00 – 08:00 น. อัตโนมัติเพื่อไม่ให้รบกวนผู้ปกครองตอนกลางคืน
+        </div>
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card"><div class="card-body">
-            <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="megaphone" style="vertical-align:-3px; color:var(--orange);"></i> ส่งประกาศแจ้งเตือนหลายคนพร้อมกันเข้า LINE OA</h4>
+            <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="megaphone" style="vertical-align:-3px; color:var(--orange);"></i> ส่งประกาศแจ้งเตือนผ่าน LINE OA (ยืนยันก่อนส่งทุกครั้ง)</h4>
             <div class="form-row">
               <div class="form-group">
                 <label>เลือกกลุ่มผู้รับ</label>
                 <select id="bcAudience" class="form-control">
-                  <option value="all">ผู้ติดตามทุกคนใน LINE OA (Broadcast)</option>
-                  <option value="onsite">เฉพาะผู้ปกครอง On-site (Multicast)</option>
-                  <option value="online">เฉพาะนักเรียน/ผู้ปกครอง Online (Multicast)</option>
+                  <option value="linked">เฉพาะผู้ปกครอง/นักเรียนที่ยืนยันตัวตนแล้ว (แนะนำ)</option>
+                  <option value="online">เฉพาะกลุ่ม Online (Multicast)</option>
                   <option value="ocsc">เฉพาะสายสอบราชการ (Multicast)</option>
                   <option value="engineering">เฉพาะสายสอบวิศวะ (Multicast)</option>
-                  <option value="linked">เฉพาะผู้ปกครองที่ผูกบัญชีแล้วทั้งหมด</option>
+                  <option value="onsite">เฉพาะผู้ปกครอง On-site (Multicast)</option>
+                  <option value="all">ผู้ติดตามทุกคนใน LINE OA (Broadcast — ระวัง!)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -1017,11 +1160,11 @@
             </div>
             <div class="form-group">
               <label>หัวข้อประกาศ</label>
-              <input id="bcTitle" class="form-control" placeholder="เช่น แจ้งเปลี่ยนเวลาเรียนวันเสาร์ / เปิดรับสมัครคอร์สปิดเทอม" oninput="updateBroadcastFlexPreview()" />
+              <input id="bcTitle" class="form-control" placeholder="เช่น แจ้งข่าวสารคอร์สออนไลน์ / หนังสือสรุปรอบใหม่" oninput="updateBroadcastFlexPreview()" />
             </div>
             <div class="form-group">
               <label>รายละเอียดข้อความ</label>
-              <textarea id="bcMessage" class="form-control" rows="4" placeholder="พิมพ์ข้อความที่ต้องการแจ้งผู้ปกครองและนักเรียนพร้อมกัน..." oninput="updateBroadcastFlexPreview()"></textarea>
+              <textarea id="bcMessage" class="form-control" rows="4" placeholder="พิมพ์ข้อความที่ต้องการแจ้ง..." oninput="updateBroadcastFlexPreview()"></textarea>
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -1033,7 +1176,7 @@
                 <input id="bcCtaUrl" class="form-control" placeholder="https://reanchill.pages.dev/#courses" oninput="updateBroadcastFlexPreview()" />
               </div>
             </div>
-            <button class="btn btn-line" style="width:100%;" onclick="submitAdminLineBroadcast()"><i data-lucide="send"></i> ส่งประกาศเข้า LINE OA ทันที</button>
+            <button class="btn btn-line" style="width:100%;" onclick="submitAdminLineBroadcast()"><i data-lucide="send"></i> ส่งประกาศเข้า LINE OA (ยืนยันก่อนส่ง)</button>
           </div></div>
 
           <div class="card"><div class="card-body">
@@ -1043,71 +1186,56 @@
         </div>
 
         <div class="card"><div class="card-body">
-          <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="history" style="vertical-align:-3px;"></i> ประวัติการส่งประกาศ Broadcast / Multicast ย้อนหลัง</h4>
+          <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="history" style="vertical-align:-3px;"></i> ประวัติการส่งประกาศย้อนหลัง</h4>
           <div id="lineBroadcastHistoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div></div>
       </div>
 
-      <!-- SUB-TAB 3: CHATBOT RULES + LIVE SIMULATOR -->
+      <!-- SUB-TAB 3: SMART CHATBOT RULES (NO SPAM / RESPECTS ADMIN HANDOVER) -->
       <div id="lineSub_chatbot" class="lineoa-sub-view" style="display:none;">
+        <div class="card" style="margin-bottom:14px; border:1.5px solid #bbf7d0; background:#f0fdf4;"><div class="card-body" style="padding:12px 15px; font-size:0.81rem; color:#065f46;">
+          <strong>✅ โหมดตอบอัตโนมัติอัจฉริยะ (Anti-Spam + Human Handover):</strong>
+          บอทจะตอบเฉพาะข้อความที่ตรงคำค้นด้านล่าง <strong>ไม่ตอบซ้ำทุกประโยคเมื่อคุยปกติ (ปิด Fallback Spam)</strong> และจะ <strong>หยุดทำงาน 24 ชม. ทันที</strong> เมื่อแอดมินกด "รับแชตเอง" หรือลูกค้าส่งรูปสลิป/ขอคุยกับแอดมิน รวมถึงเว้นระยะตอบซ้ำอย่างน้อย 15 นาทีต่อคนครับ
+        </div></div>
         <div class="grid-2">
-          <div style="display:flex; flex-direction:column; gap:14px;">
-            <div class="card"><div class="card-body">
-              <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="plus-circle" style="vertical-align:-3px; color:#06c755;"></i> เพิ่มกฎตอบกลับอัตโนมัติ (Chatbot Keyword)</h4>
-              <div class="form-row">
-                <div class="form-group"><label>ชื่อหัวข้อ</label><input id="botRuleTitle" class="form-control" placeholder="เช่น ตารางเรียนวันเสาร์-อาทิตย์" /></div>
-                <div class="form-group"><label>คำค้น (คั่นด้วยลูกน้ำ ,)</label><input id="botRuleKeywords" class="form-control" placeholder="ตารางเรียน, วันเสาร์, เวลาเรียน" /></div>
-              </div>
-              <div class="form-group"><label>ข้อความให้บอทตอบกลับ</label><textarea id="botRuleReply" class="form-control" rows="2" placeholder="พิมพ์คำตอบอัตโนมัติ..."></textarea></div>
-              <div class="form-row">
-                <div class="form-group"><label>ชื่อลิงก์แนบ (ไม่บังคับ)</label><input id="botRuleActionLabel" class="form-control" placeholder="เช่น ดูหน้าสมัครเรียน" /></div>
-                <div class="form-group"><label>URL แนบ (ไม่บังคับ)</label><input id="botRuleActionUrl" class="form-control" placeholder="/#courses" /></div>
-              </div>
-              <button class="btn btn-blue" onclick="addLineChatbotRule()"><i data-lucide="save"></i> บันทึกกฎแชทบอท</button>
-            </div></div>
-
-            <div class="card"><div class="card-body">
-              <h4 style="color:var(--blue-deep); margin-bottom:10px;">รายการกฎแชทบอทที่ใช้งานอยู่</h4>
-              <div id="lineBotRulesList" style="display:flex; flex-direction:column; gap:8px;"></div>
-            </div></div>
-          </div>
+          <div class="card"><div class="card-body">
+            <h4 style="color:var(--blue-deep); margin-bottom:10px;"><i data-lucide="plus-circle" style="vertical-align:-3px; color:#06c755;"></i> เพิ่มกฎตอบกลับอัตโนมัติ (Keyword เฉพาะเรื่อง)</h4>
+            <div class="form-row">
+              <div class="form-group"><label>ชื่อหัวข้อ</label><input id="botRuleTitle" class="form-control" placeholder="เช่น วิธีสั่งซื้อหนังสือสรุป" /></div>
+              <div class="form-group"><label>คำค้น (คั่นด้วยลูกน้ำ ,)</label><input id="botRuleKeywords" class="form-control" placeholder="สั่งซื้อหนังสือ, ราคาหนังสือ" /></div>
+            </div>
+            <div class="form-group"><label>ข้อความให้บอทตอบกลับ</label><textarea id="botRuleReply" class="form-control" rows="3" placeholder="พิมพ์คำตอบอัตโนมัติ..."></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>ชื่อลิงก์แนบ (ไม่บังคับ)</label><input id="botRuleActionLabel" class="form-control" placeholder="เช่น เปิดร้านหนังสือ" /></div>
+              <div class="form-group"><label>URL แนบ (ไม่บังคับ)</label><input id="botRuleActionUrl" class="form-control" placeholder="/#shop" /></div>
+            </div>
+            <button class="btn btn-blue" onclick="addLineChatbotRule()"><i data-lucide="save"></i> บันทึกกฎแชทบอท</button>
+          </div></div>
 
           <div class="card"><div class="card-body">
-            <h4 style="color:var(--blue-deep); margin-bottom:6px;"><i data-lucide="bot" style="vertical-align:-3px; color:#06c755;"></i> ทดสอบแชทบอท LINE OA (Interactive Simulator)</h4>
-            <p style="font-size:0.78rem; color:var(--gray-muted); margin-bottom:10px;">ลองพิมพ์ทดสอบเหมือนผู้ปกครองทักเข้า LINE OA จริง — หากพิมพ์ <code>รีวิว ...</code> จะเด้งเข้ากล่อง Feedback ลับของแอดมินทันที!</p>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-              <button class="btn btn-sm btn-outline" onclick="sendLineBotSimMsg('สอบถามคอร์สและราคา')">สอบถามคอร์ส</button>
-              <button class="btn btn-sm btn-outline" onclick="sendLineBotSimMsg('สั่งซื้อหนังสือสรุป')">สั่งซื้อหนังสือ</button>
-              <button class="btn btn-sm btn-outline" onclick="sendLineBotSimMsg('ผูกบัญชี น้องภูมิ')">ผูกบัญชี น้องภูมิ</button>
-              <button class="btn btn-sm btn-outline" style="border-color:#fca5a5; color:var(--red);" onclick="sendLineBotSimMsg('รีวิว ครูพี่บอสสอนเข้าใจง่าย ลูกชอบมากครับ')">ส่งรีวิวลับถึงแอดมิน</button>
-            </div>
-            <div id="lineBotSimBox" style="background:#849ebf; border-radius:14px; padding:12px; height:360px; overflow-y:auto; margin-bottom:10px;"></div>
-            <div style="display:flex; gap:8px;">
-              <input id="lineBotSimInput" class="form-control" placeholder="พิมพ์ข้อความทดสอบเหมือนอยู่ในแชต LINE..." onkeydown="if(event.key==='Enter'){sendLineBotSimMsg();}" />
-              <button class="btn btn-line" onclick="sendLineBotSimMsg()"><i data-lucide="send"></i> ส่ง</button>
-            </div>
+            <h4 style="color:var(--blue-deep); margin-bottom:10px;">รายการกฎแชทบอทที่เปิดใช้งานอยู่</h4>
+            <div id="lineBotRulesList" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div></div>
         </div>
       </div>
 
-      <!-- SUB-TAB 4: ZERO-FRICTION VISUAL LINE CONTACT MATCHER (NO LINE ID NEEDED!) + CONFIDENTIAL FEEDBACK -->
-      <div id="lineSub_parents" class="lineoa-sub-view" style="display:none;">
-        <!-- Hero Action Bar for 30+ Existing Parents & Auto-Capture -->
-        <div class="card" style="margin-bottom:14px; border:1.5px solid #86efac; background:linear-gradient(135deg,#f0fdf4,#ffffff);"><div class="card-body">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+      <!-- SUB-TAB 4 (DEFAULT ACTIVE): STANDARD IDENTITY VERIFICATION + HUMAN TAKEOVER + AUTO PARENT REVIEW -->
+      <div id="lineSub_parents" class="lineoa-sub-view">
+        <!-- Standard Identity Verification Guide (NO Mass Midnight Broadcast!) -->
+        <div class="card" style="margin-bottom:14px; border:1.5px solid #93c5fd; background:linear-gradient(135deg,#eff6ff,#ffffff);"><div class="card-body">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
             <div style="flex:1; min-width:260px;">
-              <span class="badge b-green" style="margin-bottom:5px;"><i data-lucide="sparkles"></i> ไม่ต้องให้ผู้ปกครองรู้หรือกรอก ID LINE เลย!</span>
-              <h4 style="color:var(--blue-deep); margin-bottom:4px;">ดึงรายชื่อเพื่อนเดิม 30+ คน &amp; แยกประเภท ผู้ปกครอง / นักเรียน อัตโนมัติ</h4>
-              <p style="font-size:0.8rem; color:var(--gray-mid); line-height:1.55;">
-                กดปุ่มสีเขียว <strong>"ส่งการ์ดยืนยันตัวตน 3 ปุ่ม"</strong> 1 ครั้ง การ์ดจะเด้งไปหาทุกคนใน LINE OA ให้กดเลือกว่าเป็น <em>ผู้ปกครอง / นักเรียน / สนใจทั่วไป</em> แล้วพิมพ์ชื่อเล่นน้องได้เลย — หรือใครทักแชตมาก็จะขึ้น <strong>รูปโปรไฟล์ + ชื่อ LINE</strong> ในตารางด้านล่างให้แอดมินคลิกจับคู่กับน้องได้ทันทีครับ
+              <span class="badge b-blue" style="margin-bottom:5px;"><i data-lucide="shield-check"></i> ระบบยืนยันตัวตนมาตรฐาน (ไม่ยิง Broadcast รบกวนทุกคน)</span>
+              <h4 style="color:var(--blue-deep); margin-bottom:4px;">แยก "ผู้ปกครอง" vs "นักเรียน" อัตโนมัติด้วยเบอร์โทร 10 หลัก + ปุ่มหยุดบอทเมื่อแอดมินรับแชต</h4>
+              <p style="font-size:0.8rem; color:var(--gray-mid); line-height:1.6; margin:0;">
+                1) <strong>เพื่อนใหม่แอดไลน์:</strong> รับการ์ดเลือกสถานะ + กรอก <strong>เบอร์โทร 10 หลัก</strong> ระบบเทียบกับฐานข้อมูลนักเรียน/ผู้ปกครองและติดป้ายให้อัตโนมัติ<br/>
+                2) <strong>คนเดิมในไลน์:</strong> ส่งลิงก์ยืนยันตัวตนเฉพาะรายคนในแชตที่คุยอยู่ หรือวางปุ่ม <code>ยืนยันตัวตน</code> บน LINE Rich Menu (ไม่มีการ Broadcast รบกวนตอนกลางคืน)<br/>
+                3) <strong>แอดมินรับแชต (Human Takeover):</strong> กดปุ่ม <strong>"🙋 แอดมินรับแชต (หยุดบอท)"</strong> รายคน บอทจะเงียบทันทีไม่ตอบแทรก
               </p>
             </div>
-            <div style="display:flex; flex-direction:column; gap:7px; min-width:260px;">
-              <button type="button" class="btn btn-line" onclick="broadcastIdentityRegisterCard()"><i data-lucide="send"></i> ส่งการ์ดยืนยันตัวตน 3 ปุ่ม (Broadcast ทุกคน)</button>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="loadLiveLineContacts(true)"><i data-lucide="refresh-cw"></i> โหลดรายชื่อล่าสุด</button>
-                <button type="button" class="btn btn-sm btn-outline" style="flex:1;" onclick="syncLineFollowersFromApi()" title="ใช้ได้กับบัญชีรับรองโล่น้ำเงิน/เขียว"><i data-lucide="download"></i> ดึงเพื่อนเดิม (โล่น้ำเงิน)</button>
-              </div>
+            <div style="display:flex; flex-direction:column; gap:7px; min-width:220px;">
+              <button type="button" class="btn btn-sm btn-blue" onclick="loadLiveLineContacts(true)"><i data-lucide="refresh-cw"></i> โหลดรายชื่อ LINE ล่าสุด</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="copySelectedStudentLineDeepLink()"><i data-lucide="link-2"></i> คัดลอกลิงก์ยืนยันตัวตนส่งรายคน</button>
             </div>
           </div>
 
@@ -1116,22 +1244,22 @@
           </div>
         </div></div>
 
-        <!-- Visual Profile-Photo Contact Matcher Table -->
+        <!-- Visual Profile-Photo Contact Matcher + Human Takeover Table -->
         <div class="card" style="margin-bottom:14px;"><div class="card-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div>
-              <h4 style="color:var(--blue-deep);"><i data-lucide="users" style="vertical-align:-3px; color:#06c755;"></i> รายชื่อผู้ติดต่อใน LINE OA (จับคู่จากรูปโปรไฟล์ &amp; ชื่อ LINE)</h4>
+              <h4 style="color:var(--blue-deep);"><i data-lucide="users" style="vertical-align:-3px; color:#06c755;"></i> รายชื่อผู้ติดต่อ LINE OA (แยกผู้ปกครอง/นักเรียน + ควบคุมหยุดบอทรายคน)</h4>
               <div id="lineContactsKpiStrip" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <select id="lineContactRoleFilter" class="form-control" style="width:auto; font-size:0.8rem;" onchange="renderLineContactsMatcher()">
                 <option value="all">ทุกประเภท</option>
-                <option value="unknown">❓ รอระบุประเภท</option>
-                <option value="parent">👨‍👩‍👧 ผู้ปกครอง</option>
-                <option value="student">🎓 นักเรียน</option>
-                <option value="guest">👀 บุคคลทั่วไป</option>
+                <option value="unknown">❓ รอยืนยันตัวตน</option>
+                <option value="parent">👨‍👩‍👧 ผู้ปกครอง (ยืนยันแล้ว)</option>
+                <option value="student">🎓 นักเรียน (ยืนยันแล้ว)</option>
+                <option value="guest">👀 สนใจทั่วไป</option>
               </select>
-              <input id="lineContactSearch" class="form-control" style="width:190px; font-size:0.8rem;" placeholder="ค้นหาชื่อ LINE / ชื่อน้อง..." oninput="renderLineContactsMatcher()" />
+              <input id="lineContactSearch" class="form-control" style="width:190px; font-size:0.8rem;" placeholder="ค้นหาชื่อ / เบอร์โทร / ชื่อน้อง..." oninput="renderLineContactsMatcher()" />
             </div>
           </div>
 
@@ -1139,11 +1267,11 @@
             <table class="rate-table">
               <thead>
                 <tr>
-                  <th>บัญชี LINE (รูป &amp; ชื่อโปรไฟล์)</th>
-                  <th style="width:145px;">ประเภทบุคคล</th>
-                  <th style="min-width:220px;">จับคู่กับนักเรียน (เลือกหรือพิมพ์เพิ่มพี่น้อง)</th>
-                  <th style="width:155px;">กลุ่มรับประกาศ</th>
-                  <th style="width:90px;">บันทึก</th>
+                  <th>บัญชี LINE (รูป • ชื่อ • เบอร์โทรยืนยัน)</th>
+                  <th style="width:135px;">ประเภทบุคคล</th>
+                  <th style="min-width:200px;">จับคู่กับนักเรียน</th>
+                  <th style="width:170px;">สถานะบอท (Human Takeover)</th>
+                  <th style="width:85px;">บันทึก</th>
                 </tr>
               </thead>
               <tbody id="lineContactsMatcherTbody"></tbody>
@@ -1151,22 +1279,22 @@
           </div>
         </div></div>
 
-        <!-- 1-Click Deep Link Helper for Individual Parents -->
+        <!-- 1-Click Individual Verification Deep Link (Private 1-on-1 only — never broadcasts) -->
         <div class="card" style="margin-bottom:14px; border:1px solid #dbeafe; background:#f8fbff;"><div class="card-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-              <h4 style="color:var(--blue-deep); font-size:0.92rem;"><i data-lucide="link-2" style="vertical-align:-3px; color:var(--blue);"></i> สร้างลิงก์ผูกบัญชี 1 คลิก ส่งให้ผู้ปกครองรายคนในแชต LINE</h4>
-              <p style="font-size:0.77rem; color:var(--gray-mid);">เลือกชื่อน้องแล้วกดคัดลอกลิงก์ไปวางในแชต LINE ให้ผู้ปกครองกด → แอปจะพิมพ์คำว่า <code>ผูกบัญชี ชื่อน้อง</code> ให้เอง กดส่งทีเดียวผูกทันที!</p>
+              <h4 style="color:var(--blue-deep); font-size:0.92rem;"><i data-lucide="link-2" style="vertical-align:-3px; color:var(--blue);"></i> ลิงก์ยืนยันตัวตนรายคน (ส่งเฉพาะในแชต 1 ต่อ 1 ที่กำลังคุยอยู่)</h4>
+              <p style="font-size:0.77rem; color:var(--gray-mid); margin:0;">คัดลอกส่งให้ผู้ปกครองหรือนักเรียนรายคนในแชต — ไม่มีการยิงแจ้งเตือนถึงคนอื่น</p>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <select id="lineDeepLinkStuSelect" class="form-control" style="width:auto; min-width:190px; font-size:0.8rem;"></select>
-              <button type="button" class="btn btn-sm btn-line" onclick="copySelectedStudentLineDeepLink()"><i data-lucide="copy"></i> คัดลอกลิงก์ผูก LINE ให้น้องคนนี้</button>
+              <button type="button" class="btn btn-sm btn-line" onclick="copySelectedStudentLineDeepLink()"><i data-lucide="copy"></i> คัดลอกลิงก์ส่งรายคน</button>
             </div>
           </div>
         </div></div>
 
         <div class="card"><div class="card-body">
-          <h4 style="color:var(--red); margin-bottom:8px;"><i data-lucide="shield-alert" style="vertical-align:-3px;"></i> Feedback ลับจากผู้ปกครองผ่าน LINE OA (ติวเตอร์ไม่สามารถมองเห็น)</h4>
+          <h4 style="color:var(--red); margin-bottom:8px;"><i data-lucide="shield-alert" style="vertical-align:-3px;"></i> รีวิว &amp; Feedback ลับจากผู้ปกครองหลังติวเตอร์ส่งรายงาน (เข้าอัตโนมัติ • ติวเตอร์ไม่เห็น)</h4>
           <div id="adminLineFeedbackMirror" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div></div>
       </div>

@@ -63,7 +63,10 @@ function loadCmsEditorValues() {
   setVal('edCmsFooterDesc', homepageCms.footerDesc);
   setVal('edCmsLinkLine', socialLinks.line);
   setVal('edCmsLinkFb', socialLinks.fb);
+  setVal('edCmsFbPostUrl', socialLinks.fbPostUrl || '');
   setVal('edCmsLinkYt', socialLinks.yt);
+  setVal('edCmsYtChannelId', socialLinks.ytChannelId || '');
+  setVal('edCmsYtFeaturedVideos', Array.isArray(socialLinks.ytFeaturedVideos) ? socialLinks.ytFeaturedVideos.map(v => typeof v === 'string' ? v : (v.url || '')).filter(Boolean).join('\n') : '');
   setVal('edCmsLinkTiktok', socialLinks.tiktok);
   setVal('edCmsLinkIg', socialLinks.ig);
   livePreviewCms();
@@ -104,7 +107,15 @@ function saveHomepageCms() {
   homepageCms.footerDesc = getVal('edCmsFooterDesc', homepageCms.footerDesc);
   socialLinks.line = getVal('edCmsLinkLine', socialLinks.line) || socialLinks.line;
   socialLinks.fb = getVal('edCmsLinkFb', socialLinks.fb) || socialLinks.fb;
+  socialLinks.fbPostUrl = getVal('edCmsFbPostUrl', '');
   socialLinks.yt = getVal('edCmsLinkYt', socialLinks.yt) || socialLinks.yt;
+  socialLinks.ytChannelId = getVal('edCmsYtChannelId', '');
+  const rawYtLines = getVal('edCmsYtFeaturedVideos', '');
+  socialLinks.ytFeaturedVideos = rawYtLines
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean);
+  if (typeof _ytAutoFeedCache !== 'undefined') _ytAutoFeedCache = null;
   socialLinks.tiktok = getVal('edCmsLinkTiktok', socialLinks.tiktok) || socialLinks.tiktok;
   socialLinks.ig = getVal('edCmsLinkIg', socialLinks.ig) || socialLinks.ig;
   if (typeof persistHomepageCms === 'function') persistHomepageCms();
@@ -398,9 +409,84 @@ function adminSaveHof() {
 }
 function deleteHof(i) { const h = hallOfFame.splice(i, 1)[0]; logAudit('แอดมินเมย์', 'หน้าเว็บ/ข่าวสาร', 'ลบรายการอวดลูกศิษย์', h.name, 'ลบแล้ว'); renderHallOfFame(); renderAdminPortal(); }
 
+function applyAdminOnsiteVisibility() {
+  const active = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  const toggleOpt = (selId, val, fallbackVal) => {
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    Array.from(sel.options).forEach(o => {
+      if (o.value === val) {
+        o.hidden = !active;
+        o.disabled = !active;
+      }
+    });
+    if (!active && sel.value === val && fallbackVal !== undefined) sel.value = fallbackVal;
+  };
+
+  // Dashboard KPI & Manual Ledger
+  const kpiTut = document.getElementById('admKpiTutorsCard');
+  if (kpiTut) kpiTut.style.display = active ? '' : 'none';
+  const manHead = document.getElementById('admManHeading');
+  if (manHead) {
+    manHead.innerHTML = active
+      ? '<i data-lucide="wallet" style="vertical-align:-3px;"></i> แอดมินลงบัญชี / บันทึกรับชำระเงินเอง (สำหรับคอร์สสดหน้าร้าน หรือลูกค้าที่ไม่ได้แนบสลิปผ่านเว็บ)'
+      : '<i data-lucide="wallet" style="vertical-align:-3px;"></i> แอดมินลงบัญชี / บันทึกรับชำระเงินเอง (กรณีลูกค้าไม่ได้แนบสลิปผ่านหน้าเว็บ)';
+  }
+  const manTitle = document.getElementById('admManTitle');
+  if (manTitle) {
+    manTitle.placeholder = active
+      ? 'เช่น ค่าเรียนสด On-site คณิต ป.6 ประจำเดือน ธ.ค. (ชำระหน้าร้าน)'
+      : 'เช่น ค่าคอร์สออนไลน์ คณิต ป.6 หรือ สั่งซื้อหนังสือสรุป';
+  }
+  toggleOpt('admManCat', 'onsite', 'online');
+
+  // Courses & Previews & Rate Table Editor
+  const rateCard = document.getElementById('adminOnsiteRateEditorCard');
+  if (rateCard) rateCard.style.display = active ? '' : 'none';
+  toggleOpt('admCCat', 'onsite', 'online');
+  toggleOpt('pvFilterTrack', 'onsite', 'all');
+
+  // Docs & Receipts (NEVER show On-site receipt options or On-site Application PDF when Non-Active!)
+  const appCard = document.getElementById('adminOnsiteAppFormCard');
+  if (appCard) appCard.style.display = active ? '' : 'none';
+  const docsGrid = document.getElementById('adminDocsTopGrid');
+  if (docsGrid) docsGrid.style.gridTemplateColumns = active ? '' : '1fr';
+  toggleOpt('recCat', 'onsite', 'online');
+  toggleOpt('recHistCatFilter', 'onsite', 'all');
+  const recItemEl = document.getElementById('recItem');
+  if (!active && recItemEl && /on-site|เรียนสด/i.test(recItemEl.value)) {
+    recItemEl.value = 'คอร์สออนไลน์ คณิต & วิทย์ ป.6 (เตรียมเข้า ม.1)';
+  }
+  const recDiscLbl = document.getElementById('recDiscountLabel');
+  if (recDiscLbl) recDiscLbl.textContent = active ? 'ส่วนลดติวเตอร์ลา (บาท)' : 'ส่วนลด (บาท)';
+  const navDocs = document.getElementById('admNavDocs');
+  if (navDocs) {
+    navDocs.innerHTML = active
+      ? '<i data-lucide="receipt"></i> ใบเสร็จ (ประวัติ) &amp; ใบสมัคร PDF'
+      : '<i data-lucide="receipt"></i> ใบเสร็จรับเงิน (ประวัติ PDF)';
+  }
+
+  // Students & Direct On-site
+  const onsiteBanner = document.getElementById('adminOnsiteStatusBanner');
+  if (onsiteBanner) onsiteBanner.style.display = active ? '' : 'none';
+  const btnDirect = document.getElementById('btnAdmDirectOnsite');
+  if (btnDirect) btnDirect.style.display = active ? '' : 'none';
+  const stuTitle = document.getElementById('admStuSectionTitle');
+  if (stuTitle) {
+    stuTitle.textContent = active
+      ? 'ระบบบริหารจัดการสถานะนักเรียน (กำลังเรียน / พักเรียน / ออกแล้ว / ยกเลิก & รหัสสอบ On-site)'
+      : 'ระบบบริหารจัดการสถานะนักเรียน (กำลังเรียน / พักเรียน / ออกแล้ว / ยกเลิก)';
+  }
+  toggleOpt('esMode', 'onsite', 'online');
+  toggleOpt('bcAudience', 'onsite', 'linked');
+  toggleOpt('calEvType', 'tutor', 'admin');
+}
+
 function renderSlipHistoryTable() {
   if (!document.getElementById('slipHistoryTable')) return;
-  const years = [...new Set(pendingSlips.map(s => (s.slipDate || '2026').slice(0, 4)))].sort().reverse();
+  const onsiteOk = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  const baseSlips = pendingSlips.map((sl, idx) => ({ sl, idx })).filter(({ sl }) => onsiteOk || sl.bizCat !== 'onsite');
+  const years = [...new Set(baseSlips.map(({ sl }) => (sl.slipDate || '2026').slice(0, 4)))].sort().reverse();
   const prevY = slipHistYear.value || 'all';
   slipHistYear.innerHTML = '<option value="all">ทุกปี</option>' + years.map(y => `<option value="${y}">ปี ${y}</option>`).join('');
   slipHistYear.value = years.includes(prevY) || prevY === 'all' ? prevY : 'all';
@@ -410,7 +496,7 @@ function renderSlipHistoryTable() {
   slipHistDay.value = prevD;
 
   const fy = slipHistYear.value, fm = slipHistMonth.value, fd = slipHistDay.value, fs = slipHistStatus.value;
-  const filtered = pendingSlips.map((sl, idx) => ({ sl, idx })).filter(({ sl }) => {
+  const filtered = baseSlips.filter(({ sl }) => {
     const [y, m, d] = (sl.slipDate || '2026-12-09').split('-');
     return (fy === 'all' || y === fy) && (fm === 'all' || m === fm) && (fd === 'all' || d === fd) && (fs === 'all' || sl.status === fs);
   });
@@ -453,7 +539,9 @@ function updateBookOrder(ordId) {
 
 function renderReceiptHistoryTable() {
   if (!document.getElementById('receiptHistoryTable')) return;
-  const years = [...new Set(receiptHistory.map(r => (r.date || '2026').slice(0, 4)))].sort().reverse();
+  const onsiteOk = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  const baseReceipts = receiptHistory.filter(r => onsiteOk || r.bizCat !== 'onsite');
+  const years = [...new Set(baseReceipts.map(r => (r.date || '2026').slice(0, 4)))].sort().reverse();
   const prevY = recHistYearFilter.value || 'all';
   recHistYearFilter.innerHTML = '<option value="all">ทุกปี</option>' + years.map(y => `<option value="${y}">ปี ${y}</option>`).join('');
   recHistYearFilter.value = years.includes(prevY) || prevY === 'all' ? prevY : 'all';
@@ -463,7 +551,7 @@ function renderReceiptHistoryTable() {
   recHistDayFilter.value = prevD;
 
   const fy = recHistYearFilter.value, fm = recHistMonthFilter.value, fd = recHistDayFilter.value, cf = recHistCatFilter.value, q = recHistSearch.value.trim().toLowerCase();
-  const list = receiptHistory.filter(r => {
+  const list = baseReceipts.filter(r => {
     const [y, m, d] = (r.date || '2026-12-09').split('-');
     return (fy === 'all' || y === fy) && (fm === 'all' || m === fm) && (fd === 'all' || d === fd) && (cf === 'all' || r.bizCat === cf) && (!q || `${r.no} ${r.payer} ${r.item}`.toLowerCase().includes(q));
   });
@@ -507,13 +595,17 @@ function quickChangeStudentStatus(stuId, newStatus) {
 }
 
 function renderAdminPortal() {
-  admKpiStudents.textContent = students.filter(s => s.status === 'active').length + ' คน';
+  const onsiteOk = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  applyAdminOnsiteVisibility();
+  const visibleStudents = students.filter(s => onsiteOk || s.mode !== 'onsite');
+  const visibleCourses = courses.filter(c => onsiteOk || c.cat !== 'onsite');
+  admKpiStudents.textContent = visibleStudents.filter(s => s.status === 'active').length + ' คน';
   admKpiTutors.textContent = tutors.length + ' คน';
-  admKpiSlips.textContent = pendingSlips.filter(s => s.status === 'pending').length + ' รายการ';
+  admKpiSlips.textContent = pendingSlips.filter(s => s.status === 'pending' && (onsiteOk || s.bizCat !== 'onsite')).length + ' รายการ';
   admKpiBooks.textContent = `${shopBooks.length} เล่ม / ${bookOrders.length} ออเดอร์`;
   renderAdminNotifs();
 
-  const pendOnly = pendingSlips.map((sl, i) => ({ sl, i })).filter(({ sl }) => sl.status === 'pending');
+  const pendOnly = pendingSlips.map((sl, i) => ({ sl, i })).filter(({ sl }) => sl.status === 'pending' && (onsiteOk || sl.bizCat !== 'onsite'));
   pendingSlipsList.innerHTML = pendOnly.length ? pendOnly.map(({ sl, i }) => {
     const m = bizCatMeta[sl.bizCat] || bizCatMeta.online;
     return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid var(--yellow); border-radius:12px; background:var(--yellow-bg);">
@@ -536,22 +628,33 @@ function renderAdminPortal() {
   }
   editMakeupPolicyText.value = rateTableConfig.makeupPolicy; editSingleChapterRate.value = rateTableConfig.singleChapter;
   adminRateRowsEditor.innerHTML = rateTableConfig.rows.map((r, i) => `<div style="display:grid; grid-template-columns:1.2fr 1fr 1fr 1fr; gap:6px;"><input class="form-control" id="rt_l_${i}" value="${escHtml(r.level)}"/><input class="form-control" id="rt_m_${i}" value="${escHtml(r.math)}"/><input class="form-control" id="rt_s_${i}" value="${escHtml(r.sci)}"/><input class="form-control" id="rt_e_${i}" value="${escHtml(r.eng)}"/></div>`).join('');
-  adminCourseList.innerHTML = courses.map((c, i) => {
+  adminCourseList.innerHTML = visibleCourses.map((c) => {
+    const i = courses.indexOf(c);
     const lesson = getCourseLessonData(c.id, c.name);
     const pCnt = lesson.parts ? lesson.parts.length : 0;
+    const pv = getCoursePreviewData(c.id, c);
+    const hasRealPv = Boolean(pv && (pv.url || '').trim());
+    const pvBadge = !pv.enabled
+      ? '<span class="badge b-gray" style="font-size:0.66rem;">ปิดพรีวิว</span>'
+      : (hasRealPv ? '<span class="badge b-green" style="font-size:0.66rem;">✓ มีคลิปพรีวิวจริง</span>' : '<span class="badge b-yellow" style="font-size:0.66rem;">รอใส่คลิปพรีวิว</span>');
     return `<div class="card"><img src="${c.img}" class="card-cover" style="height:105px;"/><div class="card-body">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:4px;">
-        <span class="badge b-blue" style="font-size:0.68rem;">${pCnt} พาร์ทวิดีโอ</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
+        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+          <span class="badge b-blue" style="font-size:0.66rem;">${pCnt} พาร์ท</span>
+          ${pvBadge}
+        </div>
         <strong style="font-size:0.78rem; color:var(--orange);">${escHtml(c.price)}</strong>
       </div>
       <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">${escHtml(c.name)}</div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button class="btn btn-sm btn-blue" onclick="openCourseVideosManager('${c.id}')"><i data-lucide="film"></i> จัดการคลิป (${pCnt})</button>
+        <button class="btn btn-sm btn-orange" onclick="openCoursePreviewsManager('${c.id}')"><i data-lucide="play-circle"></i> พรีวิว</button>
+        <button class="btn btn-sm btn-blue" onclick="openCourseVideosManager('${c.id}')"><i data-lucide="film"></i> คลิป (${pCnt})</button>
         <button class="btn btn-sm btn-yellow" onclick="editCourse('${c.id}')">แก้ไข</button>
         <button class="btn btn-sm btn-red" onclick="deleteCourse(${i})">ลบ</button>
       </div>
     </div></div>`;
   }).join('');
+  renderAdminCoursePreviewsManager();
   renderAdminCourseVideos();
   renderBookOrdersTable();
   adminBookList.innerHTML = shopBooks.map((b, i) => {
@@ -621,16 +724,17 @@ function renderAdminPortal() {
   }
   const stF = document.getElementById('admStuStatusFilter') ? admStuStatusFilter.value : 'all';
   const pyF = document.getElementById('admStuPayFilter') ? admStuPayFilter.value : 'all';
-  const stuFiltered = students.filter(s => (stF === 'all' || s.status === stF) && (pyF === 'all' || (s.payChannel || 'bank_transfer') === pyF));
+  const stuFiltered = visibleStudents.filter(s => (stF === 'all' || s.status === stF) && (pyF === 'all' || (s.payChannel || 'bank_transfer') === pyF));
   adminStudentRoster.innerHTML = stuFiltered.length ? stuFiltered.map(s => {
-    const rm = onsiteRooms.find(r => r.id === s.roomId), mkCnt = studentMakeupRecords.filter(m => m.stuId === s.id).length;
+    const rm = onsiteOk ? onsiteRooms.find(r => r.id === s.roomId) : null;
+    const mkCnt = onsiteOk ? studentMakeupRecords.filter(m => m.stuId === s.id).length : 0;
     const sm = stuStatusMeta[s.status] || stuStatusMeta.active;
     const isCash = s.payChannel === 'cash_counter';
     return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid #e6e7ef; border-radius:13px; background:#fff;">
       <div style="display:flex; align-items:center; gap:11px; flex:1; min-width:240px;">
         <img src="${s.photo || makeStudentAvatar(s.nick, '#e0e7ff', '#c7d2fe', '#39345c', false)}" alt="${escHtml(s.nick)}" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid #e2e4ee; flex-shrink:0;" />
         <div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><strong>${escHtml(s.nick)}</strong> ${s.examCode ? `<span class="badge b-orange" style="font-family:monospace;">รหัสสอบ ${escHtml(s.examCode)}</span>` : ''} <span style="font-size:0.78rem; color:var(--gray-muted);">(${escHtml(s.grade)} • ${escHtml(s.school)})</span></div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><strong>${escHtml(s.nick)}</strong> ${onsiteOk && s.examCode ? `<span class="badge b-orange" style="font-family:monospace;">รหัสสอบ ${escHtml(s.examCode)}</span>` : ''} <span style="font-size:0.78rem; color:var(--gray-muted);">(${escHtml(s.grade)} • ${escHtml(s.school)})</span></div>
           <div style="margin-top:4px; display:flex; gap:5px; flex-wrap:wrap;">
             <span class="badge ${sm.badge}">${sm.label}</span>
             <span class="badge ${isCash ? 'b-yellow' : 'b-blue'}">${isCash ? 'เงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)' : 'โอนผ่านบัญชีธนาคาร'}</span>
@@ -648,18 +752,19 @@ function renderAdminPortal() {
           <option value="cancelled" ${s.status === 'cancelled' ? 'selected' : ''}>ยกเลิกสมัคร</option>
         </select>
         <button class="btn btn-sm btn-yellow" onclick="openEditStudentModal('${s.id}')">แก้ไข</button>
-        ${s.mode === 'onsite' ? `<button class="btn btn-sm btn-orange" onclick="openMakeupPage('${s.id}')"><i data-lucide="layers"></i> ชดเชย</button>` : ''}
-        ${s.mode === 'onsite' ? `<button class="btn btn-sm btn-outline" onclick="generateOnsiteAppPDF('${s.id}')"><i data-lucide="file-text"></i> ใบสมัคร</button>` : ''}
+        ${onsiteOk && s.mode === 'onsite' ? `<button class="btn btn-sm btn-orange" onclick="openMakeupPage('${s.id}')"><i data-lucide="layers"></i> ชดเชย</button>` : ''}
+        ${onsiteOk && s.mode === 'onsite' ? `<button class="btn btn-sm btn-outline" onclick="generateOnsiteAppPDF('${s.id}')"><i data-lucide="file-text"></i> ใบสมัคร</button>` : ''}
         <button class="btn btn-sm btn-blue" onclick="quickOpenReceiptForStudent('${s.id}')"><i data-lucide="printer"></i> ใบเสร็จ</button>
       </div>
     </div>`;
   }).join('') : '<div style="text-align:center; padding:18px; color:var(--gray-muted);">ไม่พบรายชื่อนักเรียนตามตัวกรองที่เลือก</div>';
 
   if (document.getElementById('recStuSelect')) {
-    recStuSelect.innerHTML = students.map(s => `<option value="${s.id}">${escHtml(s.nick)} (${escHtml(s.grade)})</option>`).join('');
+    recStuSelect.innerHTML = visibleStudents.map(s => `<option value="${s.id}">${escHtml(s.nick)} (${escHtml(s.grade)})</option>`).join('');
     appFormStuSelect.innerHTML = students.filter(s => s.mode === 'onsite').map(s => `<option value="${s.id}">${escHtml(s.nick)} — ${escHtml(s.full)} (${escHtml(s.grade)})</option>`).join('');
   }
-  renderAdminManualLedgerList(); renderCmsLayoutManager(); renderAdminCareersManager(); renderReceiptHistoryTable(); renderParentFeedbackLists(); renderAuditLogs(); renderGoogleCalendar('adminGcalContainer', true); renderCalendarHistory(); if (typeof renderAdminLineOaHub === 'function') renderAdminLineOaHub(); refreshIcons();
+  if (typeof renderExecExamBank === 'function') renderExecExamBank();
+  renderAdminOnsiteStatusBanner(); renderAdminManualLedgerList(); renderCmsLayoutManager(); renderAdminCareersManager(); renderReceiptHistoryTable(); renderParentFeedbackLists(); renderAuditLogs(); renderGoogleCalendar('adminGcalContainer', true); renderCalendarHistory(); if (typeof renderAdminLineOaHub === 'function') renderAdminLineOaHub(); refreshIcons();
 }
 
 function onSelectReceiptStudent() { const s = students.find(x => x.id === recStuSelect.value); if (!s) return; const credit = tutorAbsenceCredits.find(c => c.actionType === 'discount_next_month' && c.affectedStudents.includes(s.id)); if (credit) { recDiscount.value = credit.amountPerStu; recNote.value = `หักส่วนลดกรณี ${credit.tutorNick} ลาสอนวันที่ ${credit.date}`; } else { recDiscount.value = 0; recNote.value = ''; } }
@@ -702,6 +807,7 @@ function switchCourseSubTab(sub, btn) {
   document.querySelectorAll('#admin_courses .subtab-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   if (sub === 'videos') renderAdminCourseVideos();
+  if (sub === 'previews') renderAdminCoursePreviewsManager();
   refreshIcons();
 }
 function openCourseVideosManager(courseId) {
@@ -709,6 +815,357 @@ function openCourseVideosManager(courseId) {
   if (document.getElementById('cvCourseSelect')) {
     renderAdminCourseVideos(courseId);
   }
+}
+function openCoursePreviewsManager(courseId) {
+  switchCourseSubTab('previews', document.getElementById('courseSubBtn_previews'));
+  renderAdminCoursePreviewsManager(courseId);
+}
+
+// ==================== SYSTEMATIC COURSE VIDEO PREVIEW MANAGER (ADMIN) ====================
+let _adminSelectedPreviewCourseId = '';
+let _adminPreviewUploadBlobUrl = '';
+
+function renderAdminCoursePreviewsManager(forceCourseId) {
+  const listEl = document.getElementById('adminPreviewCourseList');
+  const kpiEl = document.getElementById('adminPreviewKpis');
+  if (!listEl) return;
+
+  const trackLabels = { online: 'สายนักเรียน Online', ocsc: 'สายสอบราชการ', special: 'สายสอบวิศวะ', onsite: 'เรียนสด On-site' };
+  const trackBadges = { online: 'b-blue', ocsc: 'b-red', special: 'b-yellow', onsite: 'b-orange' };
+
+  const onsiteOk = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  const visibleCoursePool = courses.filter(c => onsiteOk || c.cat !== 'onsite');
+  const allStats = visibleCoursePool.map(c => ({ c, pv: getCoursePreviewData(c.id, c) }));
+  const totalCnt = allStats.length;
+  const realCnt = allStats.filter(x => Boolean((x.pv.url || '').trim())).length;
+  const missingCnt = allStats.filter(x => x.pv.enabled && !(x.pv.url || '').trim()).length;
+  const enabledCnt = allStats.filter(x => x.pv.enabled).length;
+
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="card"><div class="card-body"><div style="font-size:0.75rem; color:var(--gray-muted);">คอร์สทั้งหมดในระบบ</div><div style="font-size:1.45rem; font-weight:700; color:var(--blue-deep);">${totalCnt} คอร์ส</div></div></div>
+      <div class="card"><div class="card-body"><div style="font-size:0.75rem; color:var(--gray-muted);">ใส่คลิปพรีวิวจริงแล้ว</div><div style="font-size:1.45rem; font-weight:700; color:var(--green);">${realCnt} คอร์ส</div></div></div>
+      <div class="card"><div class="card-body"><div style="font-size:0.75rem; color:var(--gray-muted);">เปิดพรีวิวแต่รอใส่คลิปจริง</div><div style="font-size:1.45rem; font-weight:700; color:var(--orange);">${missingCnt} คอร์ส</div></div></div>
+      <div class="card"><div class="card-body"><div style="font-size:0.75rem; color:var(--gray-muted);">เปิดแสดงพรีวิวบนหน้าเว็บ/สมัคร</div><div style="font-size:1.45rem; font-weight:700; color:var(--blue);">${enabledCnt} คอร์ส</div></div></div>`;
+  }
+
+  const tf = document.getElementById('pvFilterTrack') ? pvFilterTrack.value : 'all';
+  const sf = document.getElementById('pvFilterStatus') ? pvFilterStatus.value : 'all';
+  const q = document.getElementById('pvFilterSearch') ? pvFilterSearch.value.trim().toLowerCase() : '';
+
+  const filtered = allStats.filter(({ c, pv }) => {
+    const hasReal = Boolean((pv.url || '').trim());
+    if (tf !== 'all' && c.cat !== tf) return false;
+    if (sf === 'has_real' && !hasReal) return false;
+    if (sf === 'missing_real' && hasReal) return false;
+    if (sf === 'disabled' && pv.enabled) return false;
+    if (q && !`${c.name} ${pv.title || ''} ${c.gradeTag || ''}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (forceCourseId && courses.some(c => c.id === forceCourseId)) {
+    _adminSelectedPreviewCourseId = forceCourseId;
+  } else if (!_adminSelectedPreviewCourseId || !courses.some(c => c.id === _adminSelectedPreviewCourseId)) {
+    _adminSelectedPreviewCourseId = (filtered[0] && filtered[0].c.id) || (courses[0] && courses[0].id) || '';
+  }
+
+  listEl.innerHTML = filtered.length ? filtered.map(({ c, pv }) => {
+    const isSel = c.id === _adminSelectedPreviewCourseId;
+    const hasReal = Boolean((pv.url || '').trim());
+    const srcLabel = !hasReal
+      ? '<span class="badge b-yellow" style="font-size:0.67rem;">รอใส่คลิปจริง</span>'
+      : (extractYoutubeVideoId(pv.url)
+        ? '<span class="badge b-green" style="font-size:0.67rem;">✓ YouTube จริง</span>'
+        : '<span class="badge b-green" style="font-size:0.67rem;">✓ วิดีโออัปโหลด/MP4</span>');
+    return `<div onclick="selectAdminPreviewCourse('${c.id}')" style="cursor:pointer; border:1.5px solid ${isSel ? 'var(--blue)' : '#e6e7ef'}; background:${isSel ? '#f2f4ff' : '#fff'}; border-radius:12px; padding:10px 12px; transition:0.16s;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <span class="badge ${trackBadges[c.cat] || 'b-gray'}" style="font-size:0.66rem;">${escHtml(trackLabels[c.cat] || c.cat)}${c.cat === 'online' && c.gradeTag ? ' ' + escHtml(c.gradeTag) : ''}</span>
+          ${srcLabel}
+          <span class="badge ${pv.enabled ? 'b-blue' : 'b-gray'}" style="font-size:0.66rem;">${pv.enabled ? 'เปิดแสดง' : 'ปิดซ่อน'}</span>
+        </div>
+        <button type="button" class="btn btn-sm ${pv.enabled ? 'btn-outline' : 'btn-green'}" style="padding:2px 8px; font-size:0.7rem;" onclick="event.stopPropagation(); toggleCoursePreviewEnabledQuick('${c.id}')">
+          ${pv.enabled ? 'ปิดพรีวิว' : 'เปิดพรีวิว'}
+        </button>
+      </div>
+      <div style="font-weight:700; font-size:0.84rem; color:var(--blue-deep);">${escHtml(c.name)}</div>
+      <div style="font-size:0.74rem; color:var(--gray-muted); margin-top:2px;">${escHtml(pv.title || '-')} • ยาว ${escHtml(pv.duration || '04:30')} • อัปเดต ${escHtml(pv.updatedAt || '-')}</div>
+    </div>`;
+  }).join('') : '<div style="text-align:center; padding:22px; color:var(--gray-muted); border:1px dashed #cbd5e1; border-radius:12px;">ไม่พบคอร์สตามเงื่อนไขที่กรอง</div>';
+
+  if (_adminSelectedPreviewCourseId) {
+    loadAdminPreviewEditor(_adminSelectedPreviewCourseId);
+  }
+  refreshIcons();
+}
+
+function selectAdminPreviewCourse(courseId) {
+  _adminSelectedPreviewCourseId = courseId;
+  _adminPreviewUploadBlobUrl = '';
+  if (document.getElementById('pvEdFile')) pvEdFile.value = '';
+  renderAdminCoursePreviewsManager(courseId);
+}
+
+function loadAdminPreviewEditor(courseId) {
+  const c = courses.find(x => x.id === courseId);
+  if (!c || !document.getElementById('pvEdCourseId')) return;
+  const pv = getCoursePreviewData(c.id, c);
+  const trackLabels = { online: 'สายนักเรียน Online', ocsc: 'สายสอบราชการ', special: 'สายสอบวิศวะ', onsite: 'เรียนสด On-site' };
+  pvEdCourseId.value = c.id;
+  pvEdTrackBadge.textContent = `${trackLabels[c.cat] || c.cat} • ${c.price}`;
+  pvEdCourseHeading.textContent = c.name;
+  pvEdEnabled.checked = Boolean(pv.enabled);
+  pvEdTitle.value = pv.title || `ตัวอย่างการสอน: ${c.name}`;
+  pvEdDuration.value = pv.duration || '04:30';
+  pvEdHighlights.value = pv.highlights || '';
+  pvEdUrl.value = pv.url || '';
+  renderAdminPreviewLivePlayer();
+}
+
+async function onSelectAdminPreviewVideoFile(fileInput) {
+  const f = fileInput && fileInput.files && fileInput.files[0];
+  if (!f) return;
+  const cid = document.getElementById('pvEdCourseId') ? (pvEdCourseId.value || 'preview') : 'preview';
+  if (typeof ReanchillMedia !== 'undefined' && ReanchillMedia.isReady()) {
+    showToast(`กำลังอัปโหลดคลิปพรีวิว "${f.name}" เข้า Cloudflare R2...`);
+    try {
+      const uploaded = await ReanchillMedia.uploadFile(f, { category: 'previews', entityId: cid });
+      _adminPreviewUploadBlobUrl = uploaded.url;
+      pvEdUrl.value = uploaded.url;
+      renderAdminPreviewLivePlayer();
+      showToast(`อัปโหลดคลิปพรีวิว "${f.name}" เข้า Cloudflare R2 สำเร็จ! กดปุ่มบันทึกเพื่อเผยแพร่`);
+      return;
+    } catch (err) {
+      showToast(`อัปโหลดคลิปพรีวิวเข้า R2 ไม่สำเร็จ: ${err.message}`);
+      return;
+    }
+  }
+  _adminPreviewUploadBlobUrl = URL.createObjectURL(f);
+  pvEdUrl.value = _adminPreviewUploadBlobUrl;
+  renderAdminPreviewLivePlayer();
+  showToast(`โหลดไฟล์คลิปพรีวิว "${f.name}" พร้อมพรีวิวแล้ว — กดปุ่มบันทึกเพื่อเผยแพร่ขึ้นหน้าเว็บ`);
+}
+
+function renderAdminPreviewLivePlayer() {
+  const stage = document.getElementById('pvEdLivePlayer');
+  const cid = document.getElementById('pvEdCourseId') ? pvEdCourseId.value : '';
+  if (!stage || !cid) return;
+  const draftUrl = (pvEdUrl.value || '').trim();
+  const ytId = extractYoutubeVideoId(draftUrl);
+  if (ytId) {
+    stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1" style="width:100%; height:220px; border:none; display:block;" allowfullscreen></iframe>`;
+  } else if (draftUrl && (draftUrl.startsWith('blob:') || draftUrl.startsWith('data:video/') || draftUrl.startsWith('/api/media/') || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(draftUrl))) {
+    stage.innerHTML = `<video src="${escHtml(draftUrl)}" controls playsinline style="width:100%; max-height:220px; background:#000; display:block;"></video>`;
+  } else {
+    stage.innerHTML = `<div style="padding:20px 14px; text-align:center; color:#fde68a; font-size:0.79rem; background:#1e293b;">ยังไม่ได้ใส่ลิงก์ YouTube หรืออัปโหลดไฟล์ MP4 — วางลิงก์ด้านบนเพื่อทดสอบเล่นคลิปจริงก่อนบันทึก</div>`;
+  }
+}
+
+function copyPart1UrlToCoursePreview() {
+  const cid = pvEdCourseId.value;
+  if (!cid) return;
+  const lesson = courseVideoLibrary[cid];
+  const part1 = lesson && lesson.parts && lesson.parts.find(p => (p.url || '').trim());
+  if (!part1) return showToast('คอร์สนี้ยังไม่มีพาร์ทวิดีโอที่แนบลิงก์จริงไว้ในแท็บ "อัปโหลดวิดีโอบทเรียน"');
+  pvEdUrl.value = part1.url;
+  if (!pvEdTitle.value.trim()) pvEdTitle.value = `ตัวอย่าง: ${part1.title}`;
+  renderAdminPreviewLivePlayer();
+  showToast(`ดึงลิงก์วิดีโอจาก "${part1.label}" มาใส่ในช่องพรีวิวแล้ว! กดบันทึกได้เลย`);
+}
+
+function saveAdminCoursePreview() {
+  const cid = pvEdCourseId.value;
+  const c = courses.find(x => x.id === cid);
+  if (!c) return showToast('กรุณาเลือกคอร์สก่อนบันทึก');
+  const pv = getCoursePreviewData(c.id, c);
+  const oldSummary = `${pv.enabled ? 'เปิด' : 'ปิด'} • ${pv.url ? 'มีคลิปจริง' : 'ยังไม่มีคลิป'}`;
+  const url = (pvEdUrl.value || '').trim();
+  const sourceType = extractYoutubeVideoId(url) ? 'youtube' : (url.startsWith('blob:') ? 'upload' : (url ? 'mp4' : 'demo'));
+
+  coursePreviewLibrary[c.id] = {
+    enabled: Boolean(pvEdEnabled.checked),
+    title: pvEdTitle.value.trim() || `ตัวอย่างการสอน: ${c.name}`,
+    duration: pvEdDuration.value.trim() || '04:30',
+    highlights: pvEdHighlights.value.trim() || c.desc,
+    url,
+    sourceType,
+    updatedAt: fmtThaiDateTimeNow()
+  };
+  if (typeof persistCoursePreviews === 'function') persistCoursePreviews();
+  logAudit('แอดมินเมย์', 'คอร์ส/ราคา', `อัปเดตคลิปพรีวิวคอร์ส (${c.name})`, oldSummary, `${pvEdEnabled.checked ? 'เปิด' : 'ปิด'} • ${url ? sourceType : 'ไม่มีลิงก์'}`);
+  setCourseCat(currentCourseCat, currentCourseGradeFilter);
+  renderAdminPortal();
+  renderAdminCoursePreviewsManager(c.id);
+  showToast(`บันทึกคลิปพรีวิวคอร์ส "${c.name}" ซิงค์ขึ้นหน้าเว็บและหน้าสมัครเรียนเรียบร้อย!`);
+}
+
+function clearAdminCoursePreviewUrl() {
+  if (!document.getElementById('pvEdUrl')) return;
+  pvEdUrl.value = '';
+  if (document.getElementById('pvEdFile')) pvEdFile.value = '';
+  _adminPreviewUploadBlobUrl = '';
+  renderAdminPreviewLivePlayer();
+  showToast('ล้างลิงก์คลิปพรีวิวในฟอร์มแล้ว (กดบันทึกเพื่อยืนยัน)');
+}
+
+function toggleCoursePreviewEnabledQuick(courseId) {
+  const c = courses.find(x => x.id === courseId);
+  if (!c) return;
+  const pv = getCoursePreviewData(c.id, c);
+  pv.enabled = !pv.enabled;
+  pv.updatedAt = fmtThaiDateTimeNow();
+  if (typeof persistCoursePreviews === 'function') persistCoursePreviews();
+  logAudit('แอดมินเมย์', 'คอร์ส/ราคา', `สลับแสดงคลิปพรีวิว (${c.name})`, pv.enabled ? 'ปิด' : 'เปิด', pv.enabled ? 'เปิดแสดง' : 'ปิดซ่อน');
+  setCourseCat(currentCourseCat, currentCourseGradeFilter);
+  renderAdminPortal();
+  renderAdminCoursePreviewsManager(courseId);
+  showToast(`${pv.enabled ? 'เปิด' : 'ปิด'}แสดงคลิปพรีวิวคอร์ส "${c.name}" เรียบร้อย`);
+}
+
+function previewEditingCourseAsVisitor() {
+  const cid = document.getElementById('pvEdCourseId') ? pvEdCourseId.value : _adminSelectedPreviewCourseId;
+  if (!cid) return;
+  openCoursePreviewModal(cid);
+}
+
+// ==================== ADMIN DIRECT ON-SITE ENROLLMENT (WHEN ON-SITE IS NON-ACTIVE ON PUBLIC WEB) ====================
+function renderAdminOnsiteStatusBanner() {
+  const badge = document.getElementById('admOnsiteModeBadge');
+  const desc = document.getElementById('admOnsiteModeDesc');
+  const banner = document.getElementById('adminOnsiteStatusBanner');
+  if (!badge || !desc) return;
+  const isActive = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  badge.className = 'badge ' + (isActive ? 'b-green' : 'b-red');
+  badge.textContent = isActive ? 'คอร์สสดหน้าเว็บ: Active' : 'คอร์สสดหน้าเว็บ: Non-Active (ซ่อนจากเว็บ)';
+  desc.textContent = isActive
+    ? 'ผู้บริหารเปิดแสดงคอร์สสดบนหน้าเว็บอยู่ • แอดมินยังสามารถกดสมัครนักเรียนคอร์สสด Walk-in / LINE OA เพิ่มเข้าเรียนโดยตรงที่นี่ได้เช่นกัน'
+    : 'ผู้บริหารตั้งค่าซ่อนคอร์สสดจากหน้าเว็บหลักแล้ว • เมื่อมีน้องทักสอบถามเข้ามา แอดมินกดปุ่ม "สมัครนักเรียนคอร์สสดโดยตรง" เพื่อเพิ่มเข้าเรียน เจนรหัส OMR และลงบัญชีได้ทันที';
+  if (banner) {
+    banner.style.borderColor = isActive ? '#bbf7d0' : '#fdba74';
+  }
+}
+
+function openAdminDirectOnsiteModal() {
+  const onsiteCourses = courses.filter(c => c.cat === 'onsite');
+  adoCourseSelect.innerHTML = onsiteCourses.length
+    ? onsiteCourses.map(c => `<option value="${c.id}" data-price="${escHtml(c.price)}" data-grade="${escHtml(c.gradeTag || 'ป.6')}">${escHtml(c.name)} (${escHtml(c.price)})</option>`).join('')
+    : '<option value="C_ON1">เรียนสด On-site ป.6 เตรียมสอบเข้า ม.1 (1,200 บ./เดือน)</option>';
+  adoRoomSelect.innerHTML = onsiteRooms.map(r => `<option value="${r.id}">${escHtml(r.label)}</option>`).join('');
+  adoNick.value = '';
+  adoFull.value = '';
+  adoSchool.value = '';
+  adoParent.value = '';
+  adoAllergy.value = 'ไม่มี';
+  adoExamCode.value = generateNextExamCode();
+  adoDate.value = nowStamp().slice(0, 10);
+  adoNote.value = 'สมัครผ่านแอดมินโดยตรง (Admin Direct)';
+  onChangeAdminDirectOnsiteCourse();
+  adminDirectOnsiteModal.classList.add('open');
+  refreshIcons();
+}
+
+function onChangeAdminDirectOnsiteCourse() {
+  const opt = adoCourseSelect && adoCourseSelect.options[adoCourseSelect.selectedIndex];
+  if (!opt) return;
+  const parsed = Number(String(opt.getAttribute('data-price') || '1200').replace(/[^0-9]/g, '')) || 1200;
+  if (document.getElementById('adoAmount')) adoAmount.value = parsed;
+}
+
+function submitAdminDirectOnsiteEnroll() {
+  const nick = adoNick.value.trim();
+  const full = adoFull.value.trim() || nick;
+  if (!nick) return showToast('กรุณากรอกชื่อเล่นนักเรียน');
+  const courseObj = courses.find(c => c.id === adoCourseSelect.value);
+  const courseName = courseObj ? courseObj.name : 'คอร์สเรียนสด On-site';
+  const roomId = adoRoomSelect.value || (onsiteRooms[0] && onsiteRooms[0].id) || 'RM1';
+  const grade = adoGrade.value || 'ป.6';
+  const school = adoSchool.value.trim() || 'นครปฐม';
+  const parent = adoParent.value.trim() || '-';
+  const allergy = adoAllergy.value.trim() || 'ไม่มี';
+  const examCode = (adoExamCode.value || '').replace(/[^0-9]/g, '').slice(0, 4) || generateNextExamCode();
+  const payChannel = adoPayChannel.value || 'bank_transfer';
+  const amount = Math.max(0, Number(adoAmount.value || 0));
+  const date = adoDate.value || nowStamp().slice(0, 10);
+  const note = adoNote.value.trim() || 'สมัครคอร์สสดโดยตรงผ่านแอดมิน';
+  const stuId = 'S' + Date.now().toString().slice(-5);
+
+  students.unshift({
+    id: stuId,
+    examCode,
+    nick,
+    full,
+    grade,
+    school,
+    parent,
+    allergy,
+    mode: 'onsite',
+    roomId,
+    status: 'active',
+    payChannel,
+    statusNote: note,
+    stars: 5,
+    pdpa: true,
+    photo: makeStudentAvatar(nick, '#ffedd5', '#fed7aa', '#9a3412', false)
+  });
+
+  let createdUsername = '';
+  if (adoCreateAccount && adoCreateAccount.checked) {
+    createdUsername = 'rc_onsite_' + examCode;
+    if (!registeredAccounts.some(a => a.user === createdUsername)) {
+      registeredAccounts.push({
+        user: createdUsername,
+        pass: '123456',
+        role: 'student',
+        name: nick,
+        email: `${createdUsername}@reanchill.ac.th`,
+        phone: parent.replace(/[^0-9-]/g, '') || '080-000-0000'
+      });
+    }
+  }
+
+  const methodText = payChannel === 'cash_counter'
+    ? 'รับชำระเงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)'
+    : 'โอนผ่านบัญชี / LINE OA (แอดมินรับสมัครโดยตรง)';
+
+  if (adoRecordLedger && adoRecordLedger.checked && amount > 0) {
+    const txId = 'TXD' + Date.now().toString().slice(-5);
+    ledger.unshift({
+      id: txId,
+      date,
+      type: 'income',
+      bizCat: 'onsite',
+      taxTag: 'onsite_tuition',
+      title: `${nick}: ${courseName} (สมัครผ่านแอดมินโดยตรง)`,
+      amount,
+      method: methodText,
+      billImg: ''
+    });
+    receiptCounter++;
+    receiptHistory.unshift({
+      no: `RC-2026-${receiptCounter}`,
+      date,
+      payer: `${full} (${nick} ${grade})`,
+      item: `${courseName} [รหัสสอบ OMR: ${examCode}]`,
+      bizCat: 'onsite',
+      amount,
+      discount: 0,
+      net: amount,
+      method: methodText,
+      note
+    });
+  }
+
+  logAudit(
+    'แอดมินเมย์',
+    'นักเรียน/ชดเชย',
+    `สมัครนักเรียนคอร์สสดโดยตรง (Admin Direct): ${nick}`,
+    '-',
+    `${courseName} • ห้อง ${roomId} • รหัสสอบ OMR ${examCode}${amount > 0 ? ' • ' + fmtBaht(amount) : ''}`
+  );
+  closeModal('adminDirectOnsiteModal');
+  renderAdminPortal();
+  if (typeof renderExecPortal === 'function') renderExecPortal();
+  showToast(`เพิ่ม "${nick}" เข้าคอร์สสดเรียบร้อย! รหัสสอบ OMR: ${examCode}${createdUsername ? ` • บัญชี: ${createdUsername} / 123456` : ''}`);
 }
 function editCourse(id) {
   const c = courses.find(x => x.id === id);
@@ -743,7 +1200,33 @@ function adminSaveCourse() {
   if (admCImg.files && admCImg.files[0]) { const r = new FileReader(); r.onload = e => fin(e.target.result); r.readAsDataURL(admCImg.files[0]); } else fin('');
 }
 
+function renderAdminR2StatusBanner() {
+  const badge = document.getElementById('adminR2StatusBadge');
+  const desc = document.getElementById('adminR2StatusDesc');
+  const keyInp = document.getElementById('adminR2UploadKeyInput');
+  if (!badge || !desc) return;
+  const r2On = typeof ReanchillMedia !== 'undefined' && ReanchillMedia.isReady();
+  badge.className = 'badge ' + (r2On ? 'b-green' : 'b-blue');
+  badge.innerHTML = r2On
+    ? '<i data-lucide="hard-drive"></i> Cloudflare R2: เชื่อมต่อแล้ว (10GB ฟรี • Bandwidth ฿0)'
+    : '<i data-lucide="hard-drive"></i> Cloudflare R2: พร้อมใช้งานบน Cloudflare Workers (โหมด Local)';
+  desc.textContent = r2On
+    ? `อัปโหลดวิดีโอคอร์ส คลิปพรีวิว สลิป และ PDF เข้า R2 อัตโนมัติ (Multipart 8MB/ชิ้น รองรับไฟล์ใหญ่) • Cron กัน Supabase หลับทำงานทุกวัน (${(REANCHILL_CONFIG && REANCHILL_CONFIG.keepAliveCron) || '0 1 * * *'})`
+    : 'ตอนนี้เปิดเว็บแบบ Local (ไฟล์จะจำลองบนเครื่อง) — เมื่อ Deploy ขึ้น Cloudflare Workers + ผูก R2 Bucket (reanchill-media) ระบบจะอัปโหลดวิดีโอ/สลิป/PDF ขึ้น R2 จริงอัตโนมัติ';
+  if (keyInp && typeof ReanchillMedia !== 'undefined') {
+    keyInp.value = ReanchillMedia.getUploadKey();
+  }
+}
+
+function saveAdminR2UploadKey() {
+  const keyInp = document.getElementById('adminR2UploadKeyInput');
+  if (!keyInp || typeof ReanchillMedia === 'undefined') return;
+  ReanchillMedia.setUploadKey(keyInp.value);
+  showToast(keyInp.value.trim() ? 'บันทึก R2 Upload Key ลงเครื่องนี้แล้ว' : 'ล้าง R2 Upload Key แล้ว');
+}
+
 function renderAdminCourseVideos(forceCourseId) {
+  renderAdminR2StatusBanner();
   if (!document.getElementById('cvCourseSelect')) return;
   const prevId = forceCourseId || cvCourseSelect.value || (courses[0] && courses[0].id);
   cvCourseSelect.innerHTML = courses.map(c => {
@@ -764,7 +1247,7 @@ function renderAdminCourseVideos(forceCourseId) {
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
       <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
         <span class="badge b-orange">${escHtml(pt.label)}</span>
-        <span class="badge ${pt.sourceType === 'upload' ? 'b-green' : (pt.sourceType === 'url' ? 'b-blue' : 'b-gray')}">${pt.sourceType === 'upload' ? 'ไฟล์วิดีโออัปโหลด' : (pt.sourceType === 'url' ? 'ลิงก์วิดีโอ' : 'คลิปจำลอง')}</span>
+        <span class="badge ${pt.sourceType === 'r2' ? 'b-green' : (pt.sourceType === 'upload' ? 'b-green' : (pt.sourceType === 'url' ? 'b-blue' : 'b-gray'))}">${pt.sourceType === 'r2' ? '☁️ Cloudflare R2' : (pt.sourceType === 'upload' ? 'ไฟล์วิดีโออัปโหลด' : (pt.sourceType === 'url' ? 'ลิงก์วิดีโอ' : 'คลิปจำลอง'))}</span>
         <span style="font-size:0.72rem; color:var(--gray-muted);">${escHtml(pt.duration || '25:00')}</span>
       </div>
       <div style="display:flex; gap:4px;">
@@ -790,7 +1273,7 @@ function saveCourseVideoIntro() {
   showToast('บันทึกคำอธิบายด้านบนหัวข้อคอร์สเรียบร้อย! (ซิงค์เข้าห้องเรียนนักเรียนทันที)');
 }
 
-function addCourseVideoPart() {
+async function addCourseVideoPart() {
   const cid = cvCourseSelect.value, cObj = courses.find(c => c.id === cid); if (!cObj) return;
   const title = cvPartTitle.value.trim();
   if (!title) return showToast('กรุณากรอกหัวข้อของพาร์ทวิดีโอนี้');
@@ -799,15 +1282,48 @@ function addCourseVideoPart() {
   const desc = cvPartDesc.value.trim();
   const duration = cvPartDuration.value.trim() || '25:00';
   let url = cvPartUrl.value.trim(), sourceType = url ? 'url' : 'demo';
+  let r2Key = '';
+
+  const btn = document.getElementById('btnAddCourseVideoPart');
+  const progBox = document.getElementById('cvUploadProgressBox');
+  const progLbl = document.getElementById('cvUploadProgressLabel');
+  const progPct = document.getElementById('cvUploadProgressPct');
+  const progFill = document.getElementById('cvUploadProgressFill');
+
   if (cvPartFile.files && cvPartFile.files[0]) {
-    url = URL.createObjectURL(cvPartFile.files[0]);
-    sourceType = 'upload';
+    const file = cvPartFile.files[0];
+    if (btn) btn.disabled = true;
+    if (progBox) progBox.style.display = 'block';
+    if (progLbl) progLbl.textContent = `กำลังอัปโหลด "${file.name}" (${(file.size / 1024 / 1024).toFixed(1)} MB)...`;
+    try {
+      const res = typeof ReanchillMedia !== 'undefined'
+        ? await ReanchillMedia.uploadFile(file, {
+            category: 'videos',
+            entityId: cid,
+            localFallbackMode: 'objectUrl',
+            onProgress: (pct) => {
+              if (progPct) progPct.textContent = `${pct}%`;
+              if (progFill) progFill.style.width = `${pct}%`;
+            },
+          })
+        : { ok: true, mode: 'local-fallback', url: URL.createObjectURL(file), key: '' };
+      url = res.url;
+      r2Key = res.key || '';
+      sourceType = res.mode === 'r2' ? 'r2' : 'upload';
+    } catch (err) {
+      if (btn) btn.disabled = false;
+      if (progBox) progBox.style.display = 'none';
+      return showToast(`อัปโหลดวิดีโอไม่สำเร็จ: ${err.message}`);
+    }
+    if (btn) btn.disabled = false;
+    if (progBox) setTimeout(() => { progBox.style.display = 'none'; }, 900);
   }
-  lesson.parts.push({ id: 'PT' + Date.now(), label, title, desc, duration, url, sourceType });
-  logAudit('แอดมินเมย์', 'คอร์ส/ราคา', `อัปโหลดคลิป ${label} (${cObj.name})`, '-', `${label}: ${title} (${duration})`);
+
+  lesson.parts.push({ id: 'PT' + Date.now(), label, title, desc, duration, url, r2Key, sourceType });
+  logAudit('แอดมินเมย์', 'คอร์ส/ราคา', `อัปโหลดคลิป ${label} (${cObj.name})`, '-', `${label}: ${title} (${duration}${sourceType === 'r2' ? ' • Cloudflare R2' : ''})`);
   cvPartTitle.value = ''; cvPartDesc.value = ''; cvPartUrl.value = ''; cvPartFile.value = '';
   renderAdminPortal(); renderAdminCourseVideos(cid); renderStuPlayerForActiveCourse();
-  showToast(`เพิ่ม "${label}: ${title}" ลงในคอร์ส "${cObj.name}" เรียบร้อย!`);
+  showToast(`เพิ่ม "${label}: ${title}" ลงในคอร์ส "${cObj.name}" เรียบร้อย${sourceType === 'r2' ? ' (บันทึกขึ้น Cloudflare R2 แล้ว!)' : '!'}`);
 }
 
 function moveCourseVideoPart(cid, idx, delta) {
@@ -846,8 +1362,23 @@ async function readFiles(fl, max) { const a = []; for (let i = 0; i < Math.min(f
 async function adminSaveBook() {
   const n = admBName.value.trim(); if (!n) return showToast('กรอกชื่อหนังสือ');
   const initStock = Math.max(0, Number(document.getElementById('admBStock') ? admBStock.value : 30));
-  const cov = admBCover.files.length ? await readFiles(admBCover.files, 1) : [], pdf = (admBPdf.files && admBPdf.files[0]) ? URL.createObjectURL(admBPdf.files[0]) : '', prev = admBPreviews.files.length ? await readFiles(admBPreviews.files, 15) : [];
-  shopBooks.unshift({ id: 'SH' + Date.now(), name: n, price: Number(admBPrice.value || 290), totalPages: Number(admBPages.value || 96), stock: initStock, examSetId: 'EX_P6_MATH', desc: admBDesc.value, img: cov[0] || makeCover(n.slice(0, 18), 'หนังสือพิมพ์สี', '#059669', '#39345c'), pdfUrl: pdf, previews: prev.length ? prev : [makePortraitPage(1, n.slice(0, 22), 'ตัวอย่างหน้าแรกแนวตั้ง', ['สรุปเนื้อหาครบทุกหัวข้อ', 'ภาพประกอบสีชัดเจน', 'แถมรหัสทำข้อสอบออนไลน์ 3 เดือน'], '#059669', '#39345c')] });
+  const bookId = 'SH' + Date.now();
+  let coverUrl = '';
+  if (admBCover.files && admBCover.files[0]) {
+    const up = typeof ReanchillMedia !== 'undefined'
+      ? await ReanchillMedia.uploadFile(admBCover.files[0], { category: 'books', entityId: bookId, localFallbackMode: 'dataUrl' }).catch(() => null)
+      : null;
+    coverUrl = (up && up.url) || (await readFiles(admBCover.files, 1))[0] || '';
+  }
+  let pdf = '';
+  if (admBPdf.files && admBPdf.files[0]) {
+    const upPdf = typeof ReanchillMedia !== 'undefined'
+      ? await ReanchillMedia.uploadFile(admBPdf.files[0], { category: 'books', entityId: bookId, localFallbackMode: 'objectUrl' }).catch(() => null)
+      : null;
+    pdf = (upPdf && upPdf.url) || URL.createObjectURL(admBPdf.files[0]);
+  }
+  const prev = admBPreviews.files.length ? await readFiles(admBPreviews.files, 15) : [];
+  shopBooks.unshift({ id: bookId, name: n, price: Number(admBPrice.value || 290), totalPages: Number(admBPages.value || 96), stock: initStock, examSetId: 'EX_P6_MATH', desc: admBDesc.value, img: coverUrl || makeCover(n.slice(0, 18), 'หนังสือพิมพ์สี', '#059669', '#39345c'), pdfUrl: pdf, previews: prev.length ? prev : [makePortraitPage(1, n.slice(0, 22), 'ตัวอย่างหน้าแรกแนวตั้ง', ['สรุปเนื้อหาครบทุกหัวข้อ', 'ภาพประกอบสีชัดเจน', 'แถมรหัสทำข้อสอบออนไลน์ 3 เดือน'], '#059669', '#39345c')] });
   logAudit('แอดมินเมย์', 'หนังสือ/ออเดอร์', 'เพิ่มหนังสือใหม่', '-', `${n} (${admBPrice.value} บ. • สต็อก ${initStock} เล่ม)`);
   admBName.value = ''; admBPdf.value = ''; renderShop('publicShopGrid'); renderShop('stuShopGrid'); renderAdminPortal(); showToast(`เพิ่มหนังสือพร้อมสต็อก ${initStock} เล่มแล้ว`);
 }

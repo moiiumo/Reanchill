@@ -1,11 +1,24 @@
 // ==================== PUBLIC TOPBAR TRACK JUMP & CMS ====================
+function isOnsitePublicActive() {
+  return homepageCms.onsitePublicActive !== false;
+}
+
 function jumpToCourseTrack(cat) {
+  if (cat === 'onsite' && !isOnsitePublicActive()) {
+    cat = 'online';
+  }
   setCourseCat(cat);
   const el = document.getElementById('courses');
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function jumpToSection(secId) {
+  const el = document.getElementById(secId);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 const HOMEPAGE_CMS_STORAGE_KEY = 'reanchill_homepage_cms_v1';
+const COURSE_PREVIEW_STORAGE_KEY = 'reanchill_course_previews_v1';
 let _cmsHydratedFromStorage = false;
 
 function loadSavedHomepageCmsOnce() {
@@ -13,11 +26,31 @@ function loadSavedHomepageCmsOnce() {
   _cmsHydratedFromStorage = true;
   try {
     const raw = localStorage.getItem(HOMEPAGE_CMS_STORAGE_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    if (saved && saved.homepageCms) Object.assign(homepageCms, saved.homepageCms);
-    if (saved && saved.socialLinks) Object.assign(socialLinks, saved.socialLinks);
-    if (saved && Array.isArray(saved.careers) && saved.careers.length) careers = saved.careers;
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && saved.homepageCms) Object.assign(homepageCms, saved.homepageCms);
+      if (saved && saved.socialLinks) {
+        const defaultYtCid = socialLinks.ytChannelId;
+        const defaultYtVids = socialLinks.ytFeaturedVideos;
+        Object.assign(socialLinks, saved.socialLinks);
+        if (!socialLinks.ytChannelId && defaultYtCid) socialLinks.ytChannelId = defaultYtCid;
+        if ((!Array.isArray(socialLinks.ytFeaturedVideos) || !socialLinks.ytFeaturedVideos.length) && Array.isArray(defaultYtVids) && defaultYtVids.length) {
+          socialLinks.ytFeaturedVideos = defaultYtVids;
+        }
+      }
+      if (saved && Array.isArray(saved.careers) && saved.careers.length) careers = saved.careers;
+    }
+  } catch (_) {}
+  try {
+    const rawPv = localStorage.getItem(COURSE_PREVIEW_STORAGE_KEY);
+    if (rawPv) {
+      const savedPv = JSON.parse(rawPv);
+      if (savedPv && typeof savedPv === 'object') {
+        Object.keys(savedPv).forEach((cid) => {
+          coursePreviewLibrary[cid] = { ...(coursePreviewLibrary[cid] || {}), ...savedPv[cid] };
+        });
+      }
+    }
   } catch (_) {}
 }
 
@@ -25,6 +58,46 @@ function persistHomepageCms() {
   try {
     localStorage.setItem(HOMEPAGE_CMS_STORAGE_KEY, JSON.stringify({ homepageCms, socialLinks, careers }));
   } catch (_) {}
+}
+
+function persistCoursePreviews() {
+  try {
+    localStorage.setItem(COURSE_PREVIEW_STORAGE_KEY, JSON.stringify(coursePreviewLibrary));
+  } catch (_) {}
+}
+
+function applyOnsitePublicVisibility() {
+  const active = isOnsitePublicActive();
+  const callout = document.getElementById('publicOnsiteCalloutBanner');
+  const tabOnsite = document.getElementById('catTab_onsite');
+  const rateCard = document.getElementById('publicOnsiteRateCard');
+  const heroChip = document.getElementById('heroChipStudent');
+  const heroBullet1Wrap = document.getElementById('heroOnsiteBulletWrap');
+
+  if (callout) callout.style.display = active ? 'flex' : 'none';
+  if (tabOnsite) tabOnsite.style.display = active ? '' : 'none';
+  if (rateCard) rateCard.style.display = active ? '' : 'none';
+  if (heroChip) {
+    heroChip.innerHTML = active
+      ? '<i data-lucide="graduation-cap" style="width:15px; height:15px; color:#fed190;"></i> ป.6–ม.6 Online &amp; สด'
+      : '<i data-lucide="graduation-cap" style="width:15px; height:15px; color:#fed190;"></i> ป.6–ม.6 Online';
+  }
+  if (heroBullet1Wrap) {
+    heroBullet1Wrap.style.display = active ? 'inline-flex' : 'none';
+  }
+  if (homepageCms.pageTitle) {
+    document.title = active
+      ? homepageCms.pageTitle
+      : homepageCms.pageTitle.replace(/\s*ติวสด\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  if (!active && currentCourseCat === 'onsite') {
+    setCourseCat('online');
+  }
+  if (typeof applyAdminOnsiteVisibility === 'function') applyAdminOnsiteVisibility();
+  if (typeof renderStudentPortal === 'function' && document.getElementById('portal_student')?.classList.contains('active')) {
+    renderStudentPortal();
+  }
 }
 
 function applyHomepageLayout() {
@@ -95,6 +168,7 @@ function applyHomepageCms() {
   cmsFooterPhone.href = 'tel:' + contactInfo.phoneRaw;
   cmsFooterPhone.textContent = contactInfo.phone;
   applyHomepageLayout();
+  applyOnsitePublicVisibility();
   renderSocialLinks();
   renderSocialShowcase();
   refreshIcons();
@@ -264,7 +338,9 @@ function showPeekMascot(side) {
 
   const el = side === 'left' ? leftEl : rightEl;
   const bub = document.getElementById(side === 'left' ? 'peekBubbleLeft' : 'peekBubbleRight');
-  const lines = side === 'left' ? PEEK_LINES_LEFT : PEEK_LINES_RIGHT;
+  const lines = side === 'left'
+    ? PEEK_LINES_LEFT.filter(l => isOnsitePublicActive() || !l.includes('เรียนสด'))
+    : PEEK_LINES_RIGHT;
   if (bub) bub.textContent = lines[Math.floor(Math.random() * lines.length)];
 
   el.classList.add('peek-visible');
@@ -327,6 +403,9 @@ function renderPublicNews() {
 }
 
 function setCourseCat(cat, gradeFilter) {
+  if (cat === 'onsite' && !isOnsitePublicActive()) {
+    cat = 'online';
+  }
   currentCourseCat = cat;
   currentCourseGradeFilter = gradeFilter || 'all';
   const activeClass = { online: 'active-blue', ocsc: 'active-red', special: 'active-yellow', onsite: 'active-orange' };
@@ -346,8 +425,8 @@ function setCourseCat(cat, gradeFilter) {
   }
 
   const notes = {
-    online: '<span class="badge b-blue">สายนักเรียน (Online ป.6–ม.6): แยกชัดเจนทุกระดับชั้น ป.6, ม.1, ม.2, ม.3, ม.4, ม.5, ม.6 • เรียน 1 ปีเต็ม ปักหมุดเวลาได้</span>',
-    ocsc: '<span class="badge b-red">สายสอบราชการ: เตรียมสอบบรรจุข้าราชการครบทุกหมวด สมัครง่ายไม่ต้องกรอกข้อมูลผู้ปกครองหรือโรงเรียน</span>',
+    online: '<span class="badge b-blue">สายนักเรียน (Online ป.6–ม.6): แยกชัดเจนทุกระดับชั้น ป.6, ม.1, ม.2, ม.3, ม.4, ม.5, ม.6 • เรียน 1 ปีเต็ม มีคลิปพรีวิวให้ดูก่อนสมัคร</span>',
+    ocsc: '<span class="badge b-red">สายสอบราชการ: เตรียมสอบบรรจุข้าราชการครบทุกหมวด สมัครง่ายไม่ต้องกรอกข้อมูลผู้ปกครองหรือโรงเรียน • ดูคลิปพรีวิวก่อนสมัครได้</span>',
     special: '<span class="badge b-yellow">สายสอบวิศวะ (คอร์สพิเศษ): เตรียมสอบ TPAT3 ความถนัดวิศวกรรม หุ่นยนต์ Arduino และวงจรไฟฟ้า ปั้นพอร์ตวิศวะ</span>',
     onsite: '<span class="badge b-orange">เรียนสด On-site (ป.6–ม.6): กลุ่มย่อยใกล้ รร.สิรินธรฯ ขาดเรียนชดเชยออนไลน์ 14 วัน • ติวเตอร์ลาคืนเงิน/ลดเดือนถัดไป</span>'
   };
@@ -356,14 +435,108 @@ function setCourseCat(cat, gradeFilter) {
   const bCls = { online: 'b-blue', ocsc: 'b-red', special: 'b-yellow', onsite: 'b-orange' };
   const labelMap = { online: 'สายนักเรียน Online', ocsc: 'สายสอบราชการ', special: 'สายสอบวิศวะ', onsite: 'เรียนสด On-site' };
   const list = courses.filter(c => c.cat === cat && (cat !== 'online' || currentCourseGradeFilter === 'all' || c.gradeTag === currentCourseGradeFilter));
-  publicCourseGrid.innerHTML = list.map(c => `<div class="card"><img src="${c.img}" class="card-cover"/><div class="card-body">
-    <div style="display:flex; justify-content:space-between; margin-bottom:6px; gap:6px; flex-wrap:wrap;"><span class="badge ${bCls[c.cat]}">${c.cat === 'online' ? 'Online ' + escHtml(c.gradeTag) : labelMap[c.cat]}</span><strong style="color:var(--blue-deep);">${escHtml(c.price)}</strong></div>
-    <h3 style="font-size:0.96rem; margin-bottom:5px;">${escHtml(c.name)}</h3>
-    <div style="font-size:0.78rem; font-weight:600; color:var(--orange); margin-bottom:5px;">${escHtml(c.schedule)}</div>
-    <p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:12px;">${escHtml(c.desc)}</p>
-    <button class="btn ${btnCls[c.cat]}" style="width:100%;" onclick="openRegisterModal('${c.cat}','${c.name.replace(/'/g, "\\'")}','${c.price}')"><i data-lucide="file-pen-line"></i> สมัครเรียนคอร์สนี้เลย</button>
-  </div></div>`).join('');
+  publicCourseGrid.innerHTML = list.map(c => {
+    const pv = getCoursePreviewData(c.id, c);
+    const hasPv = Boolean(pv && pv.enabled);
+    const hasRealClip = Boolean(pv && (pv.url || '').trim());
+    const safeName = c.name.replace(/'/g, "\\'");
+    const safePrice = c.price.replace(/'/g, "\\'");
+    return `<div class="card" style="display:flex; flex-direction:column;">
+      <div style="position:relative; ${hasPv ? 'cursor:pointer;' : ''}" ${hasPv ? `onclick="openCoursePreviewModal('${c.id}')"` : ''}>
+        <img src="${c.img}" class="card-cover"/>
+        ${hasPv ? `<span style="position:absolute; bottom:10px; right:10px; background:rgba(15,23,42,0.84); color:#fff; padding:5px 11px; border-radius:999px; font-size:0.73rem; font-weight:600; display:inline-flex; align-items:center; gap:5px; border:1px solid rgba(254,209,144,0.65); box-shadow:0 4px 12px rgba(0,0,0,0.28);">
+          <i data-lucide="play-circle" style="width:14px; height:14px; color:#fed190;"></i> พรีวิว ${escHtml(pv.duration || '04:30')}${hasRealClip ? ' • คลิปจริง' : ''}
+        </span>` : ''}
+      </div>
+      <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; gap:6px; flex-wrap:wrap;"><span class="badge ${bCls[c.cat]}">${c.cat === 'online' ? 'Online ' + escHtml(c.gradeTag) : labelMap[c.cat]}</span><strong style="color:var(--blue-deep);">${escHtml(c.price)}</strong></div>
+        <h3 style="font-size:0.96rem; margin-bottom:5px;">${escHtml(c.name)}</h3>
+        <div style="font-size:0.78rem; font-weight:600; color:var(--orange); margin-bottom:5px;">${escHtml(c.schedule)}</div>
+        <p style="font-size:0.82rem; color:var(--gray-muted); margin-bottom:12px;">${escHtml(c.desc)}</p>
+        <div style="margin-top:auto; display:flex; flex-direction:column; gap:7px;">
+          ${hasPv ? `<button type="button" class="btn btn-sm btn-outline" style="width:100%; border-color:var(--orange); color:#9a3412; background:#fffaf2;" onclick="openCoursePreviewModal('${c.id}')"><i data-lucide="play-circle" style="color:var(--orange);"></i> ดูคลิปพรีวิวคอร์ส (${escHtml(pv.duration || '04:30')})</button>` : ''}
+          <button type="button" class="btn ${btnCls[c.cat]}" style="width:100%;" onclick="openRegisterModal('${c.cat}','${safeName}','${safePrice}','${c.id}')"><i data-lucide="file-pen-line"></i> สมัครเรียนคอร์สนี้เลย</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
   refreshIcons();
+}
+
+// ==================== COURSE VIDEO PREVIEW PLAYER & MODAL ====================
+function buildCoursePreviewPlayerHtml(courseId, opts) {
+  const c = courses.find(x => x.id === courseId);
+  const pv = getCoursePreviewData(courseId, c);
+  const url = (pv && pv.url ? String(pv.url) : '').trim();
+  const height = (opts && opts.height) || 320;
+  const autoplay = opts && opts.autoplay ? 1 : 0;
+  const ytId = extractYoutubeVideoId(url);
+
+  if (ytId) {
+    return `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=${autoplay}&rel=0&modestbranding=1" style="width:100%; height:${height}px; border:none; display:block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  if (url && (url.startsWith('blob:') || url.startsWith('data:video/') || url.startsWith('/api/media/') || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url))) {
+    return `<video src="${escHtml(url)}" controls controlsList="nodownload" ${autoplay ? 'autoplay' : ''} playsinline style="width:100%; max-height:${height}px; background:#000; display:block;"></video>`;
+  }
+  if (url && /^https?:\/\//i.test(url)) {
+    return `<div style="padding:24px 18px; text-align:center; color:#fff; background:linear-gradient(135deg,#1e1b4b,#39345c); min-height:${Math.min(220, height)}px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+      <span class="badge b-yellow">ลิงก์คลิปพรีวิวภายนอก</span>
+      <div style="font-weight:700; font-size:0.96rem;">${escHtml(pv.title || (c ? c.name : 'คลิปพรีวิว'))}</div>
+      <a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-orange"><i data-lucide="external-link"></i> เปิดดูคลิปพรีวิว</a>
+    </div>`;
+  }
+  return `<div style="padding:24px 18px; text-align:center; color:#fff; background:linear-gradient(135deg,#1e1b4b 0%,#39345c 60%,#b45309 100%); min-height:${Math.min(240, height)}px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+    <div style="width:58px; height:58px; border-radius:50%; background:rgba(249,115,22,0.92); display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 10px rgba(249,115,22,0.25);">
+      <i data-lucide="play" style="width:26px; height:26px; color:#fff;"></i>
+    </div>
+    <div style="font-weight:700; font-size:1rem; margin-top:4px;">${escHtml(pv.title || (c ? c.name : 'ตัวอย่างการสอน'))}</div>
+    <div style="font-size:0.8rem; color:#fed190; max-width:480px;">${escHtml(pv.highlights || 'ชมสไตล์การสอนจริงและเนื้อหาตัวอย่างก่อนสมัครเรียน')}</div>
+    <span class="badge" style="background:rgba(255,255,255,0.16); color:#e2e8f0; border:1px solid rgba(255,255,255,0.28); margin-top:4px;">
+      ความยาวตัวอย่าง ${escHtml(pv.duration || '04:30')} • รอแอดมินแปะลิงก์ YouTube หรืออัปโหลดไฟล์ MP4 จริง
+    </span>
+  </div>`;
+}
+
+function openCoursePreviewModal(courseId) {
+  const c = courses.find(x => x.id === courseId);
+  if (!c) return;
+  const pv = getCoursePreviewData(c.id, c);
+  const lesson = getCourseLessonData(c.id, c.name);
+  const labelMap = { online: 'สายนักเรียน Online', ocsc: 'สายสอบราชการ', special: 'สายสอบวิศวะ', onsite: 'เรียนสด On-site' };
+
+  cpvTrackBadge.innerHTML = `<i data-lucide="play-circle"></i> ${escHtml(labelMap[c.cat] || c.cat)}${c.gradeTag && c.cat === 'online' ? ' • ' + escHtml(c.gradeTag) : ''}`;
+  cpvDurationBadge.textContent = `พรีวิว ${pv.duration || '04:30'}`;
+  cpvPriceBadge.textContent = c.price || '';
+  cpvCourseTitle.textContent = c.name;
+  cpvPreviewTitle.textContent = pv.title || `ตัวอย่างการสอน: ${c.name}`;
+  cpvPlayerStage.innerHTML = buildCoursePreviewPlayerHtml(c.id, { height: 340, autoplay: false });
+  cpvHighlightsBox.innerHTML = `<strong>จุดเด่นในคลิปพรีวิว:</strong> ${escHtml(pv.highlights || c.desc)} <div style="font-size:0.75rem; color:var(--gray-muted); margin-top:3px;">${escHtml(lesson.intro || c.desc)}</div>`;
+
+  const parts = (lesson && Array.isArray(lesson.parts)) ? lesson.parts : [];
+  cpvPartsSummaryList.innerHTML = parts.length
+    ? parts.map((pt, i) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 10px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.79rem;">
+        <div style="min-width:0;"><span class="badge b-blue" style="font-size:0.68rem; margin-right:6px;">${escHtml(pt.label || ('Part ' + (i + 1)))}</span><strong>${escHtml(pt.title)}</strong></div>
+        <span style="font-size:0.73rem; color:var(--gray-muted); white-space:nowrap;">${escHtml(pt.duration || '25:00')}</span>
+      </div>`).join('')
+    : '<div style="font-size:0.78rem; color:var(--gray-muted);">ดูรายละเอียดบทเรียนเพิ่มเติมเมื่อเข้าสู่ระบบห้องเรียน</div>';
+
+  if (c.cat === 'onsite' && !isOnsitePublicActive()) {
+    cpvRegisterBtn.innerHTML = '<i data-lucide="message-circle"></i> สอบถาม &amp; สมัครเรียนสดผ่านแอดมิน LINE OA';
+    cpvRegisterBtn.onclick = () => { window.open(socialLinks.line, '_blank', 'noopener'); };
+  } else {
+    cpvRegisterBtn.innerHTML = `<i data-lucide="file-pen-line"></i> สมัครเรียนคอร์สนี้เลย (${escHtml(c.price)})`;
+    cpvRegisterBtn.onclick = () => {
+      closeCoursePreviewModal();
+      openRegisterModal(c.cat, c.name, c.price, c.id);
+    };
+  }
+
+  coursePreviewModal.classList.add('open');
+  refreshIcons();
+}
+
+function closeCoursePreviewModal() {
+  closeModal('coursePreviewModal');
 }
 
 function renderPublicCareers() {
@@ -495,45 +668,156 @@ function openBookPreview(id) {
 function stepBookPreview(d) { const m = Math.min(15, activePreviewBook.previews.length); activePreviewIdx = (activePreviewIdx + d + m) % m; updateBookPreviewSlide(); }
 function updateBookPreviewSlide() { const m = Math.min(15, activePreviewBook.previews.length); bpImage.src = activePreviewBook.previews[activePreviewIdx]; bpCounter.textContent = `หน้าตัวอย่างแนวตั้ง ${activePreviewIdx + 1} / ${m}`; }
 
-// ==================== SOCIAL SHOWCASE (FACEBOOK & YOUTUBE) & CONTACT LINKS ====================
+// ==================== SOCIAL SHOWCASE (REAL FACEBOOK PAGE & REAL YOUTUBE CHANNEL EMBEDS) ====================
+let _ytAutoFeedCache = null;
+let _ytAutoFeedFetching = false;
+
+function switchShowcaseYtVideo(ytId, title) {
+  const frame = document.getElementById('ytShowcaseMainFrame');
+  const cap = document.getElementById('ytShowcaseActiveTitle');
+  if (frame && ytId) {
+    frame.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`;
+  }
+  if (cap && title) cap.textContent = title;
+}
+
+const YT_SVG_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.6V8.4l6.25 3.6-6.25 3.6z"/></svg>';
+
+function renderYouTubeShowcaseContent(ytVideos, uploadsPlaylistId) {
+  const ytUrl = (socialLinks.yt || 'https://www.youtube.com/@%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%8A%E0%B8%B4%E0%B8%A7%E0%B8%95%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%B4%E0%B8%99').trim();
+  const subUrl = ytUrl + (ytUrl.includes('?') ? '&' : '?') + 'sub_confirmation=1';
+
+  // 1) Real YouTube videos (embedded playable YouTube player + real clickable thumbnails)
+  if (Array.isArray(ytVideos) && ytVideos.length > 0) {
+    const first = ytVideos[0];
+    ytShowcaseFeed.innerHTML = `
+      <div style="border-radius:12px; overflow:hidden; background:#0f172a; border:1px solid #fecaca; margin-bottom:10px;">
+        <iframe id="ytShowcaseMainFrame"
+          src="https://www.youtube.com/embed/${first.videoId}?rel=0&modestbranding=1"
+          style="width:100%; height:240px; border:none; display:block;"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-size:0.8rem;">
+        <strong id="ytShowcaseActiveTitle" style="color:var(--blue-deep); flex:1; min-width:160px;">${escHtml(first.title || 'คลิปล่าสุดจากช่อง YouTube เรียนชิว ติวเพลิน')}</strong>
+        <a href="${escHtml(subUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-red">${YT_SVG_ICON} กดติดตามช่อง</a>
+      </div>
+      ${ytVideos.length > 1 ? `<div style="display:flex; flex-direction:column; gap:7px; max-height:175px; overflow-y:auto;">
+        ${ytVideos.map((v, idx) => `<button type="button" class="yt-clip-row" style="width:100%; text-align:left; cursor:pointer;" onclick="switchShowcaseYtVideo('${v.videoId}', '${escHtml(v.title || ('คลิปที่ ' + (idx + 1))).replace(/'/g, "\\'")}')">
+          <img src="https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg" alt="${escHtml(v.title || 'YouTube')}" style="width:88px; height:50px; object-fit:cover; border-radius:8px; flex-shrink:0; background:#111827;"/>
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:0.8rem; font-weight:600; color:var(--gray-dark); line-height:1.3;">${escHtml(v.title || 'คลิปจากช่อง @เรียนชิวติวเพลิน')}</div>
+            <div style="font-size:0.71rem; color:var(--gray-muted); margin-top:2px;">YouTube จริง • กดเล่นในหน้านี้ได้ทันที ${v.published ? '• ' + escHtml(v.published) : ''}</div>
+          </div>
+        </button>`).join('')}
+      </div>` : ''}`;
+    refreshIcons();
+    return;
+  }
+
+  // 2) Live YouTube Uploads Playlist (UU...)
+  if (uploadsPlaylistId) {
+    ytShowcaseFeed.innerHTML = `
+      <div style="border-radius:12px; overflow:hidden; background:#0f172a; border:1px solid #fecaca; margin-bottom:10px;">
+        <iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(uploadsPlaylistId)}&rel=0&modestbranding=1"
+          style="width:100%; height:360px; border:none; display:block;"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.78rem; color:var(--gray-muted);">
+        <span>เพลย์ลิสต์คลิปจริงทั้งหมดจากช่อง <strong>@เรียนชิวติวเพลิน</strong></span>
+        <a href="${escHtml(subUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-red">${YT_SVG_ICON} กดติดตามช่อง YouTube</a>
+      </div>`;
+    refreshIcons();
+    return;
+  }
+
+  // 3) Clean fallback channel card
+  ytShowcaseFeed.innerHTML = `
+    <div style="border:1.5px solid #fecaca; border-radius:14px; padding:24px 18px; background:linear-gradient(180deg,#fff5f5,#ffffff); text-align:center;">
+      <div style="width:62px; height:62px; border-radius:18px; background:#dc2626; color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; box-shadow:0 8px 20px rgba(220,38,38,0.28);">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="#ffffff" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.6V8.4l6.25 3.6-6.25 3.6z"/></svg>
+      </div>
+      <h4 style="color:#991b1b; font-size:1.02rem; margin-bottom:4px;">ช่อง YouTube จริง: @เรียนชิวติวเพลิน</h4>
+      <p style="font-size:0.81rem; color:var(--gray-mid); margin-bottom:14px; line-height:1.55;">
+        รับชมคลิปสาระความรู้ วิทยาศาสตร์ และติวฟรีทั้งหมดได้โดยตรงที่ช่อง YouTube ทางการของเรา
+      </p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <a href="${escHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-red btn-sm"><i data-lucide="external-link"></i> เปิดดูช่อง @เรียนชิวติวเพลิน</a>
+        <a href="${escHtml(subUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="border-color:#dc2626; color:#dc2626;"><i data-lucide="bell"></i> กดติดตาม (Subscribe)</a>
+      </div>
+    </div>`;
+  refreshIcons();
+}
 
 function renderSocialShowcase() {
-  const fbPosts = [
-    { date: '2 ชั่วโมงที่แล้ว', text: 'บรรยากาศห้องเรียนสด ป.6 เตรียมสอบเข้า ม.1 วันเสาร์นี้คึกคักมาก! น้องๆ ลุยโจทย์สมการกับครูพี่บอส สนุกเข้าใจไวทุกคนเลยครับ', img: makeCover('บรรยากาศเรียนสด ป.6', 'สนุก เข้าใจลึก ใกล้ รร.สิรินธรฯ', '#39345c', '#d77e00'), likes: 128, comments: 24 },
-    { date: '2 วันที่แล้ว', text: `เปิดจองคอร์สออนไลน์ ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะรอบใหม่ พร้อมหนังสือสรุปพิมพ์สีแถมรหัสทำข้อสอบออนไลน์ 3 เดือน ทัก LINE OA หรือโทร ${contactInfo.phone} ได้เลย!`, img: '', likes: 94, comments: 17 }
-  ];
-  fbShowcaseFeed.innerHTML = fbPosts.map(p => `<div class="fb-feed-item">
-    <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--gray-muted); margin-bottom:6px;"><strong style="color:#1877f2;">เรียนชิว ติวเพลิน</strong><span>${p.date}</span></div>
-    <p style="font-size:0.82rem; color:var(--gray-dark); margin-bottom:8px;">${p.text}</p>
-    ${p.img ? `<img src="${p.img}" style="width:100%; height:138px; object-fit:cover; border-radius:10px; margin-bottom:8px;"/>` : ''}
-    <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--gray-muted); border-top:1px solid var(--gray-border); padding-top:6px;">
-      <span>ถูกใจ ${p.likes} • ความคิดเห็น ${p.comments}</span>
-      <a href="${socialLinks.fb}" target="_blank" style="color:#1877f2; font-weight:600;">ดูโพสต์เต็มบน Facebook →</a>
-    </div>
-  </div>`).join('');
+  const fbUrl = (socialLinks.fb || 'https://www.facebook.com/profile.php?id=61592854474016').trim();
+  const fbPostUrl = (socialLinks.fbPostUrl || '').trim();
+  const fbPluginSrc = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(fbUrl)}&tabs=timeline&width=500&height=430&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true`;
+  const fbPostEmbedSrc = fbPostUrl
+    ? `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(fbPostUrl)}&show_text=true&width=500`
+    : '';
 
-  const ytVideos = [
-    { title: 'ติวฟรี! เทคนิคย้ายข้างสมการ ป.6 สอบเข้า ม.1 ไม่พลาดใน 10 นาที', views: '14.2K ครั้ง', dur: '10:24', url: socialLinks.yt, thumb: makeCover('ติวฟรีคณิต ป.6', 'เทคนิคสมการเข้า ม.1', '#d03113', '#39345c') },
-    { title: 'เจาะข้อสอบสายสอบราชการ เงื่อนไขสัญลักษณ์ ตัดช้อยส์ไวใน 1 นาที', views: '28.5K ครั้ง', dur: '15:40', url: socialLinks.yt, thumb: makeCover('เจาะสายสอบราชการ', 'เงื่อนไขสัญลักษณ์', '#d03113', '#d77e00') },
-    { title: 'แนะแนวสายสอบวิศวะ TPAT3 & หุ่นยนต์ IoT ต้องปูวิชาอะไรตั้งแต่ ม.ต้น–ม.ปลาย', views: '9.1K ครั้ง', dur: '08:15', url: socialLinks.yt, thumb: makeCover('แนะแนวสายสอบวิศวะ', 'TPAT3 & หุ่นยนต์ IoT', '#39345c', '#059669') }
-  ];
-  ytShowcaseFeed.innerHTML = `
-    <a href="${socialLinks.yt}" target="_blank" style="display:block; position:relative; border-radius:12px; overflow:hidden; margin-bottom:12px;">
-      <img src="${ytVideos[0].thumb}" style="width:100%; height:158px; object-fit:cover; display:block;"/>
-      <div style="position:absolute; inset:0; background:rgba(17,24,39,0.28); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff;">
-        <div style="width:52px; height:52px; border-radius:50%; background:#d03113; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(208,49,19,0.45);"><i data-lucide="play" style="width:24px; height:24px;"></i></div>
-        <span style="margin-top:6px; font-size:0.78rem; font-weight:600; background:rgba(0,0,0,0.6); padding:2px 10px; border-radius:999px;">คลิปแนะนำล่าสุด • ${ytVideos[0].dur}</span>
-      </div>
-    </a>
-    <div style="display:flex; flex-direction:column; gap:8px;">
-      ${ytVideos.map(v => `<a href="${v.url}" target="_blank" class="yt-clip-row">
-        <img src="${v.thumb}" style="width:88px; height:52px; object-fit:cover; border-radius:8px; flex-shrink:0;"/>
-        <div style="min-width:0; flex:1;">
-          <div style="font-size:0.8rem; font-weight:600; color:var(--gray-dark); line-height:1.3;">${v.title}</div>
-          <div style="font-size:0.72rem; color:var(--gray-muted); margin-top:2px;">YouTube • ${v.views} • ${v.dur}</div>
-        </div>
-      </a>`).join('')}
+  fbShowcaseFeed.innerHTML = `
+    <div style="border-radius:12px; overflow:hidden; border:1px solid #dbeafe; background:#f8fafc; margin-bottom:10px;">
+      <iframe
+        title="Facebook Page เรียนชิว ติวเพลิน"
+        src="${fbPostEmbedSrc || fbPluginSrc}"
+        style="width:100%; height:430px; border:none; overflow:hidden; display:block;"
+        scrolling="no"
+        frameborder="0"
+        allowfullscreen="true"
+        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px 11px; font-size:0.75rem; color:#1e3a8a;">
+      <span>แสดงหน้าเพจ Facebook จริงโดยตรง (หากเบราว์เซอร์บล็อกคุกกี้หรือเพจต้องล็อกอิน กดเปิดหน้าเพจจริงด้านขวาได้ทันที)</span>
+      <a href="${escHtml(fbUrl)}" target="_blank" rel="noopener noreferrer" style="color:#1877f2; font-weight:700; white-space:nowrap;">เปิดเพจ Facebook จริง →</a>
     </div>`;
+
+  // Collect real YouTube videos configured by Admin in CMS
+  const rawList = Array.isArray(socialLinks.ytFeaturedVideos) ? socialLinks.ytFeaturedVideos : [];
+  const manualVideos = rawList
+    .map((item, i) => {
+      const u = typeof item === 'string' ? item : (item && item.url ? item.url : '');
+      const vid = extractYoutubeVideoId(u);
+      if (!vid) return null;
+      const t = typeof item === 'object' && item.title ? item.title : `คลิปจริงจากช่อง @เรียนชิวติวเพลิน #${i + 1}`;
+      const pub = typeof item === 'object' && item.published ? item.published : '';
+      return { videoId: vid, title: t, published: pub };
+    })
+    .filter(Boolean);
+
+  const rawChanId = (socialLinks.ytChannelId || '').trim();
+  const manualUploadsList = /^UC[A-Za-z0-9_-]{18,30}$/.test(rawChanId) ? ('UU' + rawChanId.slice(2)) : '';
+
+  if (manualVideos.length > 0) {
+    renderYouTubeShowcaseContent(manualVideos, manualUploadsList);
+    return;
+  }
+  if (manualUploadsList) {
+    renderYouTubeShowcaseContent([], manualUploadsList);
+    return;
+  }
+  if (_ytAutoFeedCache && (_ytAutoFeedCache.videos?.length || _ytAutoFeedCache.uploadsPlaylistId)) {
+    renderYouTubeShowcaseContent(_ytAutoFeedCache.videos || [], _ytAutoFeedCache.uploadsPlaylistId || '');
+    return;
+  }
+
+  // Render clean real channel card first, then try live auto-fetch from Cloudflare Worker /api/social/youtube
+  renderYouTubeShowcaseContent([], '');
+  if (!_ytAutoFeedFetching && socialLinks.yt) {
+    _ytAutoFeedFetching = true;
+    fetch(`/api/social/youtube?url=${encodeURIComponent(socialLinks.yt)}`, { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.ok && ((data.videos && data.videos.length) || data.uploadsPlaylistId)) {
+          _ytAutoFeedCache = data;
+          renderYouTubeShowcaseContent(data.videos || [], data.uploadsPlaylistId || '');
+        }
+      })
+      .catch(() => {})
+      .finally(() => { _ytAutoFeedFetching = false; });
+  }
 }
 
 function renderSocialLinks() {

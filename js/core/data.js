@@ -33,7 +33,8 @@ let homepageCms = {
   supportMsg: 'หากลูกค้าหรือนักเรียนท่านใดพบปัญหาใดๆ สามารถติดต่อสอบถามเจ้าหน้าที่ได้ทันทีที่ LINE OA หรือโทร 061-620-0690 (เปิดให้บริการทุกวัน 09:00 – 20:00 น.)',
   footerDesc: 'เรียนชิว ติวเพลิน อยู่ใกล้โรงเรียนสิรินธรราชวิทยาลัย จ.นครปฐม ปูพื้นฐานแน่น เน้นความเข้าใจ ครบสายนักเรียน ป.6–ม.6 สายสอบราชการ และสายสอบวิศวะ',
   sectionOrder: ['news', 'halloffame', 'courses', 'book-video', 'shop', 'careers', 'social-showcase'],
-  hiddenSections: {}
+  hiddenSections: {},
+  onsitePublicActive: false
 };
 
 const bizCatMeta = {
@@ -93,14 +94,24 @@ let rateTableConfig = {
 
 let socialLinks = {
   fb: 'https://www.facebook.com/profile.php?id=61592854474016',
+  fbPostUrl: '',
   line: 'https://lin.ee/ntKWxmm',
   tiktok: 'https://www.tiktok.com/@reanchill',
   yt: 'https://www.youtube.com/@%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%8A%E0%B8%B4%E0%B8%A7%E0%B8%95%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%B4%E0%B8%99',
+  ytChannelId: 'UCiYuf450iC8Iqq4MAhKwasQ',
+  ytFeaturedVideos: [
+    { url: 'https://www.youtube.com/watch?v=gRpadecbHVM', title: 'เติมน้ำมันตอนกลางคืน ได้น้ำมันเยอะกว่าจริงไหม?! ⛽🌙', published: '2026-11-30' },
+    { url: 'https://www.youtube.com/watch?v=aUQbettIetU', title: 'อาหารร้อนในกล่องโฟม ปลอดภัยจริงหรือ? รู้ทันกลไกสารสไตรีนและวิธีป้องกันอย่างถูกวิธี', published: '2026-11-30' },
+    { url: 'https://www.youtube.com/watch?v=mYWF90fjiQ4', title: 'ดื่มกาแฟทีไรปวดฉี่ทุกที เกิดจากอะไร? ไขคำตอบใน 50 วินาที! ☕⚡', published: '2026-11-29' },
+    { url: 'https://www.youtube.com/watch?v=fW9s4fRHQ7c', title: 'กินแคลเซียมเยอะๆ ทำให้สูงจริงไหม? ไขความลับ Growth Plate ตัวจริงเรื่องความสูง!', published: '2026-11-28' },
+    { url: 'https://www.youtube.com/watch?v=Ptp4hH6N1_4', title: 'กินของมันแล้วไปวิ่ง ช่วย "ล้างไขมันในเส้นเลือด" ได้จริงเหรอ? ⚠️🏃‍♂️', published: '2026-11-27' },
+    { url: 'https://www.youtube.com/watch?v=dAf8fYO6sy8', title: 'รู้ทัน "สารหนู (As)" คืออะไร? อันตรายแค่ไหน และป้องกันตัวอย่างไร 🔬💧', published: '2026-11-27' }
+  ],
   ig: 'https://www.instagram.com/reanchill'
 };
 
 let newsItems = [
-  { id: 'N1', date: '8 ธ.ค. 2026', tag: 'เปิดรับสมัคร', source: 'เว็บ', title: 'เปิดรับสมัครคอร์สออนไลน์ ป.6–ม.6 • สายสอบราชการ • สายสอบวิศวะ', body: 'แยกหลักสูตรชัดเจนตามสายและระดับชั้น แนบสลิปแล้วเปิดระบบภายในไม่เกิน 1 วัน', img: makeCover('เปิดรับสมัครรอบใหม่', 'ป.6–ม.6 • สายสอบราชการ • วิศวะ', '#39345c', '#d03113'), videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+  { id: 'N1', date: '8 ธ.ค. 2026', tag: 'เปิดรับสมัคร', source: 'เว็บ', title: 'เปิดรับสมัครคอร์สออนไลน์ ป.6–ม.6 • สายสอบราชการ • สายสอบวิศวะ', body: 'แยกหลักสูตรชัดเจนตามสายและระดับชั้น แนบสลิปแล้วเปิดระบบภายในไม่เกิน 1 วัน', img: makeCover('เปิดรับสมัครรอบใหม่', 'ป.6–ม.6 • สายสอบราชการ • วิศวะ', '#39345c', '#d03113'), videoUrl: 'https://www.youtube.com/@%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%8A%E0%B8%B4%E0%B8%A7%E0%B8%95%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%B4%E0%B8%99' },
   { id: 'N2', date: '5 ธ.ค. 2026', tag: 'สายสอบวิศวะ', source: 'LINE OA', title: 'เปิดจองคอร์สพิเศษสายสอบวิศวะ: TPAT3 + หุ่นยนต์ Arduino & วงจรไฟฟ้า', body: 'ปูพื้นฐานวิศวกรรมครบทั้งภาคทฤษฎีและปฏิบัติ พร้อมชีทเรียนออกแบบเฉพาะของเรียนชิว ติวเพลิน', img: makeCover('สายสอบวิศวะ (พิเศษ)', 'TPAT3 • หุ่นยนต์ & วงจรไฟฟ้า', '#d77e00', '#39345c'), videoUrl: '' },
   { id: 'N3', date: '1 ธ.ค. 2026', tag: 'ร้านหนังสือ', source: 'เว็บ', title: 'หนังสือสรุปพิมพ์สีใหม่ล่าสุด แถมรหัสทำข้อสอบออนไลน์ 3 เดือน', body: 'มีครบทั้งสายนักเรียน ป.6–ม.6 และคู่มือสายสอบราชการ พร้อมคลังข้อสอบเก็บสถิติส่วนตัว', img: makeCover('หนังสือสรุปพิมพ์สี', 'แถมรหัสคลังข้อสอบฟรี 3 เดือน', '#059669', '#39345c'), videoUrl: '' }
 ];
@@ -641,6 +652,40 @@ function getCourseLessonData(courseId, fallbackTitle) {
     };
   }
   return courseVideoLibrary[courseId];
+}
+
+// Systematic Course Video Preview Library (Managed by Admin, Shown on Homepage Cards & Registration Modal!)
+let coursePreviewLibrary = {
+  'C_P6': { enabled: true, title: 'ตัวอย่างการสอน: เทคนิคย้ายข้างสมการ ป.6 เข้า ม.1', duration: '04:30', url: '', sourceType: 'demo', highlights: 'ดูสไตล์การสอนจริง • ตัวอย่างชีทสรุปสี • วิธีเช็กคำตอบใน 10 วินาที', updatedAt: '19 ธ.ค. 2026' },
+  'C_M1': { enabled: true, title: 'ตัวอย่างการสอน: จำนวนเต็ม & เลขยกกำลัง ม.1', duration: '04:15', url: '', sourceType: 'demo', highlights: 'ปูพื้นฐาน ม.ต้น เข้าใจง่ายไม่ท่องจำ • พร้อมตัวอย่างโจทย์ออกสอบจริง', updatedAt: '19 ธ.ค. 2026' },
+  'C_M2': { enabled: true, title: 'ตัวอย่างการสอน: พีทาโกรัส & พหุนาม ม.2', duration: '05:00', url: '', sourceType: 'demo', highlights: 'จับจุดพลาดยอดฮิตในห้องสอบ • เทคนิคตัดช้อยส์ไวขึ้น 2 เท่า', updatedAt: '19 ธ.ค. 2026' },
+  'C_M3': { enabled: true, title: 'ตัวอย่างการสอน: สมการกำลังสอง & พาราโบลา เข้า ม.4', duration: '05:20', url: '', sourceType: 'demo', highlights: 'เก็งข้อสอบจริงเข้า ม.4 ห้องพิเศษ • อธิบายทีละขั้นเข้าใจทันที', updatedAt: '19 ธ.ค. 2026' },
+  'C_M4': { enabled: true, title: 'ตัวอย่างการสอน: เซต & กลศาสตร์แนวตรง ม.4', duration: '05:10', url: '', sourceType: 'demo', highlights: 'เข้าใจที่มาของสูตรฟิสิกส์-คณิต ม.ปลาย แบบเห็นภาพชัดเจน', updatedAt: '19 ธ.ค. 2026' },
+  'C_M5': { enabled: true, title: 'ตัวอย่างการสอน: ตรีโกณมิติ & เคมีปริมาณสารสัมพันธ์ ม.5', duration: '04:50', url: '', sourceType: 'demo', highlights: 'สรุปสูตรลัดพร้อมแผนภาพจำง่าย • บันทึกสไลด์ทบทวนได้', updatedAt: '19 ธ.ค. 2026' },
+  'C_M6': { enabled: true, title: 'ตัวอย่างการสอน: โค้งสุดท้าย A-Level คณิต–วิทย์ ม.6', duration: '06:00', url: '', sourceType: 'demo', highlights: 'ตะลุยข้อสอบจริงจับเวลา • เทคนิคเก็บคะแนนไวทุกบทสำคัญ', updatedAt: '19 ธ.ค. 2026' },
+  'C_GOV1': { enabled: true, title: 'ตัวอย่างการสอน: อนุกรม & เงื่อนไขสัญลักษณ์ สอบราชการ', duration: '05:30', url: '', sourceType: 'demo', highlights: 'ปูจากศูนย์จนสอบผ่านรอบเดียว • สูตรลัดทำเงื่อนไขสัญลักษณ์ไม่พลาด', updatedAt: '19 ธ.ค. 2026' },
+  'C_GOV2': { enabled: true, title: 'ตัวอย่างการสอน: ตะลุยโจทย์คณิตวิเคราะห์ สอบราชการ', duration: '04:45', url: '', sourceType: 'demo', highlights: 'วิเคราะห์ตารางข้อมูลและอนุกรมไวใน 1 นาทีต่อข้อ', updatedAt: '19 ธ.ค. 2026' },
+  'C_GOV3': { enabled: true, title: 'ตัวอย่างการสอน: สรุปกฎหมายข้าราชการ 6 ฉบับ & อังกฤษ', duration: '05:00', url: '', sourceType: 'demo', highlights: 'สรุปประเด็น พ.ร.บ. ออกสอบบ่อย + Grammar ตรงจุด', updatedAt: '19 ธ.ค. 2026' },
+  'C_ENG1': { enabled: true, title: 'ตัวอย่างการสอน: TPAT3 มิติสัมพันธ์ & กลศาสตร์วิศวะ', duration: '05:40', url: '', sourceType: 'demo', highlights: 'เทคนิคมองภาพฉาย 3 มิติใน 15 วิ • ครบทั้ง 5 พาร์ท TPAT3', updatedAt: '19 ธ.ค. 2026' },
+  'C_ENG2': { enabled: true, title: 'ตัวอย่างการสอน: ต่อวงจร Arduino / ESP32 ปั้นพอร์ตวิศวะ', duration: '04:55', url: '', sourceType: 'demo', highlights: 'สาธิตเขียนโค้ดและต่อเซ็นเซอร์จริง • พร้อมแนวทางทำ Portfolio รอบ 1', updatedAt: '19 ธ.ค. 2026' },
+  'C_ENG3': { enabled: true, title: 'ตัวอย่างการสอน: วิเคราะห์วงจร KVL/KCL & ฟิสิกส์วิศวะ', duration: '05:15', url: '', sourceType: 'demo', highlights: 'ปูพื้นฐานวิศวกรรมไฟฟ้า-เครื่องกลอย่างเป็นระบบ', updatedAt: '19 ธ.ค. 2026' }
+};
+
+function getCoursePreviewData(courseId, fallbackCourse) {
+  const c = fallbackCourse || courses.find(x => x.id === courseId);
+  if (!coursePreviewLibrary[courseId]) {
+    const isOnsite = c && c.cat === 'onsite';
+    coursePreviewLibrary[courseId] = {
+      enabled: !isOnsite,
+      title: `ตัวอย่างการสอน: ${c ? c.name : 'คอร์สเรียน'}`,
+      duration: '04:30',
+      url: '',
+      sourceType: 'demo',
+      highlights: 'ชมสไตล์การสอนจริงและตัวอย่างเนื้อหาก่อนตัดสินใจสมัครเรียน',
+      updatedAt: '19 ธ.ค. 2026'
+    };
+  }
+  return coursePreviewLibrary[courseId];
 }
 
 let stuActiveCourses = [

@@ -21,8 +21,20 @@ export async function onRequestPost(context) {
   const message = String(payload.message || '').trim();
   const audience = String(payload.audience || 'all').trim();
   const sentBy = String(payload.sentBy || 'แอดมิน').trim();
+  const allowNightSend = Boolean(payload.allowNightSend);
   if (!title || !message) {
     return jsonResponse({ ok: false, error: 'กรุณากรอกหัวข้อและข้อความประกาศ' }, 400);
+  }
+
+  // Quiet Hours Guard (21:00 – 08:00 น. เวลาไทย UTC+7) ป้องกันการส่งข้อความรบกวนผู้ปกครองตอนดึก!
+  const thaiHour = (new Date().getUTCHours() + 7) % 24;
+  if ((thaiHour >= 21 || thaiHour < 8) && !allowNightSend) {
+    return jsonResponse({
+      ok: false,
+      delivered: false,
+      blockedByQuietHours: true,
+      error: `ระบบล็อกการส่งประกาศช่วงเวลากลางคืน (${String(thaiHour).padStart(2, '0')}:xx น. • Quiet Hours 21:00–08:00 น.) เพื่อไม่ให้รบกวนผู้ปกครอง กรุณาส่งในช่วงเวลา 08:00–21:00 น. ครับ`,
+    }, 403);
   }
 
   const flexMsg = buildBroadcastFlex({

@@ -9,6 +9,7 @@
         <a href="#courses" onclick="jumpToCourseTrack('online'); return false;">สายนักเรียน</a>
         <a href="#courses" onclick="jumpToCourseTrack('ocsc'); return false;">สายสอบราชการ</a>
         <a href="#courses" onclick="jumpToCourseTrack('special'); return false;">สายสอบวิศวะ</a>
+        <a href="#shop" onclick="jumpToSection('shop'); return false;">ขายหนังสือ</a>
         <a href="#contact">ติดต่อเรา</a>
       </nav>
       <div class="nav-actions">
@@ -26,6 +27,7 @@
     <a href="#courses" onclick="toggleMobileMenu(false); jumpToCourseTrack('online'); return false;"><i data-lucide="graduation-cap"></i> สายนักเรียน (ป.6–ม.6)</a>
     <a href="#courses" onclick="toggleMobileMenu(false); jumpToCourseTrack('ocsc'); return false;"><i data-lucide="briefcase"></i> สายสอบราชการ</a>
     <a href="#courses" onclick="toggleMobileMenu(false); jumpToCourseTrack('special'); return false;"><i data-lucide="cpu"></i> สายสอบวิศวะ (คอร์สพิเศษ)</a>
+    <a href="#shop" onclick="toggleMobileMenu(false); jumpToSection('shop'); return false;"><i data-lucide="book-marked"></i> ขายหนังสือ</a>
     <a href="#contact" onclick="toggleMobileMenu(false)"><i data-lucide="phone"></i> ติดต่อเรา</a>
     <div class="mobile-drawer-actions">
       <button class="btn btn-orange" onclick="toggleMobileMenu(false); openRegisterModal()"><i data-lucide="file-pen-line"></i> สมัครเรียน</button>
@@ -44,7 +46,7 @@
         <h2 id="cmsHeroSlogan" style="font-size:1.28rem; color:#fde68a; margin-bottom:8px;">ติวสนุก เข้าใจลึก สอบติดมั่นใจ!</h2>
         <p id="cmsHeroDesc" style="color:#dbeafe; margin-bottom:8px; font-size:0.92rem;">ครบทุกสายการสอบ พร้อมหนังสือสรุปพิมพ์สี &amp; คลังข้อสอบออนไลน์</p>
         <div class="hero-chip-row">
-          <span class="hero-chip"><i data-lucide="graduation-cap" style="width:15px; height:15px; color:#fed190;"></i> ป.6–ม.6 Online &amp; สด</span>
+          <span class="hero-chip" id="heroChipStudent"><i data-lucide="graduation-cap" style="width:15px; height:15px; color:#fed190;"></i> ป.6–ม.6 Online &amp; สด</span>
           <span class="hero-chip"><i data-lucide="briefcase" style="width:15px; height:15px; color:#fca5a5;"></i> สายสอบราชการ</span>
           <span class="hero-chip"><i data-lucide="cpu" style="width:15px; height:15px; color:#6ee7b7;"></i> สายสอบวิศวะ</span>
         </div>
@@ -56,7 +58,7 @@
         </div>
 
         <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.8rem; color:#e0e7ff;">
-          <span style="display:inline-flex; align-items:center; gap:5px;"><i data-lucide="check-circle-2" style="color:var(--yellow-bright);"></i> <span id="cmsHeroBullet1">ชดเชยออนไลน์ฟรี 14 วัน</span></span>
+          <span id="heroOnsiteBulletWrap" style="display:inline-flex; align-items:center; gap:5px;"><i data-lucide="check-circle-2" style="color:var(--yellow-bright);"></i> <span id="cmsHeroBullet1">ชดเชยออนไลน์ฟรี 14 วัน</span></span>
           <span style="display:inline-flex; align-items:center; gap:5px;"><i data-lucide="clock" style="color:var(--orange-soft);"></i> <span id="cmsHeroBullet2">เปิดระบบไวใน 1 วัน</span></span>
         </div>
       </div>
@@ -123,8 +125,8 @@
         </div>
       </div>
 
-      <!-- PROMINENT LEGAL SMALL-GROUP CALLOUT BANNER (MAX 7 STUDENTS ON-SITE) -->
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:linear-gradient(135deg,#fff7ed,#fef3c7); border:2px solid var(--orange); border-left:8px solid var(--red); border-radius:16px; padding:14px 18px; margin-bottom:18px; box-shadow:0 6px 18px rgba(215,126,0,0.12);">
+      <!-- PROMINENT LEGAL SMALL-GROUP CALLOUT BANNER (MAX 7 STUDENTS ON-SITE — SHOWN ONLY WHEN EXECUTIVE SETS ON-SITE ACTIVE) -->
+      <div id="publicOnsiteCalloutBanner" style="display:none; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:linear-gradient(135deg,#fff7ed,#fef3c7); border:2px solid var(--orange); border-left:8px solid var(--red); border-radius:16px; padding:14px 18px; margin-bottom:18px; box-shadow:0 6px 18px rgba(215,126,0,0.12);">
         <div style="display:flex; align-items:center; gap:12px;">
           <div style="width:46px; height:46px; border-radius:13px; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;" aria-hidden="true"><i data-lucide="users" style="width:24px; height:24px;"></i></div>
           <div>
@@ -140,14 +142,14 @@
         <button class="tab-btn active-blue" id="catTab_online" onclick="setCourseCat('online')"><i data-lucide="graduation-cap"></i> สายนักเรียน (Online ป.6–ม.6)</button>
         <button class="tab-btn" id="catTab_ocsc" onclick="setCourseCat('ocsc')"><i data-lucide="briefcase"></i> สายสอบราชการ</button>
         <button class="tab-btn" id="catTab_special" onclick="setCourseCat('special')"><i data-lucide="cpu"></i> สายสอบวิศวะ (คอร์สพิเศษ)</button>
-        <button class="tab-btn" id="catTab_onsite" onclick="setCourseCat('onsite')"><i data-lucide="school"></i> เรียนสด On-site (ป.6–ม.6)</button>
+        <button class="tab-btn" id="catTab_onsite" style="display:none;" onclick="setCourseCat('onsite')"><i data-lucide="school"></i> เรียนสด On-site (ป.6–ม.6)</button>
       </div>
       <div id="courseGradeFilterBar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
       <div id="courseCategoryNote" style="margin-bottom:16px;"></div>
       <div id="publicCourseGrid" class="grid-3" style="margin-bottom:28px;"></div>
 
-      <!-- Editable On-site Rate Table -->
-      <div class="card">
+      <!-- Editable On-site Rate Table (SHOWN ONLY WHEN EXECUTIVE SETS ON-SITE ACTIVE) -->
+      <div class="card" id="publicOnsiteRateCard" style="display:none;">
         <div class="card-body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <h3 style="font-size:1.02rem; display:flex; align-items:center; gap:7px; color:var(--blue-deep);"><i data-lucide="credit-card" style="color:var(--orange);"></i> ตารางอัตราค่าบริการเรียนสด (On-site) &amp; เงื่อนไขชดเชย</h3>
@@ -252,34 +254,36 @@
       </div>
 
       <div class="grid-2" style="margin-bottom:24px;">
-        <!-- Facebook Page Preview Card -->
+        <!-- Facebook Page Real Embed Card -->
         <div class="social-card-fb">
           <div style="background:linear-gradient(135deg,#1877f2,#1e3a8a); color:#fff; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:11px;">
               <div style="width:46px; height:46px; border-radius:50%; background:#fff; color:#1877f2; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.35rem; flex-shrink:0;">f</div>
               <div>
-                <div style="font-weight:700; font-size:1rem;">เรียนชิว ติวเพลิน — นครปฐม</div>
-                <div style="font-size:0.76rem; color:#dbeafe;">เพจทางการ • ผู้ติดตาม 12.4K คน • ใกล้ รร.สิรินธรราชวิทยาลัย</div>
+                <div style="font-weight:700; font-size:1rem;">เรียนชิว ติวเพลิน — Facebook Page จริง</div>
+                <div style="font-size:0.76rem; color:#dbeafe;">เพจทางการ • เชื่อมต่อหน้าเพจ Facebook จริงโดยตรง</div>
               </div>
             </div>
-            <a id="cmsFbChannelBtn" href="https://www.facebook.com/profile.php?id=61592854474016" target="_blank" class="btn btn-sm" style="background:#fff; color:#1877f2;"><i data-lucide="external-link"></i> ไปที่เพจ Facebook</a>
+            <a id="cmsFbChannelBtn" href="https://www.facebook.com/profile.php?id=61592854474016" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#fff; color:#1877f2;"><i data-lucide="external-link"></i> เปิดเพจ Facebook จริง</a>
           </div>
-          <div style="padding:16px;" id="fbShowcaseFeed"></div>
+          <div style="padding:14px;" id="fbShowcaseFeed"></div>
         </div>
 
-        <!-- YouTube Channel Preview Card -->
+        <!-- YouTube Channel Real Embed Card -->
         <div class="social-card-yt">
           <div style="background:linear-gradient(135deg,#dc2626,#991b1b); color:#fff; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:11px;">
-              <div style="width:46px; height:46px; border-radius:14px; background:#fff; color:#dc2626; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="youtube" style="width:26px; height:26px;"></i></div>
+              <div style="width:46px; height:46px; border-radius:14px; background:#fff; color:#dc2626; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="#dc2626" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.6V8.4l6.25 3.6-6.25 3.6z"/></svg>
+              </div>
               <div>
-                <div style="font-weight:700; font-size:1rem;">เรียนชิว ติวเพลิน Official</div>
-                <div style="font-size:0.76rem; color:#fee2e2;">@เรียนชิวติวเพลิน • ติวฟรี ป.6–ม.6, สายสอบราชการ, สายสอบวิศวะ &amp; แนะแนวอาชีพ</div>
+                <div style="font-weight:700; font-size:1rem;">เรียนชิว ติวเพลิน — YouTube จริง</div>
+                <div style="font-size:0.76rem; color:#fee2e2;">@เรียนชิวติวเพลิน • ช่องทางการ เชื่อมต่อคลิปและช่องจริง</div>
               </div>
             </div>
-            <a id="cmsYtChannelBtn" href="https://www.youtube.com/@%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%8A%E0%B8%B4%E0%B8%A7%E0%B8%95%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%B4%E0%B8%99" target="_blank" class="btn btn-sm" style="background:#fff; color:#dc2626;"><i data-lucide="external-link"></i> ไปที่ช่อง YouTube</a>
+            <a id="cmsYtChannelBtn" href="https://www.youtube.com/@%E0%B9%80%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%8A%E0%B8%B4%E0%B8%A7%E0%B8%95%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%B4%E0%B8%99" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#fff; color:#dc2626;"><i data-lucide="external-link"></i> เปิดช่อง YouTube จริง</a>
           </div>
-          <div style="padding:16px;" id="ytShowcaseFeed"></div>
+          <div style="padding:14px;" id="ytShowcaseFeed"></div>
         </div>
       </div>
 

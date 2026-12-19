@@ -272,8 +272,47 @@
             <div class="form-group" style="margin-bottom:0;"><label>รูปแบบการสอบ</label><select id="examTypeSelect" class="form-control" onchange="loadExamSet()"><option value="Pre-test">Pre-test (ทดสอบก่อนเรียน)</option><option value="Post-test">Post-test (ทดสอบหลังเรียน)</option><option value="จับเวลาสอบจริง">จับเวลาสอบจำลอง</option></select></div>
           </div>
           <div id="examQuotaNotice" style="margin-bottom:10px;"></div>
+
+          <!-- 30-MINUTE COUNTDOWN EXAM TIMER BAR WITH PAUSE / RESUME -->
+          <div id="examCountdownBar" style="position:sticky; top:8px; z-index:25; background:linear-gradient(135deg,#1e1b4b,#39345c); color:#fff; border-radius:14px; padding:12px 16px; margin-bottom:12px; box-shadow:0 8px 22px rgba(42,38,71,0.22); border:1.5px solid rgba(254,209,144,0.35);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div id="examTimerIconWrap" style="width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <i data-lucide="timer" style="width:24px; height:24px; color:#fed190;"></i>
+                </div>
+                <div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span style="font-size:0.74rem; color:#dbeafe; font-weight:600;">นาฬิกาจับเวลาทำข้อสอบ (20 ข้อ • 30 นาที)</span>
+                    <span class="badge b-green" id="examTimerStatusBadge" style="font-size:0.68rem;">กำลังจับเวลา</span>
+                  </div>
+                  <div style="display:flex; align-items:baseline; gap:10px; margin-top:2px;">
+                    <span id="examTimerClock" style="font-size:1.75rem; font-weight:800; letter-spacing:0.06em; font-variant-numeric:tabular-nums; color:#fef08a; line-height:1.1;">30:00</span>
+                    <span id="examTimerSubHint" style="font-size:0.74rem; color:#cbd5e1;">หมดเวลาแล้วระบบจะส่งคำตอบอัตโนมัติ</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn btn-sm btn-yellow" id="btnExamPauseToggle" onclick="toggleExamTimerPause()"><i data-lucide="pause"></i> พักเวลา</button>
+                <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.25);" onclick="resetExamTimerOnly()" title="รีเซ็ตเวลาเป็น 30:00"><i data-lucide="rotate-ccw"></i> รีเซ็ตเวลา</button>
+              </div>
+            </div>
+            <div style="width:100%; height:7px; background:rgba(255,255,255,0.16); border-radius:999px; overflow:hidden; margin-top:9px;">
+              <div id="examTimerProgFill" style="width:100%; height:100%; background:linear-gradient(90deg,#10b981,#34d399); border-radius:999px; transition:width 0.8s linear, background 0.3s;"></div>
+            </div>
+          </div>
+
           <div id="examProgressDots" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px;"></div>
-          <div id="examQuestionArea"></div>
+          <div id="examQuestionWrap" style="position:relative;">
+            <div id="examPausedOverlay" style="display:none; position:absolute; inset:0; z-index:15; background:rgba(15,23,42,0.86); backdrop-filter:blur(6px); border-radius:14px; color:#fff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px 18px; min-height:260px;">
+              <div style="width:62px; height:62px; border-radius:50%; background:var(--yellow); color:#111827; display:flex; align-items:center; justify-content:center; margin-bottom:12px;">
+                <i data-lucide="pause" style="width:30px; height:30px;"></i>
+              </div>
+              <h3 style="color:#fff; margin-bottom:6px;">หยุดพักเวลาทำข้อสอบชั่วคราว</h3>
+              <p id="examPausedClockText" style="font-size:0.86rem; color:#fed190; margin-bottom:14px;">เวลาคงเหลือหยุดอยู่ที่ 30:00 นาที • ระบบซ่อนข้อสอบไว้ชั่วคราวระหว่างพัก</p>
+              <button type="button" class="btn btn-green" onclick="toggleExamTimerPause()"><i data-lucide="play"></i> ทำข้อสอบต่อ (เริ่มนับเวลาต่อ)</button>
+            </div>
+            <div id="examQuestionArea"></div>
+          </div>
           <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
             <button class="btn btn-blue" style="flex:1;" onclick="submitOnlineExam()"><i data-lucide="check-circle"></i> ส่งคำตอบ &amp; ดูเฉลยละเอียด</button>
             <button class="btn btn-outline" onclick="loadExamSet(true)"><i data-lucide="shuffle"></i> สุ่มข้อสอบใหม่</button>

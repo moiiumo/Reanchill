@@ -87,6 +87,21 @@ export async function onRequestPost(context) {
   });
 
   if (pushRes.ok) {
+    // เปิดสิทธิ์ให้ผู้ปกครองกดรีวิวและพิมพ์ข้อเสนอแนะกลับได้อัตโนมัติทันทีหลังได้รับรายงาน!
+    await supabaseServerRequest(env, 'PATCH', 'line_contacts', {
+      query: `line_user_id=eq.${encodeURIComponent(targetUserId)}`,
+      prefer: 'return=minimal',
+      body: {
+        pending_review_meta: {
+          tutorId: payload.tutorId || 'T1',
+          tutorName: payload.tutorName || 'ครูผู้สอน',
+          studentName: payload.studentName || 'นักเรียน',
+          awaitingComment: false,
+          sentAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        },
+      },
+    });
     await supabaseServerRequest(env, 'POST', 'line_messages', {
       prefer: 'return=minimal',
       body: {

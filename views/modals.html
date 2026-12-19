@@ -87,7 +87,7 @@
 
 <!-- DEDICATED BOOK ORDER MODAL (SEPARATE FROM COURSE REGISTRATION!) -->
 <div id="bookOrderModal" class="modal-backdrop">
-  <div class="modal-box" style="max-width:580px;">
+  <div class="modal-box" style="max-width:650px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <div>
         <span class="badge b-green"><i data-lucide="shopping-bag"></i> สั่งซื้อหนังสือสรุป (แยกจากการสมัครคอร์สเรียน)</span>
@@ -113,7 +113,125 @@
       <div class="form-group"><label>เบอร์โทรติดต่อ *</label><input id="boBuyerPhone" class="form-control" placeholder="08x-xxx-xxxx" /></div>
       <div class="form-group"><label>จำนวนเล่ม</label><input type="number" id="boQty" class="form-control" value="1" min="1" max="20" oninput="updateBookOrderTotal()" /></div>
     </div>
-    <div class="form-group"><label>ที่อยู่จัดส่งหนังสือและรหัสไปรษณีย์ *</label><textarea id="boAddress" class="form-control" rows="2" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea></div>
+
+    <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:12px 14px; margin-bottom:12px;">
+      <div style="font-weight:700; font-size:0.84rem; color:var(--blue-deep); margin-bottom:9px; display:flex; align-items:center; gap:6px;">
+        <i data-lucide="map-pin" style="width:16px; height:16px; color:var(--green);"></i> ที่อยู่จัดส่งหนังสือ (กรอกแยกช่องเพื่อความถูกต้องในการจ่าหน้าพัสดุ)
+      </div>
+      <div class="form-row-3">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>บ้านเลขที่ / อาคาร / หมู่บ้าน *</label>
+          <input id="boAddrHouse" class="form-control" placeholder="เช่น 88/12 มบ.สุขใจ" />
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>หมู่ที่</label>
+          <input id="boAddrMoo" class="form-control" placeholder="เช่น 4 (ไม่มีเว้นว่าง)" />
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>ซอย / ถนน</label>
+          <input id="boAddrRoad" class="form-control" placeholder="เช่น ถ.ราชมรรคา" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>ตำบล / แขวง *</label>
+          <input id="boAddrSubdistrict" class="form-control" placeholder="เช่น พระปฐมเจดีย์" />
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>อำเภอ / เขต *</label>
+          <input id="boAddrDistrict" class="form-control" placeholder="เช่น เมืองนครปฐม" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>จังหวัด *</label>
+          <select id="boAddrProvince" class="form-control">
+            <option value="">-- เลือกจังหวัด --</option>
+            <option value="นครปฐม">นครปฐม</option>
+            <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
+            <option value="นนทบุรี">นนทบุรี</option>
+            <option value="ปทุมธานี">ปทุมธานี</option>
+            <option value="สมุทรปราการ">สมุทรปราการ</option>
+            <option value="สมุทรสาคร">สมุทรสาคร</option>
+            <option value="กระบี่">กระบี่</option>
+            <option value="กาญจนบุรี">กาญจนบุรี</option>
+            <option value="กาฬสินธุ์">กาฬสินธุ์</option>
+            <option value="กำแพงเพชร">กำแพงเพชร</option>
+            <option value="ขอนแก่น">ขอนแก่น</option>
+            <option value="จันทบุรี">จันทบุรี</option>
+            <option value="ฉะเชิงเทรา">ฉะเชิงเทรา</option>
+            <option value="ชลบุรี">ชลบุรี</option>
+            <option value="ชัยนาท">ชัยนาท</option>
+            <option value="ชัยภูมิ">ชัยภูมิ</option>
+            <option value="ชุมพร">ชุมพร</option>
+            <option value="เชียงราย">เชียงราย</option>
+            <option value="เชียงใหม่">เชียงใหม่</option>
+            <option value="ตรัง">ตรัง</option>
+            <option value="ตราด">ตราด</option>
+            <option value="ตาก">ตาก</option>
+            <option value="นครนายก">นครนายก</option>
+            <option value="นครพนม">นครพนม</option>
+            <option value="นครราชสีมา">นครราชสีมา</option>
+            <option value="นครศรีธรรมราช">นครศรีธรรมราช</option>
+            <option value="นครสวรรค์">นครสวรรค์</option>
+            <option value="นราธิวาส">นราธิวาส</option>
+            <option value="น่าน">น่าน</option>
+            <option value="บึงกาฬ">บึงกาฬ</option>
+            <option value="บุรีรัมย์">บุรีรัมย์</option>
+            <option value="ประจวบคีรีขันธ์">ประจวบคีรีขันธ์</option>
+            <option value="ปราจีนบุรี">ปราจีนบุรี</option>
+            <option value="ปัตตานี">ปัตตานี</option>
+            <option value="พระนครศรีอยุธยา">พระนครศรีอยุธยา</option>
+            <option value="พะเยา">พะเยา</option>
+            <option value="พังงา">พังงา</option>
+            <option value="พัทลุง">พัทลุง</option>
+            <option value="พิจิตร">พิจิตร</option>
+            <option value="พิษณุโลก">พิษณุโลก</option>
+            <option value="เพชรบุรี">เพชรบุรี</option>
+            <option value="เพชรบูรณ์">เพชรบูรณ์</option>
+            <option value="แพร่">แพร่</option>
+            <option value="ภูเก็ต">ภูเก็ต</option>
+            <option value="มหาสารคาม">มหาสารคาม</option>
+            <option value="มุกดาหาร">มุกดาหาร</option>
+            <option value="แม่ฮ่องสอน">แม่ฮ่องสอน</option>
+            <option value="ยโสธร">ยโสธร</option>
+            <option value="ยะลา">ยะลา</option>
+            <option value="ร้อยเอ็ด">ร้อยเอ็ด</option>
+            <option value="ระนอง">ระนอง</option>
+            <option value="ระยอง">ระยอง</option>
+            <option value="ราชบุรี">ราชบุรี</option>
+            <option value="ลพบุรี">ลพบุรี</option>
+            <option value="ลำปาง">ลำปาง</option>
+            <option value="ลำพูน">ลำพูน</option>
+            <option value="เลย">เลย</option>
+            <option value="ศรีสะเกษ">ศรีสะเกษ</option>
+            <option value="สกลนคร">สกลนคร</option>
+            <option value="สงขลา">สงขลา</option>
+            <option value="สตูล">สตูล</option>
+            <option value="สมุทรสงคราม">สมุทรสงคราม</option>
+            <option value="สระแก้ว">สระแก้ว</option>
+            <option value="สระบุรี">สระบุรี</option>
+            <option value="สิงห์บุรี">สิงห์บุรี</option>
+            <option value="สุโขทัย">สุโขทัย</option>
+            <option value="สุพรรณบุรี">สุพรรณบุรี</option>
+            <option value="สุราษฎร์ธานี">สุราษฎร์ธานี</option>
+            <option value="สุรินทร์">สุรินทร์</option>
+            <option value="หนองคาย">หนองคาย</option>
+            <option value="หนองบัวลำภู">หนองบัวลำภู</option>
+            <option value="อ่างทอง">อ่างทอง</option>
+            <option value="อำนาจเจริญ">อำนาจเจริญ</option>
+            <option value="อุดรธานี">อุดรธานี</option>
+            <option value="อุตรดิตถ์">อุตรดิตถ์</option>
+            <option value="อุทัยธานี">อุทัยธานี</option>
+            <option value="อุบลราชธานี">อุบลราชธานี</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>รหัสไปรษณีย์ (5 หลัก) *</label>
+          <input id="boAddrZip" class="form-control" maxlength="5" inputmode="numeric" placeholder="เช่น 73000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,5)" />
+        </div>
+      </div>
+    </div>
 
     <div style="background:var(--yellow-bg); border:1.5px solid var(--yellow); border-radius:14px; padding:12px; margin-bottom:12px;">
       <div style="font-weight:700; color:#92400e; font-size:0.86rem; margin-bottom:4px;">ชำระเงินผ่าน PromptPay QR &amp; แนบสลิปโอนเงิน (จำเป็นต้องส่ง *)</div>
@@ -169,6 +287,30 @@
       </div>
       <div id="regCourseCardsGrid" class="grid-2" style="max-height:240px; overflow-y:auto; padding:4px;"></div>
       <input type="hidden" id="regMode" value="online" />
+    </div>
+
+    <!-- INLINE COURSE VIDEO PREVIEW INSIDE REGISTRATION MODAL -->
+    <div id="regCoursePreviewBox" style="display:none; background:linear-gradient(135deg,#f8faff,#fffaf2); border:1.5px solid #c7d2fe; border-radius:14px; padding:12px 14px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:200px;">
+          <div style="width:40px; height:40px; border-radius:11px; background:linear-gradient(135deg,var(--orange),var(--red)); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i data-lucide="play-circle" style="width:21px; height:21px;"></i>
+          </div>
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge b-orange" style="font-size:0.68rem;">คลิปพรีวิวคอร์สนี้</span>
+              <span id="regPvDurationBadge" class="badge b-blue" style="font-size:0.68rem;">04:30</span>
+              <span id="regPvSourceBadge" class="badge b-gray" style="font-size:0.68rem;"></span>
+            </div>
+            <div id="regPvTitle" style="font-weight:700; font-size:0.88rem; color:var(--blue-deep); margin-top:2px;"></div>
+            <div id="regPvHighlights" style="font-size:0.75rem; color:var(--gray-muted);"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-orange" id="regPvToggleBtn" onclick="toggleRegCoursePreviewPlayer()">
+          <i data-lucide="play"></i> ดูคลิปพรีวิวคอร์สนี้
+        </button>
+      </div>
+      <div id="regCoursePreviewPlayerWrap" style="display:none; margin-top:10px; border-radius:12px; overflow:hidden; background:#0f172a; border:1.5px solid #334155;"></div>
     </div>
 
     <!-- NEW ACCOUNT vs EXISTING ACCOUNT TOGGLE -->
@@ -380,9 +522,9 @@
   </div>
 </div>
 
-<!-- Printable PDF Document Modal (On-site Application Form & Tuition Receipt) -->
+<!-- Printable PDF Document Modal (On-site Application Form, Tuition Receipt & Standard A4 OMR Sheet) -->
 <div id="docPrintModal" class="modal-backdrop">
-  <div class="modal-box" style="max-width:760px;">
+  <div class="modal-box" style="max-width:840px;">
     <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
       <h3 id="docPrintModalTitle" style="color:var(--blue-deep);">เอกสารพร้อมพิมพ์ (PDF)</h3>
       <div style="display:flex; gap:8px;">
@@ -498,6 +640,102 @@
       <i data-lucide="message-circle"></i> กดเชื่อม LINE OA รับรายงานการเรียนทันที
     </a>
     <button type="button" class="btn btn-sm btn-outline" style="width:100%; justify-content:center;" onclick="closeModal('lineLinkSuccessModal')">ปิดหน้าต่างนี้</button>
+  </div>
+</div>
+
+<!-- COURSE VIDEO PREVIEW MODAL (HOMEPAGE & ADMIN TEST) -->
+<div id="coursePreviewModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:740px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+          <span class="badge b-orange" id="cpvTrackBadge"><i data-lucide="play-circle"></i> คลิปพรีวิวคอร์สเรียน</span>
+          <span class="badge b-blue" id="cpvDurationBadge">04:30</span>
+          <span class="badge b-green" id="cpvPriceBadge"></span>
+        </div>
+        <h3 id="cpvCourseTitle" style="color:var(--blue-deep); font-size:1.12rem;">พรีวิวคอร์สเรียน</h3>
+        <div id="cpvPreviewTitle" style="font-size:0.82rem; color:var(--orange); font-weight:600; margin-top:2px;"></div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeCoursePreviewModal()"><i data-lucide="x"></i> ปิด</button>
+    </div>
+
+    <div id="cpvPlayerStage" style="border-radius:16px; overflow:hidden; background:#0f172a; border:1.5px solid #334155; margin-bottom:12px;"></div>
+
+    <div id="cpvHighlightsBox" style="background:var(--blue-bg); border:1px solid #c7d2fe; border-radius:12px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; color:var(--blue-deep);"></div>
+
+    <div style="background:#fff; border:1px solid var(--gray-border); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+      <div style="font-weight:700; font-size:0.86rem; color:var(--blue-deep); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+        <i data-lucide="list-video" style="color:var(--orange);"></i> สารบัญบทเรียนภายในคอร์สนี้
+      </div>
+      <div id="cpvPartsSummaryList" style="display:flex; flex-direction:column; gap:6px; max-height:170px; overflow-y:auto;"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-orange" id="cpvRegisterBtn" style="flex:1; padding:12px; font-size:0.94rem;">
+        <i data-lucide="file-pen-line"></i> สมัครเรียนคอร์สนี้เลย
+      </button>
+      <button type="button" class="btn btn-outline" onclick="closeCoursePreviewModal()">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DIRECT ON-SITE ENROLLMENT MODAL (BYPASSES PUBLIC SCREEN WHEN ON-SITE IS NON-ACTIVE!) -->
+<div id="adminDirectOnsiteModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:660px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+      <div>
+        <span class="badge b-orange"><i data-lucide="school"></i> Admin Direct Enrollment • คอร์สเรียนสด On-site</span>
+        <h3 style="color:var(--blue-deep); margin-top:4px;">รับสมัครนักเรียนคอร์สสดเพิ่มเข้าเรียนโดยตรงผ่านแอดมิน</h3>
+        <div style="font-size:0.78rem; color:var(--gray-muted);">ใช้รับสมัครเด็กที่ทักสอบถามมาทาง LINE OA / โทรศัพท์ / หน้าร้าน โดยไม่ต้องเปิดคอร์สสดบนหน้าเว็บหลัก</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('adminDirectOnsiteModal')"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>เลือกคอร์สเรียนสด On-site *</label>
+        <select id="adoCourseSelect" class="form-control" onchange="onChangeAdminDirectOnsiteCourse()"></select>
+      </div>
+      <div class="form-group">
+        <label>จัดเข้าห้องเรียน On-site *</label>
+        <select id="adoRoomSelect" class="form-control"></select>
+      </div>
+    </div>
+
+    <div class="form-row-3">
+      <div class="form-group"><label>ชื่อเล่นนักเรียน *</label><input id="adoNick" class="form-control" placeholder="เช่น น้องมินนี่" /></div>
+      <div class="form-group"><label>ชื่อ-นามสกุล นักเรียน *</label><input id="adoFull" class="form-control" placeholder="ด.ญ.มินตรา เรียนดี" /></div>
+      <div class="form-group"><label>ระดับชั้น</label><select id="adoGrade" class="form-control"><option>ป.6</option><option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option></select></div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label>โรงเรียน &amp; จังหวัด</label><input id="adoSchool" class="form-control" placeholder="สิรินธรราชวิทยาลัย (นครปฐม)" /></div>
+      <div class="form-group"><label>ผู้ปกครอง &amp; เบอร์โทรติดต่อ *</label><input id="adoParent" class="form-control" placeholder="คุณแม่นภา 089-xxx-xxxx" /></div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label>อาหาร / ยาที่แพ้</label><input id="adoAllergy" class="form-control" value="ไม่มี" /></div>
+      <div class="form-group"><label>รหัสสอบ OMR (4 หลัก — เจนให้อัตโนมัติ)</label><div style="display:flex; gap:6px;"><input id="adoExamCode" class="form-control" maxlength="4" style="font-family:monospace; font-weight:700;" /><button type="button" class="btn btn-sm btn-outline" onclick="adoExamCode.value = generateNextExamCode();">สุ่มใหม่</button></div></div>
+    </div>
+
+    <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+      <div style="font-weight:700; font-size:0.84rem; color:#065f46; margin-bottom:8px;"><i data-lucide="wallet" style="vertical-align:-3px;"></i> การชำระเงิน &amp; บันทึกเข้าบัญชีผู้บริหาร</div>
+      <div class="form-row-3">
+        <div class="form-group" style="margin-bottom:0;"><label>ช่องทางรับชำระ</label><select id="adoPayChannel" class="form-control"><option value="bank_transfer">โอนผ่านบัญชี / LINE OA</option><option value="cash_counter">เงินสดหน้าเคาน์เตอร์ (ออกใบเสร็จ)</option></select></div>
+        <div class="form-group" style="margin-bottom:0;"><label>ยอดชำระ (บาท)</label><input type="number" id="adoAmount" class="form-control" value="1200" min="0" /></div>
+        <div class="form-group" style="margin-bottom:0;"><label>วันที่สมัคร / รับชำระ</label><input type="date" id="adoDate" class="form-control" /></div>
+      </div>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:9px; font-size:0.8rem;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="adoRecordLedger" checked /> บันทึกรายรับเข้าสมุดบัญชี &amp; ออกใบเสร็จอัตโนมัติ</label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="adoCreateAccount" checked /> สร้างบัญชีนักเรียนเข้าพอร์ทัล (รหัสเริ่มต้น 123456)</label>
+      </div>
+    </div>
+
+    <div class="form-group"><label>หมายเหตุเพิ่มเติม (เช่น สมัครผ่าน LINE OA / รอบเรียนที่ตกลง)</label><input id="adoNote" class="form-control" placeholder="เช่น สมัครผ่านแอดมินทาง LINE OA • รอบวันเสาร์ 09:00 น." /></div>
+
+    <button type="button" class="btn btn-orange" style="width:100%; padding:12px; font-size:0.94rem;" onclick="submitAdminDirectOnsiteEnroll()">
+      <i data-lucide="user-check"></i> ยืนยันเพิ่มนักเรียนคอร์สสดเข้าเรียนทันที
+    </button>
   </div>
 </div>
 

@@ -37,7 +37,9 @@ function playNotifChime() {
 function stopAdminContinuousAlarm() {
   if (adminAlarmLoopId) { clearInterval(adminAlarmLoopId); adminAlarmLoopId = null; }
   if (adminTitleFlashId) { clearInterval(adminTitleFlashId); adminTitleFlashId = null; }
-  document.title = BASE_DOC_TITLE;
+  document.title = (typeof isOnsitePublicActive === 'function' && !isOnsitePublicActive())
+    ? BASE_DOC_TITLE.replace(/\s*ติวสด\s*/g, ' ').replace(/\s+/g, ' ').trim()
+    : BASE_DOC_TITLE;
   if (document.getElementById('adminLiveAlertFloat')) adminLiveAlertFloat.classList.remove('show');
   if (document.getElementById('adminPersistentAlarmBar')) adminPersistentAlarmBar.classList.remove('active');
 }

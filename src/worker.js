@@ -1,10 +1,13 @@
 /**
  * Cloudflare Worker Entrypoint for Reanchill (เรียนชิว ติวเพลิน)
- * รวมทั้ง API Routes (/api/config, /api/health, /api/line/*) และ Static Assets (index.html, css/, js/, views/, assets/)
+ * รวมทั้ง API Routes (/api/config, /api/health, /api/media/*, /api/line/*),
+ * Daily Cron Trigger (Keep-Alive Supabase Free Tier) และ Static Assets (index.html, css/, js/, views/, assets/)
  * ทำงานได้ทันทีเมื่อ Cloudflare Workers Builds รันคำสั่ง `npx wrangler deploy`
  */
 import { onRequestGet as handleConfig } from '../functions/api/config.js';
-import { onRequestGet as handleHealth } from '../functions/api/health.js';
+import { onRequestGet as handleHealth, pingSupabaseHealth } from '../functions/api/health.js';
+import { handleMediaRequest } from '../functions/api/media.js';
+import { onRequestGet as handleYoutubeSocial } from '../functions/api/social/youtube.js';
 import { onRequestGet as handleLineStatus } from '../functions/api/line/status.js';
 import {
   onRequestGet as handleLineWebhookGet,
@@ -41,6 +44,8 @@ export default {
     // 1. API Routes
     if (path === '/api/config' && method === 'GET') return handleConfig(context);
     if (path === '/api/health' && method === 'GET') return handleHealth(context);
+    if (path === '/api/media' || path.startsWith('/api/media/')) return handleMediaRequest(context);
+    if (path === '/api/social/youtube' && method === 'GET') return handleYoutubeSocial(context);
     if (path === '/api/line/status' && method === 'GET') return handleLineStatus(context);
     if (path === '/api/line/webhook') {
       if (method === 'GET') return handleLineWebhookGet(context);
@@ -72,5 +77,25 @@ export default {
     }
 
     return new Response('Reanchill Worker running (ASSETS binding not found)', { status: 200 });
+  },
+
+  // Daily Cron Trigger (0 1 * * * = 08:00 น. เวลาไทย): ยิง ping Supabase ทุกวันกันโปรเจกต์ฟรีโดน Pause
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(
+      (async () => {
+        const res = await pingSupabaseHealth(env);
+        console.log(
+          JSON.stringify({
+            event: 'cron_supabase_keepalive',
+            cron: controller.cron,
+            scheduledTime: new Date(controller.scheduledTime).toISOString(),
+            configured: res.configured,
+            supabaseReachable: res.supabaseReachable,
+            supabaseStatus: res.supabaseStatus,
+            error: res.error,
+          })
+        );
+      })()
+    );
   },
 };

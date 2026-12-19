@@ -36,6 +36,21 @@ document.addEventListener('keydown', e => {
   }
 });
 
+function getVisibleStudentCourses() {
+  const onsiteOk = typeof isOnsitePublicActive !== 'function' || isOnsitePublicActive();
+  return stuActiveCourses.filter(c => {
+    if (onsiteOk) return true;
+    const text = `${c.cat || ''} ${c.badge || ''} ${c.title || ''}`.toLowerCase();
+    return !text.includes('on-site') && !text.includes('onsite') && !text.includes('เรียนสด') && !text.includes('ชดเชย');
+  });
+}
+
+function getStudentCourseCover(courseId, title) {
+  const matched = (typeof courses !== 'undefined' ? courses : []).find(x => x.id === courseId);
+  if (matched && matched.img) return matched.img;
+  return makeCover((title || 'คอร์สเรียน').slice(0, 18), 'คอร์สออนไลน์', '#39345c', '#d77e00');
+}
+
 function renderStudentPortal() {
   stuSidebarName.textContent = `${currentStudentProfile.nick} (${currentStudentProfile.grade})`;
   if (document.getElementById('stuDashGreeting')) stuDashGreeting.textContent = `สวัสดีครับ ${currentStudentProfile.nick}! พร้อมลุยบทเรียนวันนี้หรือยัง?`;
@@ -46,12 +61,13 @@ function renderStudentPortal() {
   stuProfPhone.value = currentStudentProfile.phone;
   if (document.getElementById('stuProfEmail')) stuProfEmail.value = currentStudentProfile.email || 'tonkla@reanchill.ac.th';
 
-  stuDashCourseCount.textContent = stuActiveCourses.length + ' คอร์ส';
+  const visCourses = getVisibleStudentCourses();
+  stuDashCourseCount.textContent = visCourses.length + ' คอร์ส';
   const totalRem = redeemedExamPasses.reduce((a, p) => a + p.remainingAttempts, 0);
   stuDashExamQuota.textContent = redeemedExamPasses.length ? `เหลือ ${totalRem} ครั้ง (${redeemedExamPasses.length} เล่ม)` : 'กรอกรหัสหนังสือด้านล่าง';
 
   // Aggregate real completed parts across unique enrolled courses + render Continue Watching card
-  const uniqCids = [...new Set(stuActiveCourses.map(c => c.courseId || 'C_P6'))];
+  const uniqCids = [...new Set(visCourses.map(c => c.courseId || 'C_P6'))];
   let sumDone = 0, sumAll = 0;
   uniqCids.forEach(cid => { const st = getCourseProgressSummary(cid); sumDone += st.doneCnt; sumAll += st.totalParts; });
   const overallPct = sumAll ? Math.round((sumDone / sumAll) * 100) : 0;
@@ -78,9 +94,10 @@ function renderStudentPortal() {
     </div>`;
   }).join('');
 
-  stuSidebarCourseList.innerHTML = stuActiveCourses.map((c, i) => {
+  stuSidebarCourseList.innerHTML = visCourses.map((c) => {
+    const origIdx = stuActiveCourses.indexOf(c);
     const cp = getCourseProgressSummary(c.courseId || 'C_P6', c.title);
-    return `<div class="sb-course-pill" onclick="openStuCourse(${i})">
+    return `<div class="sb-course-pill" onclick="openStuCourse(${origIdx})">
       <div style="font-weight:600; color:#39345c;">${escHtml(c.title)}</div>
       <div style="display:flex; justify-content:space-between; margin-top:3px; color:#777389; font-size:0.7rem;">
         <span style="color:${cp.allDone ? '#059669' : '#d77e00'}; font-weight:600;">${cp.allDone ? '✓ จบครบ ' + cp.totalParts + ' พาร์ท' : 'ผ่าน ' + cp.doneCnt + '/' + cp.totalParts + ' พาร์ท'}</span>
@@ -90,22 +107,26 @@ function renderStudentPortal() {
     </div>`;
   }).join('');
 
-  const cats = [...new Set(stuActiveCourses.map(c => c.cat))];
+  const cats = [...new Set(visCourses.map(c => c.cat))];
   stuExpiryGroupedBox.innerHTML = cats.map(cat => {
-    const list = stuActiveCourses.filter(c => c.cat === cat);
+    const list = visCourses.filter(c => c.cat === cat);
     return `<div style="background:#f8f9fc; border:1px solid #e6e7ef; border-radius:12px; padding:11px;"><div style="font-weight:700; font-size:0.84rem; color:var(--blue-deep); margin-bottom:7px;">${escHtml(cat)}</div>${list.map(c => {
       const cIdx = stuActiveCourses.indexOf(c);
       const cp = getCourseProgressSummary(c.courseId || 'C_P6', c.title);
+      const coverImg = getStudentCourseCover(c.courseId || 'C_P6', c.title);
       const urg = c.daysLeft <= 14;
       const resumeText = cp.allDone
         ? 'เรียนผ่านครบทุกพาร์ทแล้ว ✓'
         : (cp.resumeSec > 0 && cp.resumePart ? `เรียนค้างไว้ที่ ${cp.resumePart.label} นาที ${fmtSec(cp.resumeSec)}` : (cp.resumePart ? `ถัดไป: ${cp.resumePart.label}` : 'พร้อมเริ่มเรียน'));
       return `<div style="background:#fff; border:1px solid #e6e7ef; border-radius:10px; padding:10px 12px; margin-bottom:6px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <div>
-            <strong style="font-size:0.85rem;">${escHtml(c.title)}</strong>
-            <div style="font-size:0.74rem; color:${cp.allDone ? '#059669' : '#9a3412'}; margin-top:2px;">
-              <strong>ผ่านแล้ว ${cp.doneCnt}/${cp.totalParts} พาร์ท (${cp.pct}%)</strong> • ${escHtml(resumeText)}
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:11px; flex:1; min-width:220px;">
+            <img src="${coverImg}" alt="${escHtml(c.title)}" style="width:78px; height:52px; object-fit:cover; border-radius:9px; border:1px solid #e2e8f0; flex-shrink:0;" />
+            <div style="min-width:0;">
+              <strong style="font-size:0.85rem; color:var(--blue-deep);">${escHtml(c.title)}</strong>
+              <div style="font-size:0.74rem; color:${cp.allDone ? '#059669' : '#9a3412'}; margin-top:2px;">
+                <strong>ผ่านแล้ว ${cp.doneCnt}/${cp.totalParts} พาร์ท (${cp.pct}%)</strong> • ${escHtml(resumeText)}
+              </div>
             </div>
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -125,6 +146,11 @@ function switchExamSubTab(sub, btn) {
   document.getElementById('examSub_' + sub).style.display = 'block';
   document.querySelectorAll('#stu_exam .subtab-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (sub === 'room') {
+    if (!examTimerSubmitted && !examTimerInterval && !examTimerPaused) startExamCountdownTimer(examTimerLeftSec || EXAM_DEFAULT_DURATION_SEC);
+  } else {
+    stopExamCountdownTimer();
+  }
   refreshIcons();
 }
 function openExamStatsTab() { switchStuTab('exam'); switchExamSubTab('stats', document.getElementById('examSubBtn_stats')); }
@@ -139,16 +165,18 @@ function switchStuTab(tab, btn) {
   document.getElementById('stu_' + tab).style.display = 'block';
   if (btn) { document.querySelectorAll('#portal_student .sb-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
   closePortalDrawers();
+  if (tab !== 'exam') stopExamCountdownTimer();
   if (tab === 'exam') renderStudentExamArea();
   refreshIcons();
 }
 function renderContinueWatchingCard() {
   const el = document.getElementById('stuContinueWatchingCard'); if (!el) return;
+  const visCourses = getVisibleStudentCourses();
   const lw = stuProgressState.lastWatched || { courseId: 'C_P6', partId: 'P3', lastSec: 860 };
-  let cIdx = stuActiveCourses.findIndex(c => (c.courseId || 'C_P6') === lw.courseId);
-  if (cIdx < 0) cIdx = 0;
-  const c = stuActiveCourses[cIdx]; if (!c) { el.innerHTML = ''; return; }
+  let c = visCourses.find(x => (x.courseId || 'C_P6') === lw.courseId) || visCourses[0];
+  if (!c) { el.innerHTML = ''; return; }
   const cid = c.courseId || 'C_P6';
+  const coverImg = getStudentCourseCover(cid, c.title);
   const lesson = getCourseLessonData(cid, c.title);
   const cp = getCourseProgressSummary(cid, c.title);
   let pIdx = (lesson.parts || []).findIndex(pt => pt.id === lw.partId);
@@ -157,17 +185,26 @@ function renderContinueWatchingCard() {
   if (!pt) { el.innerHTML = ''; return; }
   const pr = getPartProgress(cid, pt);
   el.innerHTML = `<div class="card" style="border:1.5px solid #fdba74; background:linear-gradient(135deg, #fffaf2 0%, #ffffff 55%);"><div class="card-body">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-      <div style="flex:1; min-width:240px;">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
-          <span class="badge b-orange"><i data-lucide="history"></i> เรียนต่อจากที่ค้างไว้ล่าสุด</span>
-          <span class="badge b-green">ผ่านแล้ว ${cp.doneCnt} / ${cp.totalParts} พาร์ท (${cp.pct}%)</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+      <div style="display:flex; align-items:center; gap:14px; flex:1; min-width:260px; flex-wrap:wrap;">
+        <div onclick="resumeLastWatchedLesson()" style="position:relative; width:146px; height:96px; border-radius:13px; overflow:hidden; border:2px solid #fed7aa; box-shadow:0 6px 16px rgba(215,126,0,0.16); flex-shrink:0; cursor:pointer;">
+          <img src="${coverImg}" alt="${escHtml(c.title)}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <div style="position:absolute; inset:0; background:rgba(15,23,42,0.28); display:flex; align-items:center; justify-content:center;">
+            <div style="width:38px; height:38px; border-radius:50%; background:rgba(215,126,0,0.92); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.28);"><i data-lucide="play" style="width:18px; height:18px;"></i></div>
+          </div>
+          <span style="position:absolute; bottom:5px; right:6px; background:rgba(15,23,42,0.78); color:#fef08a; font-size:0.65rem; font-weight:700; padding:1px 6px; border-radius:6px;">${pr.pct}%</span>
         </div>
-        <h3 style="font-size:1rem; color:var(--blue-deep); margin-bottom:3px;">${escHtml(c.title)}</h3>
-        <div style="font-size:0.82rem; color:#9a3412; font-weight:600;">
-          ${pr.completed ? `✓ ${escHtml(pt.label)}: ${escHtml(pt.title)} (เรียนผ่านแล้ว)` : `▶ ค้างไว้ที่ ${escHtml(pt.label)}: ${escHtml(pt.title)} — นาทีที่ <strong>${fmtSec(pr.lastSec)} / ${fmtSec(pr.totalSec)}</strong> (${pr.pct}%)`}
+        <div style="flex:1; min-width:200px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+            <span class="badge b-orange"><i data-lucide="history"></i> เรียนต่อจากที่ค้างไว้ล่าสุด</span>
+            <span class="badge b-green">ผ่านแล้ว ${cp.doneCnt} / ${cp.totalParts} พาร์ท (${cp.pct}%)</span>
+          </div>
+          <h3 style="font-size:1rem; color:var(--blue-deep); margin-bottom:3px;">${escHtml(c.title)}</h3>
+          <div style="font-size:0.82rem; color:#9a3412; font-weight:600;">
+            ${pr.completed ? `✓ ${escHtml(pt.label)}: ${escHtml(pt.title)} (เรียนผ่านแล้ว)` : `▶ ค้างไว้ที่ ${escHtml(pt.label)}: ${escHtml(pt.title)} — นาทีที่ <strong>${fmtSec(pr.lastSec)} / ${fmtSec(pr.totalSec)}</strong> (${pr.pct}%)`}
+          </div>
+          <div class="prog-track" style="height:8px; margin-top:7px;"><div class="prog-fill" style="width:${pr.pct}%; background:${pr.completed ? 'var(--green)' : 'var(--orange)'};"></div></div>
         </div>
-        <div class="prog-track" style="height:8px; margin-top:7px;"><div class="prog-fill" style="width:${pr.pct}%; background:${pr.completed ? 'var(--green)' : 'var(--orange)'};"></div></div>
       </div>
       <button class="btn btn-orange" onclick="resumeLastWatchedLesson()"><i data-lucide="play-circle"></i> ${pr.lastSec > 0 && !pr.completed ? 'เรียนต่อจากนาที ' + fmtSec(pr.lastSec) : 'เข้าห้องเรียนเลย'}</button>
     </div>
@@ -318,9 +355,14 @@ function renderStuPlayerForActiveCourse() {
       realWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}${startParam}" style="width:100%; height:340px; border:none; display:block;" allow="encrypted-media" allowfullscreen></iframe>`;
     } else if (url) {
       realWrap.style.display = 'block'; stageEl.style.display = 'none';
-      realWrap.innerHTML = `<video id="stuRealHtmlVideo" src="${escHtml(url)}" controls style="width:100%; max-height:360px; display:block; background:#000;"></video>`;
+      realWrap.innerHTML = `<video id="stuRealHtmlVideo" src="${escHtml(url)}" controls controlsList="nodownload" playsinline style="width:100%; max-height:360px; display:block; background:#000;"></video>`;
       const vidEl = document.getElementById('stuRealHtmlVideo');
       if (vidEl) {
+        if (typeof ReanchillMedia !== 'undefined' && url.startsWith('/api/media/')) {
+          ReanchillMedia.resolvePlayableUrl(url).then((resolved) => {
+            if (resolved && resolved !== url && vidEl.isConnected) vidEl.src = resolved;
+          });
+        }
         vidEl.addEventListener('loadedmetadata', () => { if (!pr.completed && pr.lastSec > 0 && pr.lastSec < vidEl.duration) vidEl.currentTime = pr.lastSec; });
         vidEl.addEventListener('timeupdate', () => { currentVideoSec = Math.floor(vidEl.currentTime); recordPartWatchProgress(cid, part, currentVideoSec); });
         vidEl.addEventListener('ended', () => { recordPartWatchProgress(cid, part, pr.totalSec, true); renderStudentPortal(); showToast(`ยินดีด้วย! เรียนจบ ${part.label} แล้ว ✓`); });
@@ -633,14 +675,135 @@ function openExamImgZoom(src) {
   if (modal && img) { img.src = src; modal.classList.add('open'); }
 }
 
+// ==================== 30-MINUTE COUNTDOWN EXAM TIMER (WITH PAUSE / RESUME) ====================
+const EXAM_DEFAULT_DURATION_SEC = 30 * 60;
+let examTimerTotalSec = EXAM_DEFAULT_DURATION_SEC;
+let examTimerLeftSec = EXAM_DEFAULT_DURATION_SEC;
+let examTimerInterval = null;
+let examTimerPaused = false;
+let examTimerSubmitted = false;
+
+function stopExamCountdownTimer() {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+  }
+}
+
+function updateExamCountdownUI() {
+  const clockEl = document.getElementById('examTimerClock');
+  const progEl = document.getElementById('examTimerProgFill');
+  const badgeEl = document.getElementById('examTimerStatusBadge');
+  const pauseBtn = document.getElementById('btnExamPauseToggle');
+  const pauseOverlay = document.getElementById('examPausedOverlay');
+  const pauseClockText = document.getElementById('examPausedClockText');
+  const barEl = document.getElementById('examCountdownBar');
+
+  const timeStr = fmtSec(examTimerLeftSec);
+  const pct = examTimerTotalSec > 0 ? Math.max(0, Math.min(100, (examTimerLeftSec / examTimerTotalSec) * 100)) : 0;
+
+  if (clockEl) {
+    clockEl.textContent = timeStr;
+    clockEl.style.color = examTimerSubmitted
+      ? '#86efac'
+      : (examTimerLeftSec <= 300 ? '#fca5a5' : (examTimerLeftSec <= 600 ? '#fdba74' : '#fef08a'));
+  }
+  if (progEl) {
+    progEl.style.width = pct + '%';
+    progEl.style.background = examTimerLeftSec <= 300
+      ? 'linear-gradient(90deg,#ef4444,#f87171)'
+      : (examTimerLeftSec <= 600 ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#10b981,#34d399)');
+  }
+  if (barEl) {
+    barEl.style.borderColor = examTimerLeftSec <= 300 && !examTimerSubmitted ? '#f87171' : 'rgba(254,209,144,0.35)';
+  }
+  if (badgeEl) {
+    if (examTimerSubmitted) {
+      badgeEl.className = 'badge b-blue';
+      badgeEl.textContent = '✓ ส่งคำตอบแล้ว';
+    } else if (examTimerPaused) {
+      badgeEl.className = 'badge b-yellow';
+      badgeEl.textContent = '⏸ หยุดพักชั่วคราว';
+    } else if (examTimerLeftSec <= 300) {
+      badgeEl.className = 'badge b-red';
+      badgeEl.textContent = '⚠ เหลือเวลาไม่ถึง 5 นาที!';
+    } else {
+      badgeEl.className = 'badge b-green';
+      badgeEl.textContent = 'กำลังจับเวลา';
+    }
+  }
+  if (pauseBtn) {
+    pauseBtn.disabled = examTimerSubmitted;
+    pauseBtn.style.opacity = examTimerSubmitted ? '0.55' : '1';
+    pauseBtn.className = 'btn btn-sm ' + (examTimerPaused ? 'btn-green' : 'btn-yellow');
+    pauseBtn.innerHTML = examTimerPaused
+      ? '<i data-lucide="play"></i> ทำข้อสอบต่อ'
+      : '<i data-lucide="pause"></i> พักเวลา';
+  }
+  if (pauseOverlay) {
+    pauseOverlay.style.display = (examTimerPaused && !examTimerSubmitted) ? 'flex' : 'none';
+  }
+  if (pauseClockText) {
+    pauseClockText.textContent = `เวลาคงเหลือหยุดอยู่ที่ ${timeStr} นาที • ระบบซ่อนข้อสอบไว้ชั่วคราวระหว่างพัก`;
+  }
+  refreshIcons();
+}
+
+function startExamCountdownTimer(totalSec) {
+  stopExamCountdownTimer();
+  examTimerTotalSec = Math.max(60, Number(totalSec || EXAM_DEFAULT_DURATION_SEC));
+  examTimerLeftSec = examTimerTotalSec;
+  examTimerPaused = false;
+  examTimerSubmitted = false;
+  updateExamCountdownUI();
+
+  // Tick only when exam room is visible
+  examTimerInterval = setInterval(() => {
+    const roomEl = document.getElementById('examSub_room');
+    const stuView = document.getElementById('stu_exam');
+    if (!roomEl || roomEl.style.display === 'none' || !stuView || stuView.style.display === 'none') return;
+    if (examTimerPaused || examTimerSubmitted) return;
+    if (examTimerLeftSec > 0) {
+      examTimerLeftSec--;
+      updateExamCountdownUI();
+      if (examTimerLeftSec === 300) {
+        showToast('⚠ เหลือเวลาทำข้อสอบอีก 5 นาทีสุดท้าย!');
+      }
+      if (examTimerLeftSec === 0) {
+        stopExamCountdownTimer();
+        showToast('⏰ หมดเวลาทำข้อสอบ 30 นาทีแล้ว! ระบบส่งคำตอบให้อัตโนมัติ');
+        submitOnlineExam(true);
+      }
+    }
+  }, 1000);
+}
+
+function toggleExamTimerPause() {
+  if (examTimerSubmitted) return;
+  examTimerPaused = !examTimerPaused;
+  updateExamCountdownUI();
+  showToast(examTimerPaused ? `⏸ หยุดพักเวลาทำข้อสอบชั่วคราวไว้ที่ ${fmtSec(examTimerLeftSec)}` : `▶ เริ่มจับเวลาทำข้อสอบต่อ (${fmtSec(examTimerLeftSec)})`);
+}
+
+function resetExamTimerOnly() {
+  if (examTimerSubmitted) {
+    loadExamSet(false);
+    return;
+  }
+  startExamCountdownTimer(EXAM_DEFAULT_DURATION_SEC);
+  showToast('รีเซ็ตนาฬิกาจับเวลาเป็น 30:00 นาทีเรียบร้อย');
+}
+
 function loadExamSet(shuffle) {
   const set = examSets.find(s => s.id === examSetSelect.value) || examSets[0];
   currentExamQuestions = set.questions.map(q => ({ ...q }));
   if (shuffle) currentExamQuestions.sort(() => Math.random() - 0.5);
   currentExamAnswers = {}; examResultBox.style.display = 'none';
-  examModeBadge.textContent = `${examTypeSelect.value} • ${currentExamQuestions.length} ข้อ`;
+  examModeBadge.textContent = `${examTypeSelect.value} • ${currentExamQuestions.length} ข้อ • 30 นาที`;
   renderExamActiveBookBanner(set);
-  updateExamQuotaBanner(); renderExamQuestions(false);
+  updateExamQuotaBanner();
+  renderExamQuestions(false);
+  startExamCountdownTimer(EXAM_DEFAULT_DURATION_SEC);
 }
 function scrollToExamQ(qi) {
   const el = document.getElementById('examQ_' + qi);
@@ -669,13 +832,24 @@ function renderExamQuestions(showSolutions) {
       ${showSolutions ? `<div style="margin-top:6px; padding:8px 10px; border-radius:8px; background:var(--blue-bg); font-size:0.78rem; color:var(--blue-deep);"><strong>เฉลยละเอียด:</strong> ${escHtml(q.exp)}</div>` : ''}
     </div>`).join('');
 }
-function selectExamOpt(qi, oi) { currentExamAnswers[qi] = oi; renderExamQuestions(false); }
-function submitOnlineExam() {
+function selectExamOpt(qi, oi) {
+  if (examTimerPaused || examTimerSubmitted) return;
+  currentExamAnswers[qi] = oi;
+  renderExamQuestions(false);
+}
+function submitOnlineExam(isAutoTimeout) {
+  if (examTimerSubmitted) return showToast('ส่งคำตอบชุดนี้ไปแล้ว กด "สุ่มข้อสอบใหม่" เพื่อทำรอบถัดไปครับ');
   const set = examSets.find(s => s.id === examSetSelect.value) || examSets[0];
   const pass = redeemedExamPasses.find(p => p.examSetId === set.id);
   const rem = pass ? pass.remainingAttempts : (trialAttemptsLeft[set.id] ?? 0);
   if (rem <= 0) return showToast('โควต้าทำข้อสอบชุดนี้หมดแล้ว กรุณากรอกรหัสหนังสือเพื่อเปิดโควต้าเพิ่ม');
   if (pass) pass.remainingAttempts--; else trialAttemptsLeft[set.id] = Math.max(0, rem - 1);
+
+  stopExamCountdownTimer();
+  examTimerPaused = false;
+  examTimerSubmitted = true;
+  const timeUsedSec = Math.max(1, examTimerTotalSec - examTimerLeftSec);
+  updateExamCountdownUI();
 
   let correct = 0;
   const details = currentExamQuestions.map((q, qi) => {
@@ -686,10 +860,13 @@ function submitOnlineExam() {
   renderExamQuestions(true);
   examResultBox.style.display = 'block';
   examResultBox.innerHTML = `<div style="background:${pct >= 75 ? 'var(--green-bg)' : 'var(--orange-bg)'}; border:1.5px solid ${pct >= 75 ? '#6ee7b7' : 'var(--yellow)'}; border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-    <div><strong style="font-size:0.95rem; color:${pct >= 75 ? '#065f46' : '#9a3412'};">ผลคะแนนของคุณ (${escHtml(examTypeSelect.value)}): ได้ ${correct} / ${total} คะแนน (${pct}%)</strong><div style="font-size:0.79rem; margin-top:3px;">บันทึกผลพร้อมเฉลยย้อนหลังลงในแท็บสถิติส่วนตัวแล้ว (หักโควต้า 1 ครั้ง)</div></div>
+    <div>
+      <strong style="font-size:0.95rem; color:${pct >= 75 ? '#065f46' : '#9a3412'};">ผลคะแนนของคุณ (${escHtml(examTypeSelect.value)}): ได้ ${correct} / ${total} คะแนน (${pct}%)${isAutoTimeout ? ' • หมดเวลาอัตโนมัติ' : ''}</strong>
+      <div style="font-size:0.79rem; margin-top:3px;">ใช้เวลาทำข้อสอบ: <strong>${fmtSec(timeUsedSec)} / 30:00 นาที</strong> • บันทึกผลพร้อมเฉลยย้อนหลังลงในแท็บสถิติส่วนตัวแล้ว (หักโควต้า 1 ครั้ง)</div>
+    </div>
     <button class="btn btn-sm btn-green" onclick="switchExamSubTab('stats', document.getElementById('examSubBtn_stats'))"><i data-lucide="trending-up"></i> ดูกราฟสถิติของฉัน</button>
   </div>`;
-  stuExamHistory.unshift({ id: 'EXH' + Date.now(), date: nowStamp().slice(0, 10), setId: set.id, setTitle: set.title, mode: examTypeSelect.value, score: correct, total, pct, details });
+  stuExamHistory.unshift({ id: 'EXH' + Date.now(), date: nowStamp().slice(0, 10), setId: set.id, setTitle: set.title, mode: `${examTypeSelect.value} (${fmtSec(timeUsedSec)})`, score: correct, total, pct, timeUsedSec, details });
   renderStudentPortal();
-  showToast(`ตรวจข้อสอบแล้ว! ได้ ${correct}/${total} คะแนน (${pct}%)`);
+  showToast(`ตรวจข้อสอบแล้ว! ได้ ${correct}/${total} คะแนน (${pct}%) • ใช้เวลา ${fmtSec(timeUsedSec)} นาที`);
 }

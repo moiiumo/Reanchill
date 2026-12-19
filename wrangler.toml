@@ -7,6 +7,19 @@ directory = "."
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/code_artifact.html", "/.git/*", "/src/*", "/functions/*", "/lib/*", "/supabase/*", "/wrangler.toml", "/.dev.vars*", "/.env*", "/README.md", "/.assetsignore"]
 
+# Cloudflare R2 Object Storage สำหรับเก็บวิดีโอคอร์สเรียน, คลิปพรีวิว, สลิปโอนเงิน และไฟล์ PDF หนังสือ
+# เมื่อสร้าง Bucket ชื่อ "reanchill-media" ใน Cloudflare Dashboard -> R2 Object Storage แล้ว
+# ให้ลบเครื่องหมาย # หน้า 4 บรรทัดด้านล่างนี้ แล้ว push เพื่อเปิดใช้งาน R2 ทันที:
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "reanchill-media"
+# preview_bucket_name = "reanchill-media-preview"
+
+# Daily Cron Trigger (01:00 UTC = 08:00 น. เวลาไทย) ยิง ping Supabase อัตโนมัติทุกวัน
+# แก้ปัญหา Supabase Free Tier หยุดทำงาน (Pause) หลังไม่มีทราฟฟิกครบ 7 วัน
+[triggers]
+crons = ["0 1 * * *"]
+
 [observability]
 enabled = true
 
@@ -17,5 +30,9 @@ enabled = true
 SUPABASE_URL = "https://djkylgbfirrrvbuioljq.supabase.co"
 SUPABASE_REST_URL = "https://djkylgbfirrrvbuioljq.supabase.co/rest/v1"
 LINE_OA_BASIC_ID = "@382fdhff"
-# หมายเหตุ: ห้ามใส่คีย์ลับ (SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN) ลงในไฟล์นี้
-# ให้เพิ่มแบบ Secret ใน Cloudflare Dashboard -> Workers & Pages -> reanchill -> Settings -> Variables and Secrets
+# หมายเหตุ: ห้ามใส่คีย์ลับลงในไฟล์นี้ ให้เพิ่มแบบ Secret ใน Cloudflare Dashboard -> Workers & Pages -> reanchill -> Settings -> Variables and Secrets
+# Secrets ที่รองรับ:
+# - SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+# - LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN
+# - MEDIA_UPLOAD_SECRET (ทางเลือก: รหัสผ่านสำหรับป้องกันการอัปโหลดวิดีโอ/หนังสือเข้า R2 จากฝั่งแอดมิน)
+# - MEDIA_SIGNING_SECRET (ทางเลือก: คีย์ HMAC-SHA256 สำหรับออกลิงก์วิดีโอ/สลิปแบบมีวันหมดอายุ)
