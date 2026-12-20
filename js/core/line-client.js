@@ -41,72 +41,12 @@ let lineChatbotRules = [
   },
 ];
 
-let lineLinkedParents = [
-  { stuId: 'S1', stuNick: 'น้องต้นกล้า', parentName: 'คุณแม่ต้นกล้า', groupTag: 'onsite', lineUserId: 'Udemo_parent_tonkla_001', linkedAt: '2026-12-01 09:15' },
-  { stuId: 'S2', stuNick: 'น้องน้ำหวาน', parentName: 'คุณพ่อน้องน้ำหวาน', groupTag: 'onsite', lineUserId: 'Udemo_parent_namwan_002', linkedAt: '2026-12-02 18:20' },
-  { stuId: 'S3', stuNick: 'น้องภูมิ', parentName: 'คุณแม่น้องภูมิ', groupTag: 'online', lineUserId: '', linkedAt: '-' },
-];
+let lineLinkedParents = [];
 
 let lineContactsMeta = { loaded: false, supabaseConfigured: false, error: '' };
-let lineContactsList = [
-  {
-    line_user_id: 'Udemo_parent_tonkla_001',
-    display_name: 'คุณแม่ต้นกล้า (ตัวอย่าง)',
-    picture_url: '',
-    contact_type: 'parent',
-    verified_phone: '081-111-2222',
-    linked_student_id: 'S01',
-    linked_student_name: 'น้องต้นกล้า',
-    group_tag: 'online',
-    bot_paused_until: null,
-    last_message: 'ยืนยันตัวตนด้วยเบอร์โทร 0811112222',
-    last_active_at: '2026-12-10T10:15:00Z',
-    is_demo: true,
-  },
-  {
-    line_user_id: 'Udemo_parent_namwan_002',
-    display_name: 'คุณพ่อน้องน้ำหวาน (ตัวอย่าง)',
-    picture_url: '',
-    contact_type: 'parent',
-    verified_phone: '089-222-3333',
-    linked_student_id: 'S02',
-    linked_student_name: 'น้องน้ำหวาน',
-    group_tag: 'online',
-    bot_paused_until: new Date(Date.now() + 12 * 3600 * 1000).toISOString(),
-    last_message: 'ขอสอบถามเรื่องคอร์สออนไลน์ครับ',
-    last_active_at: '2026-12-10T11:30:00Z',
-    is_demo: true,
-  },
-  {
-    line_user_id: 'Udemo_unknown_003',
-    display_name: 'Somchai K. (ตัวอย่างรอยืนยัน)',
-    picture_url: '',
-    contact_type: 'unknown',
-    verified_phone: '',
-    linked_student_id: '',
-    linked_student_name: '',
-    group_tag: 'general',
-    bot_paused_until: null,
-    last_message: 'สวัสดีครับ สอบถามคอร์สออนไลน์ครับ',
-    last_active_at: '2026-12-10T15:40:00Z',
-    is_demo: true,
-  },
-];
+let lineContactsList = [];
 
-let lineBroadcastHistory = [
-  {
-    id: 'BC101',
-    time: '2026-12-08 17:30',
-    badge: 'แจ้งเตือนตารางเรียน',
-    title: 'แจ้งปิดเรียนวันรัฐธรรมนูญ 10 ธ.ค. & นัดชดเชยออนไลน์',
-    message: 'เรียนผู้ปกครองทุกท่าน เรียนชิว ติวเพลิน ปิดทำการสอนสดวันพฤหัสบดีที่ 10 ธ.ค. 2026 นักเรียนสามารถเข้าทบทวนคลิปออนไลน์ได้ตามปกติครับ',
-    audience: 'all',
-    audienceLabel: 'ผู้ติดตามทุกคนใน LINE OA',
-    mode: 'demo',
-    status: 'ตัวอย่างประวัติ (พร้อมส่งจริงเมื่อใส่ LINE Token)',
-    sentBy: 'แอดมินเมย์',
-  },
-];
+let lineBroadcastHistory = [];
 
 let lineBotSimChat = [
   {

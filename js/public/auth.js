@@ -3,9 +3,10 @@ function openLoginModal(mode) {
   loginTargetMode = mode; toggleForgotView(false);
   loginModalTitle.textContent = mode === 'student' ? 'เข้าสู่ระบบนักเรียน' : 'เข้าสู่ระบบเจ้าหน้าที่ (ต้องยืนยันรหัสผ่านทุกครั้ง)';
   staffRolePicker.style.display = mode === 'staff' ? 'block' : 'none';
-  loginUser.value = mode === 'student' ? 'tonkla_rc601' : { exec: 'boss_exec', admin: 'may_admin', tutor: 'kru_boss' }[selectedStaffRole];
+  loginUser.value = mode === 'student' ? '' : { exec: 'boss_exec', admin: 'may_admin', tutor: 'kru_boss' }[selectedStaffRole];
+  loginUser.placeholder = mode === 'student' ? 'กรอก Username ที่ลงทะเบียนไว้' : 'กรอก ID เจ้าหน้าที่';
   loginPass.value = '';
-  loginPass.placeholder = 'กรอกรหัสผ่าน (ตัวอย่าง: 123456)';
+  loginPass.placeholder = 'กรอกรหัสผ่าน';
   loginModal.classList.add('open');
   refreshIcons();
 }
@@ -129,6 +130,7 @@ function logoutPortal() {
   publicSite.style.display = 'block';
   closePortalDrawers();
   if (playInterval) { clearInterval(playInterval); playInterval = null; }
+  if (typeof ReanchillYTPlayer !== 'undefined') ReanchillYTPlayer.destroy('stuRealVideoWrap');
   if (typeof stopExamCountdownTimer === 'function') stopExamCountdownTimer();
   loginPass.value = '';
   showToast(prevRole ? `ออกจากระบบ (${prevRole}) เรียบร้อยแล้ว — หากต้องการเข้าใหม่ต้องยืนยันรหัสผ่านอีกครั้ง` : 'ออกจากระบบเรียบร้อยแล้ว');
@@ -150,7 +152,9 @@ function previewCurrentRegOnsitePDF(photoData, examCodeVal) {
   });
 }
 function generateOnsiteAppPDF(stuId) {
-  const s = students.find(x => x.id === stuId) || students[0], rm = onsiteRooms.find(r => r.id === s.roomId);
+  const s = students.find(x => x.id === stuId) || students[0];
+  if (!s) return showToast('ยังไม่มีข้อมูลนักเรียนคอร์สสดในระบบ');
+  const rm = onsiteRooms.find(r => r.id === s.roomId);
   openOnsiteApplicationDoc({ full: s.full, nick: s.nick, grade: s.grade, school: s.school, parent: s.parent, allergy: s.allergy || 'ไม่มี', examCode: s.examCode || '-', course: rm ? rm.label : 'คอร์สเรียนสด On-site', photo: s.photo || '', sigImg: '' });
 }
 function openOnsiteApplicationDoc(d) {

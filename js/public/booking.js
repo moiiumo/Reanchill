@@ -1,6 +1,7 @@
 // ==================== DEDICATED BOOK ORDER MODAL (WITH STOCK CHECK & REAL-TIME ADMIN ALERT) ====================
 function openBookOrderModal(bookId) {
   activeOrderBook = shopBooks.find(b => b.id === bookId) || shopBooks[0];
+  if (!activeOrderBook) return showToast('ยังไม่มีรายการหนังสือเปิดจำหน่ายในขณะนี้');
   if (Number(activeOrderBook.stock ?? 0) <= 0) return showToast('ขออภัย หนังสือเล่มนี้หมดแล้ว (อยู่ระหว่างจัดพิมพ์รอบใหม่)');
   boBookTitle.textContent = activeOrderBook.name;
   boUnitPriceText.textContent = `${fmtBaht(activeOrderBook.price)} / เล่ม (คงเหลือ ${activeOrderBook.stock} เล่ม)`;
@@ -159,9 +160,14 @@ function toggleRegCoursePreviewPlayer() {
   _regPreviewExpanded = !_regPreviewExpanded;
   if (_regPreviewExpanded) {
     wrap.style.display = 'block';
-    wrap.innerHTML = buildCoursePreviewPlayerHtml(_regPreviewCourseId, { height: 270, autoplay: false });
+    if (typeof mountCoursePreviewPlayerIn === 'function') {
+      mountCoursePreviewPlayerIn(wrap, _regPreviewCourseId, { height: 270, autoplay: false, compact: true });
+    } else {
+      wrap.innerHTML = buildCoursePreviewPlayerHtml(_regPreviewCourseId, { height: 270, autoplay: false });
+    }
     if (btn) btn.innerHTML = '<i data-lucide="eye-off"></i> ซ่อนคลิปพรีวิว';
   } else {
+    if (typeof ReanchillYTPlayer !== 'undefined') ReanchillYTPlayer.destroyAllIn(wrap);
     wrap.style.display = 'none';
     wrap.innerHTML = '';
     if (btn) btn.innerHTML = '<i data-lucide="play"></i> ดูคลิปพรีวิวคอร์สนี้';

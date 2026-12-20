@@ -7,13 +7,8 @@ function parseDurSec(durStr) {
 }
 function loadStuProgressState() {
   const def = {
-    parts: {
-      'C_P6::P1': { completed: true, lastSec: 1470, totalSec: 1470, updatedAt: '2026-12-08 19:20' },
-      'C_P6::P2': { completed: true, lastSec: 1695, totalSec: 1695, updatedAt: '2026-12-08 20:10' },
-      'C_P6::P3': { completed: false, lastSec: 860, totalSec: 1900, updatedAt: '2026-12-09 18:15' },
-      'C_ENG1::E1': { completed: true, lastSec: 1740, totalSec: 1740, updatedAt: '2026-12-08 21:00' }
-    },
-    lastWatched: { courseId: 'C_P6', partId: 'P3', lastSec: 860 }
+    parts: {},
+    lastWatched: null
   };
   try {
     const raw = localStorage.getItem(STU_PROG_STORAGE_KEY);
@@ -72,7 +67,4 @@ function recordPartWatchProgress(courseId, part, sec, forceComplete) {
   }
 }
 
-let stuBookmarks = [
-  { sec: 245, time: '04:05', course: 'คณิต ป.6 บทที่ 4', note: 'สูตรลัดย้ายข้างสมการไม่ให้ผิดเครื่องหมาย' },
-  { sec: 755, time: '12:35', course: 'คณิต ป.6 บทที่ 4', note: 'ตัวอย่างโจทย์อายุ ออกสอบบ่อยมาก!' }
-];
+let stuBookmarks = [];

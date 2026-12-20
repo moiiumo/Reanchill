@@ -115,10 +115,12 @@ function closeModal(id) {
   if (el) el.classList.remove('open');
   if (id === 'coursePreviewModal') {
     const stage = document.getElementById('cpvPlayerStage');
+    if (stage && typeof ReanchillYTPlayer !== 'undefined') ReanchillYTPlayer.destroyAllIn(stage);
     if (stage) stage.innerHTML = '';
   }
   if (id === 'registerModal') {
     const wrap = document.getElementById('regCoursePreviewPlayerWrap');
+    if (wrap && typeof ReanchillYTPlayer !== 'undefined') ReanchillYTPlayer.destroyAllIn(wrap);
     if (wrap) { wrap.innerHTML = ''; wrap.style.display = 'none'; }
   }
   if (id === 'docPrintModal') {

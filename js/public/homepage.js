@@ -175,6 +175,11 @@ function applyHomepageCms() {
 }
 
 function renderHallOfFame() {
+  if (!hallOfFame.length) {
+    publicHofGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:26px; background:#fff; border:1.5px dashed #cbd5e1; border-radius:16px; color:var(--gray-muted); font-size:0.86rem;">กำลังอัปเดตผลงานและภาพความสำเร็จของลูกศิษย์เร็วๆ นี้</div>';
+    publicHofDots.innerHTML = '';
+    return;
+  }
   const perSlide = 3, totalSlides = Math.max(1, Math.ceil(hallOfFame.length / perSlide));
   hofSlideIdx = ((hofSlideIdx % totalSlides) + totalSlides) % totalSlides;
   const slice = hallOfFame.slice(hofSlideIdx * perSlide, hofSlideIdx * perSlide + perSlide);
@@ -390,7 +395,7 @@ function renderPublicRateTable() {
   <tbody>${rateTableConfig.rows.map((r, i) => `<tr><td><strong>${escHtml(r.level)}</strong></td><td>${escHtml(r.math)}</td><td>${escHtml(r.sci)}</td><td>${escHtml(r.eng)}</td>${i === 0 ? `<td rowspan="${rateTableConfig.rows.length}" style="background:var(--yellow-bg); font-weight:600;">${escHtml(rateTableConfig.singleChapter)}</td>` : ''}</tr>`).join('')}</tbody>`;
 }
 function renderPublicNews() {
-  publicNewsGrid.innerHTML = newsItems.map(n => `<div class="card"><img src="${n.img}" class="card-cover"/><div class="card-body">
+  publicNewsGrid.innerHTML = newsItems.length ? newsItems.map(n => `<div class="card"><img src="${n.img}" class="card-cover"/><div class="card-body">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
       <div style="display:flex; gap:5px; align-items:center;"><span class="badge b-red">${escHtml(n.tag)}</span>${n.source === 'LINE OA' ? '<span class="badge b-green">จาก LINE OA</span>' : ''}</div>
       <span style="font-size:0.76rem; color:var(--gray-muted);">${escHtml(n.date)}</span>
@@ -398,7 +403,7 @@ function renderPublicNews() {
     <h3 style="font-size:0.98rem; margin-bottom:5px;">${escHtml(n.title)}</h3>
     <p style="font-size:0.83rem; color:var(--gray-muted); margin-bottom:10px;">${escHtml(n.body)}</p>
     ${n.videoUrl ? `<a href="${n.videoUrl}" target="_blank" class="btn btn-sm btn-outline"><i data-lucide="play-circle"></i> ดูคลิป</a>` : ''}
-  </div></div>`).join('');
+  </div></div>`).join('') : '<div style="grid-column:1/-1; text-align:center; padding:26px; background:#fff; border:1.5px dashed #cbd5e1; border-radius:16px; color:var(--gray-muted); font-size:0.86rem;">ยังไม่มีประกาศข่าวสารในขณะนี้ • ติดตามข่าวสารล่าสุดได้ที่ LINE OA หรือเพจ Facebook เรียนชิว ติวเพลิน</div>';
   refreshIcons();
 }
 
@@ -435,7 +440,7 @@ function setCourseCat(cat, gradeFilter) {
   const bCls = { online: 'b-blue', ocsc: 'b-red', special: 'b-yellow', onsite: 'b-orange' };
   const labelMap = { online: 'สายนักเรียน Online', ocsc: 'สายสอบราชการ', special: 'สายสอบวิศวะ', onsite: 'เรียนสด On-site' };
   const list = courses.filter(c => c.cat === cat && (cat !== 'online' || currentCourseGradeFilter === 'all' || c.gradeTag === currentCourseGradeFilter));
-  publicCourseGrid.innerHTML = list.map(c => {
+  publicCourseGrid.innerHTML = list.length ? list.map(c => {
     const pv = getCoursePreviewData(c.id, c);
     const hasPv = Boolean(pv && pv.enabled);
     const hasRealClip = Boolean(pv && (pv.url || '').trim());
@@ -459,7 +464,7 @@ function setCourseCat(cat, gradeFilter) {
         </div>
       </div>
     </div>`;
-  }).join('');
+  }).join('') : '<div style="grid-column:1/-1; text-align:center; padding:28px; background:#fff; border:1.5px dashed #cbd5e1; border-radius:16px; color:var(--gray-muted); font-size:0.86rem;">กำลังเปิดรับลงข้อมูลคอร์สเรียนในหมวดนี้ — สอบถามรายละเอียดเพิ่มเติมได้ที่ LINE OA หรือโทร 061-620-0690 ครับ</div>';
   refreshIcons();
 }
 
@@ -497,6 +502,27 @@ function buildCoursePreviewPlayerHtml(courseId, opts) {
   </div>`;
 }
 
+function mountCoursePreviewPlayerIn(containerEl, courseId, opts) {
+  if (!containerEl) return;
+  if (typeof ReanchillYTPlayer !== 'undefined') ReanchillYTPlayer.destroyAllIn(containerEl);
+  const c = courses.find(x => x.id === courseId);
+  const pv = getCoursePreviewData(courseId, c);
+  const url = (pv && pv.url ? String(pv.url) : '').trim();
+  const ytId = extractYoutubeVideoId(url);
+  if (ytId && typeof ReanchillYTPlayer !== 'undefined') {
+    ReanchillYTPlayer.mount(containerEl, {
+      videoId: ytId,
+      title: pv.title || (c ? `ตัวอย่างการสอน: ${c.name}` : 'คลิปพรีวิวคอร์ส'),
+      subtitle: 'กดเพื่อชมคลิปพรีวิวคอร์สเรียนชิว ติวเพลิน',
+      watermark: 'เรียนชิว ติวเพลิน • พรีวิวคอร์สเรียน',
+      autoplay: Boolean(opts && opts.autoplay),
+      compact: Boolean(opts && opts.compact),
+    });
+    return;
+  }
+  containerEl.innerHTML = buildCoursePreviewPlayerHtml(courseId, opts);
+}
+
 function openCoursePreviewModal(courseId) {
   const c = courses.find(x => x.id === courseId);
   if (!c) return;
@@ -509,7 +535,7 @@ function openCoursePreviewModal(courseId) {
   cpvPriceBadge.textContent = c.price || '';
   cpvCourseTitle.textContent = c.name;
   cpvPreviewTitle.textContent = pv.title || `ตัวอย่างการสอน: ${c.name}`;
-  cpvPlayerStage.innerHTML = buildCoursePreviewPlayerHtml(c.id, { height: 340, autoplay: false });
+  mountCoursePreviewPlayerIn(cpvPlayerStage, c.id, { height: 340, autoplay: false });
   cpvHighlightsBox.innerHTML = `<strong>จุดเด่นในคลิปพรีวิว:</strong> ${escHtml(pv.highlights || c.desc)} <div style="font-size:0.75rem; color:var(--gray-muted); margin-top:3px;">${escHtml(lesson.intro || c.desc)}</div>`;
 
   const parts = (lesson && Array.isArray(lesson.parts)) ? lesson.parts : [];
@@ -540,7 +566,7 @@ function closeCoursePreviewModal() {
 }
 
 function renderPublicCareers() {
-  publicCareerGrid.innerHTML = careers.map((cr, idx) => {
+  publicCareerGrid.innerHTML = careers.length ? careers.map((cr, idx) => {
     const cid = cr.id || ('CR_' + idx);
     const uniCnt = Array.isArray(cr.universities) ? cr.universities.length : 0;
     const qualCnt = Array.isArray(cr.qualifications) ? cr.qualifications.length : 0;
@@ -563,7 +589,7 @@ function renderPublicCareers() {
         </div>
       </div>
     </div>`;
-  }).join('');
+  }).join('') : '<div style="grid-column:1/-1; text-align:center; padding:26px; background:#fff; border:1.5px dashed #cbd5e1; border-radius:16px; color:var(--gray-muted); font-size:0.86rem;">กำลังเตรียมข้อมูลแนะแนวอาชีพและมหาวิทยาลัย — สอบถามเส้นทางการเรียนได้ที่ LINE OA ครับ</div>';
   refreshIcons();
 }
 
@@ -606,7 +632,7 @@ function openCareerDetailModal(cid) {
 }
 function renderShop(targetId) {
   const el = document.getElementById(targetId); if (!el) return;
-  el.innerHTML = shopBooks.map(b => {
+  el.innerHTML = shopBooks.length ? shopBooks.map(b => {
     const stock = Number(b.stock ?? 0);
     const out = stock <= 0;
     return `<div class="card" style="${out ? 'border-color:#fecaca;' : ''}">
@@ -630,7 +656,7 @@ function renderShop(targetId) {
         </div>
       </div>
     </div>`;
-  }).join('');
+  }).join('') : '<div style="grid-column:1/-1; text-align:center; padding:26px; background:#fff; border:1.5px dashed #cbd5e1; border-radius:16px; color:var(--gray-muted); font-size:0.86rem;">กำลังเตรียมวางจำหน่ายหนังสือสรุปพิมพ์สี — สอบถามสั่งจองล่วงหน้าได้ที่ LINE OA ครับ</div>';
   refreshIcons();
 }
 

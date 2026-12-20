@@ -626,14 +626,28 @@ function selectExecExamSetCard(setId, goToSub) {
 function renderExecExamBank() {
   if (!document.getElementById('execExamSetSelect') || typeof examSets === 'undefined') return;
   const sel = document.getElementById('execExamSetSelect');
+  const bookSel = document.getElementById('execNewExamBookId');
+  if (bookSel && typeof shopBooks !== 'undefined') {
+    bookSel.innerHTML = shopBooks.length
+      ? shopBooks.map((b) => `<option value="${b.id}">${escHtml(b.name)}</option>`).join('')
+      : '<option value="">-- ยังไม่มีหนังสือ (สร้างชุดข้อสอบอิสระได้) --</option>';
+  }
+  if (!examSets.length) {
+    sel.innerHTML = '<option value="">-- ยังไม่มีชุดข้อสอบ (กดสร้างชุดใหม่หรือดึงจาก PDF ได้เลย) --</option>';
+    const coverEl = document.getElementById('execExamActiveCover');
+    if (coverEl) coverEl.src = makeCover('คลังข้อสอบ', 'พร้อมเพิ่มชุดแรก', '#39345c', '#d77e00');
+    const metaBox = document.getElementById('execExamActiveMeta');
+    if (metaBox) metaBox.innerHTML = '<span class="badge b-gray">0 ชุดข้อสอบ</span>';
+    const setsGrid = document.getElementById('execExamSetsGrid');
+    if (setsGrid) setsGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--gray-muted); border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีชุดข้อสอบในคลัง — กดสร้างชุดข้อสอบใหม่ หรือใช้แถบ "นำเข้าจาก PDF" ด้านบนได้เลยครับ</div>';
+    const listBox = document.getElementById('execExamQuestionsList');
+    if (listBox) listBox.innerHTML = '<div style="text-align:center; padding:18px; color:var(--gray-muted);">ยังไม่มีข้อสอบในชุดที่เลือก</div>';
+    refreshIcons();
+    return;
+  }
   const prev = sel.value || examSets[0].id;
   sel.innerHTML = examSets.map((s) => `<option value="${s.id}">${escHtml(s.title)} (${s.questions.length} ข้อ)</option>`).join('');
   sel.value = examSets.some((s) => s.id === prev) ? prev : examSets[0].id;
-
-  const bookSel = document.getElementById('execNewExamBookId');
-  if (bookSel && typeof shopBooks !== 'undefined') {
-    bookSel.innerHTML = shopBooks.map((b) => `<option value="${b.id}">${escHtml(b.name)}</option>`).join('');
-  }
 
   const activeSet = examSets.find((s) => s.id === sel.value) || examSets[0];
   const findBook = (bookId) => (typeof shopBooks !== 'undefined' ? shopBooks : []).find((b) => b.id === bookId);

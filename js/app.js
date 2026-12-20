@@ -1,5 +1,5 @@
 // ==================== APP BOOTSTRAPPER (LOADS HTML VIEW PARTIALS + INITIALIZES SYSTEM) ====================
-const APP_ASSET_VER = '20261219e';
+const APP_ASSET_VER = '20261220c';
 const VIEW_PARTIALS = [
   'views/public.html',
   'views/student-portal.html',

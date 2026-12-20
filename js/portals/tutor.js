@@ -329,7 +329,10 @@ function getSelectedOmrSheetStudent() {
 function renderOmrPrintablePreview() {
   if (!document.getElementById('omrPrintablePreview')) return;
   const setObj = omrExamSets.find(s => s.id === omrSheetSetSelect.value) || omrExamSets[0];
-  if (!setObj) return;
+  if (!setObj) {
+    omrPrintablePreview.innerHTML = '<div style="padding:26px; text-align:center; color:#475569; background:#fff; border-radius:10px; border:1.5px dashed #94a3b8; width:100%;">ยังไม่มีชุดข้อสอบ OMR — ไปที่แท็บ "1. ตั้งชุดข้อสอบ &amp; เฉลย" เพื่อสร้างชุดข้อสอบแรกก่อนพิมพ์กระดาษคำตอบ A4 ครับ</div>';
+    return;
+  }
   omrPrintablePreview.innerHTML = buildOmrSheetHtml(setObj, getSelectedOmrSheetStudent());
 }
 
@@ -519,15 +522,14 @@ function renderOmrHistoryTable() {
 }
 
 function renderTutorPortal() {
-  const myT = tutors[0], myR = onsiteRooms.filter(r => r.tutorId === myT.id);
-  if (myT) {
-    if (document.getElementById('tutorDashPhotoImg') && myT.photo) tutorDashPhotoImg.src = myT.photo;
-    if (document.getElementById('tutorDashNameTitle')) tutorDashNameTitle.textContent = `สวัสดีครับ ${myT.nick}! สรุปห้องเรียนในสังกัด`;
-    if (document.getElementById('tutorSidebarName')) tutorSidebarName.textContent = myT.nick;
-    if (document.getElementById('tutorDashRateBadge')) tutorDashRateBadge.textContent = `อัตราค่าสอน: ฿${Number(myT.hourlyRate || 350).toLocaleString()}/ชม.`;
-  }
+  const myT = tutors[0] || { id: '', nick: 'ติวเตอร์', hourlyRate: 350, basePay: 3500, threshold: 4, bonusPerHead: 250, photo: '' };
+  const myR = myT.id ? onsiteRooms.filter(r => r.tutorId === myT.id) : [];
+  if (document.getElementById('tutorDashPhotoImg') && myT.photo) tutorDashPhotoImg.src = myT.photo;
+  if (document.getElementById('tutorDashNameTitle')) tutorDashNameTitle.textContent = `สวัสดีครับ ${myT.nick}! สรุปห้องเรียนในสังกัด`;
+  if (document.getElementById('tutorSidebarName')) tutorSidebarName.textContent = myT.nick;
+  if (document.getElementById('tutorDashRateBadge')) tutorDashRateBadge.textContent = `อัตราค่าสอน: ฿${Number(myT.hourlyRate || 350).toLocaleString()}/ชม.`;
   const roomStats = myR.map(rm => { const cnt = students.filter(s => s.status === 'active' && s.roomId === rm.id).length, ex = Math.max(0, cnt - myT.threshold); return { ...rm, cnt, ex, estPay: myT.basePay + ex * myT.bonusPerHead }; });
-  tutorRoomSummaryCards.innerHTML = roomStats.map(rm => `<div class="card"><div class="card-body"><span class="badge b-blue">${escHtml(rm.grade)} • ${escHtml(rm.course)}</span><h4 style="margin:6px 0;">${escHtml(rm.label)}</h4><div style="font-size:0.83rem;">นักเรียน: <strong>${rm.cnt} คน</strong> ${rm.ex > 0 ? `<span class="badge b-orange">+โบนัส ${rm.ex} คน</span>` : ''}</div><div style="font-size:0.82rem; color:var(--blue-deep); font-weight:700; margin-top:4px;">ประมาณการรับ: ${fmtBaht(rm.estPay)}</div></div></div>`).join('');
+  tutorRoomSummaryCards.innerHTML = roomStats.length ? roomStats.map(rm => `<div class="card"><div class="card-body"><span class="badge b-blue">${escHtml(rm.grade)} • ${escHtml(rm.course)}</span><h4 style="margin:6px 0;">${escHtml(rm.label)}</h4><div style="font-size:0.83rem;">นักเรียน: <strong>${rm.cnt} คน</strong> ${rm.ex > 0 ? `<span class="badge b-orange">+โบนัส ${rm.ex} คน</span>` : ''}</div><div style="font-size:0.82rem; color:var(--blue-deep); font-weight:700; margin-top:4px;">ประมาณการรับ: ${fmtBaht(rm.estPay)}</div></div></div>`).join('') : '<div style="grid-column:1/-1; padding:18px; text-align:center; color:var(--gray-muted); border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีห้องเรียนสดที่มอบหมาย (แอดมินสามารถเพิ่มติวเตอร์และห้องเรียนได้ในระบบหลังบ้าน)</div>';
   const maxStu = Math.max(6, ...roomStats.map(r => r.cnt)), threshY = 155 - Math.round((myT.threshold / maxStu) * 120);
   const bars = roomStats.map((rm, idx) => { const x = 60 + idx * 145, h = Math.round((rm.cnt / maxStu) * 120), fill = rm.cnt > myT.threshold ? '#d77e00' : '#39345c'; return `<rect x="${x}" y="${155 - h}" width="64" height="${h}" rx="8" fill="${fill}"/><text x="${x + 32}" y="${148 - h}" text-anchor="middle" font-size="13" font-weight="700" fill="${fill}">${rm.cnt} คน</text><text x="${x + 32}" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#333042">${escXml(rm.grade)} • ${escXml(rm.course)}</text><text x="${x + 32}" y="191" text-anchor="middle" font-size="9.5" fill="#666666">${escXml(rm.label.slice(0, 22))}</text>`; }).join('');
   tutorClassChartSvg.innerHTML = `<svg viewBox="0 0 420 205" style="width:100%; height:auto; display:block;"><line x1="24" y1="155" x2="396" y2="155" stroke="#8d89aa" stroke-width="1.5"/><line x1="24" y1="${threshY}" x2="396" y2="${threshY}" stroke="#d77e00" stroke-width="1.5" stroke-dasharray="5 4"/><text x="394" y="${threshY - 5}" text-anchor="end" font-size="10" font-weight="600" fill="#d77e00">เกณฑ์โบนัส (${myT.threshold} คน)</text>${bars}</svg>`;

@@ -22,6 +22,18 @@ function toggleStudentStudyExpand() {
 }
 
 function toggleVideoTheaterFullscreen() {
+  const realWrap = document.getElementById('stuRealVideoWrap');
+  const ytShell = realWrap && realWrap.style.display !== 'none' ? realWrap.querySelector('.rc-yt-shell') : null;
+  if (ytShell) {
+    if (document.fullscreenElement === ytShell) {
+      document.exitFullscreen().catch(() => {});
+    } else if (ytShell.requestFullscreen) {
+      ytShell.requestFullscreen().catch(() => { ytShell.classList.toggle('pseudo-full'); });
+    } else {
+      ytShell.classList.toggle('pseudo-full');
+    }
+    return;
+  }
   const st = document.getElementById('stuVideoStage');
   const isFull = st.classList.toggle('theater-full');
   btnExitTheaterFloat.style.display = isFull ? 'inline-flex' : 'none';
@@ -343,16 +355,45 @@ function renderStuPlayerForActiveCourse() {
       : '<i data-lucide="check-circle-2"></i> ติ๊กเรียนผ่านพาร์ทนี้แล้ว';
   }
 
-  // Play real uploaded video (with auto-seek resume & timeupdate auto-save!) or YouTube URL or interactive stage
+  // Play real uploaded video (with auto-seek resume & timeupdate auto-save!) or Protected YouTube Player or interactive stage
   const realWrap = document.getElementById('stuRealVideoWrap');
   const stageEl = document.getElementById('stuVideoStage');
   if (realWrap && stageEl) {
+    if (typeof ReanchillYTPlayer !== 'undefined') ReanchillYTPlayer.destroy(realWrap);
     const url = (part.url || '').trim();
     const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-    if (ytMatch) {
+    if (ytMatch && typeof ReanchillYTPlayer !== 'undefined') {
       realWrap.style.display = 'block'; stageEl.style.display = 'none';
-      const startParam = (!pr.completed && pr.lastSec > 0) ? `?start=${pr.lastSec}` : '';
-      realWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}${startParam}" style="width:100%; height:340px; border:none; display:block;" allow="encrypted-media" allowfullscreen></iframe>`;
+      const stuUser = (typeof currentAuthSession !== 'undefined' && currentAuthSession && currentAuthSession.user) ? currentAuthSession.user : 'RC-601';
+      const wmText = `เรียนชิว ติวเพลิน • ${currentStudentProfile.nick} (${stuUser})`;
+      ReanchillYTPlayer.mount(realWrap, {
+        videoId: ytMatch[1],
+        title: `${part.label}: ${part.title}`,
+        subtitle: 'กดเพื่อเริ่มดูบทเรียน • ระบบป้องกันการออกนอกหน้าเรียน (Reanchill Protected Player)',
+        watermark: wmText,
+        startSec: (!pr.completed && pr.lastSec > 0) ? pr.lastSec : 0,
+        autoplay: false,
+        onBlockedCheck: () => {
+          if (screenStrikeCount >= 3) {
+            showToast('วิดีโอถูกระงับเนื่องจากทำผิดเงื่อนไขครบ 3 ครั้ง กรุณาติดต่อ ' + contactInfo.phone);
+            return true;
+          }
+          return false;
+        },
+        onTimeUpdate: (sec) => {
+          currentVideoSec = sec;
+          if (sec % 2 === 0) recordPartWatchProgress(cid, part, sec);
+        },
+        onEnded: () => {
+          recordPartWatchProgress(cid, part, pr.totalSec, true);
+          renderStudentPortal();
+          showToast(`ยินดีด้วย! เรียนจบ ${part.label} แล้ว ✓`);
+        },
+      });
+    } else if (ytMatch) {
+      realWrap.style.display = 'block'; stageEl.style.display = 'none';
+      const startParam = (!pr.completed && pr.lastSec > 0) ? `&start=${pr.lastSec}` : '';
+      realWrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0&modestbranding=1${startParam}" style="width:100%; height:340px; border:none; display:block;" allow="encrypted-media" allowfullscreen></iframe>`;
     } else if (url) {
       realWrap.style.display = 'block'; stageEl.style.display = 'none';
       realWrap.innerHTML = `<video id="stuRealHtmlVideo" src="${escHtml(url)}" controls controlsList="nodownload" playsinline style="width:100%; max-height:360px; display:block; background:#000;"></video>`;
@@ -545,8 +586,8 @@ function renderStudentExamArea() {
 
   // Library cards (remembered unlocked books!)
   if (document.getElementById('stuExamLibraryGrid')) {
-    stuExamLibraryGrid.innerHTML = examSets.map(set => {
-      const book = shopBooks.find(b => b.id === set.bookId) || shopBooks[0];
+    stuExamLibraryGrid.innerHTML = examSets.length ? examSets.map(set => {
+      const book = shopBooks.find(b => b.id === set.bookId) || shopBooks[0] || { img: makeCover(set.title.slice(0, 14), 'คลังข้อสอบ', '#39345c', '#d77e00') };
       const pass = redeemedExamPasses.find(p => p.examSetId === set.id);
       const hist = stuExamHistory.filter(h => h.setId === set.id);
       const best = hist.length ? Math.max(...hist.map(h => h.pct)) : null;
@@ -566,17 +607,23 @@ function renderStudentExamArea() {
           <button class="btn btn-sm btn-outline" onclick="switchExamSubTab('stats', document.getElementById('examSubBtn_stats'))"><i data-lucide="history"></i> สถิติ (${hist.length})</button>
         </div>
       </div>`;
-    }).join('');
+    }).join('') : '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--gray-muted); border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีชุดข้อสอบในคลังข้อสอบออนไลน์</div>';
   }
 
-  const curVal = examSetSelect.value || examSets[0].id;
-  examSetSelect.innerHTML = examSets.map(s => {
-    const pass = redeemedExamPasses.find(p => p.examSetId === s.id);
-    return `<option value="${s.id}">${pass ? `[ปลดล็อกแล้ว • เหลือ ${pass.remainingAttempts}/${pass.maxAttempts} ครั้ง] ` : `[ทดลองเหลือ ${trialAttemptsLeft[s.id] ?? 0}/2 ครั้ง] `}${escHtml(s.title)}</option>`;
-  }).join('');
-  examSetSelect.value = curVal;
-  updateExamQuotaBanner();
-  if (!currentExamQuestions.length) loadExamSet();
+  if (!examSets.length) {
+    examSetSelect.innerHTML = '<option value="">-- ยังไม่มีชุดข้อสอบ --</option>';
+    if (document.getElementById('examQuotaNotice')) examQuotaNotice.innerHTML = '<div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px; font-size:0.8rem; color:var(--gray-muted);">ยังไม่มีชุดข้อสอบในระบบ</div>';
+    if (document.getElementById('examQuestionArea')) examQuestionArea.innerHTML = '<div style="text-align:center; padding:22px; color:var(--gray-muted);">ยังไม่มีข้อสอบให้ทำในขณะนี้</div>';
+  } else {
+    const curVal = examSetSelect.value || examSets[0].id;
+    examSetSelect.innerHTML = examSets.map(s => {
+      const pass = redeemedExamPasses.find(p => p.examSetId === s.id);
+      return `<option value="${s.id}">${pass ? `[ปลดล็อกแล้ว • เหลือ ${pass.remainingAttempts}/${pass.maxAttempts} ครั้ง] ` : `[ทดลองเหลือ ${trialAttemptsLeft[s.id] ?? 0}/2 ครั้ง] `}${escHtml(s.title)}</option>`;
+    }).join('');
+    examSetSelect.value = curVal;
+    updateExamQuotaBanner();
+    if (!currentExamQuestions.length) loadExamSet();
+  }
 
   // Personal Stats KPIs + SVG Trend Chart + Expandable Past Review (NO Peer Scoreboard!)
   const totalTaken = stuExamHistory.length;
@@ -636,6 +683,7 @@ function openExamAttemptReview(idx) {
 }
 
 function updateExamQuotaBanner() {
+  if (!examSets.length) return;
   const setId = examSetSelect.value || examSets[0].id;
   const pass = redeemedExamPasses.find(p => p.examSetId === setId);
   const rem = pass ? pass.remainingAttempts : (trialAttemptsLeft[setId] ?? 0);
@@ -796,6 +844,7 @@ function resetExamTimerOnly() {
 
 function loadExamSet(shuffle) {
   const set = examSets.find(s => s.id === examSetSelect.value) || examSets[0];
+  if (!set) return;
   currentExamQuestions = set.questions.map(q => ({ ...q }));
   if (shuffle) currentExamQuestions.sort(() => Math.random() - 0.5);
   currentExamAnswers = {}; examResultBox.style.display = 'none';
@@ -840,6 +889,7 @@ function selectExamOpt(qi, oi) {
 function submitOnlineExam(isAutoTimeout) {
   if (examTimerSubmitted) return showToast('ส่งคำตอบชุดนี้ไปแล้ว กด "สุ่มข้อสอบใหม่" เพื่อทำรอบถัดไปครับ');
   const set = examSets.find(s => s.id === examSetSelect.value) || examSets[0];
+  if (!set) return showToast('ยังไม่มีชุดข้อสอบในระบบ');
   const pass = redeemedExamPasses.find(p => p.examSetId === set.id);
   const rem = pass ? pass.remainingAttempts : (trialAttemptsLeft[set.id] ?? 0);
   if (rem <= 0) return showToast('โควต้าทำข้อสอบชุดนี้หมดแล้ว กรุณากรอกรหัสหนังสือเพื่อเปิดโควต้าเพิ่ม');
